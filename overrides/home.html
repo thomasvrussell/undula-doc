@@ -1,0 +1,84 @@
+{% extends "main.html" %}
+
+{% block tabs %}
+  {{ super() }}
+  <style>
+    .md-header {
+      position: initial;
+    }
+    .md-main__inner {
+      margin: 0;
+    }
+    .md-content {
+      display: none;
+    }
+    @media screen and (min-width: 60em) {
+      .md-sidebar--secondary {
+        display: none;
+      }
+    }
+    @media screen and (min-width: 76.25em) {
+      .md-sidebar--primary {
+        display: none;
+      }
+    }
+  </style>
+
+  <section class="undula-hero-container">
+    <div class="md-grid md-typeset">
+      <div class="undula-hero">
+        <div class="undula-hero__image">
+          <img src="{{ 'assets/images/undula-hero.svg' | url }}" alt="UNDULA emblem and wordmark" draggable="false">
+        </div>
+        <div class="undula-hero__content">
+          <p class="undula-hero__eyebrow">Hu et al. (2026) &middot; v0.7.2</p>
+          <h1>UNDULA</h1>
+          <p class="undula-hero__tagline">
+            <strong>Undersampled Native-pixel Differencing Using a Linear Algorithm</strong>
+          </p>
+          <p class="undula-hero__desc">
+            Bias-controlled difference imaging and covariance-aware photometry directly on native detector pixels for Roman WFI, JWST/NIRCam, and other undersampled imaging &mdash; without image resampling.
+          </p>
+          <div class="undula-hero__actions">
+            <a href="{{ ('overview/' if config.use_directory_urls else 'overview.html') | url }}" title="Overview" class="md-button md-button--primary">
+              Quick start
+            </a>
+            <a href="{{ ('tutorials/' if config.use_directory_urls else 'tutorials.html') | url }}" title="Tutorials" class="md-button">
+              Tutorials
+            </a>
+            <a href="{{ config.repo_url }}" title="GitHub Repository" class="md-button">
+              GitHub
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="undula-highlights">
+    <div class="md-grid md-typeset">
+      <div class="undula-cards">
+        <div class="undula-card">
+          <h3>Native Pixels, No Resampling</h3>
+          <p>
+            Models the static sky in a shared-plane Fourier basis and fits each exposure through its own WCS, nonlinear field distortion, pixel masks, and spatially varying ePSF.
+          </p>
+        </div>
+        <div class="undula-card">
+          <h3>Reference-Only &amp; Joint</h3>
+          <p>
+            Supports both transient-free reference-only fits (no prior position needed) and joint fits that incorporate science visits by projecting out the transient triplet.
+          </p>
+        </div>
+        <div class="undula-card">
+          <h3>Whitened &amp; Matrix-Free</h3>
+          <p>
+            Delivers locally whitened difference images and covariance-aware linear photometry in double precision via NUFFT and CG &mdash; 55&ndash;105 s on one A100 GPU (512 &times; 512 tile).
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+{% endblock %}
+
+{% block content %}{% endblock %}

@@ -1,0 +1,261 @@
+/* ==========================================================================
+   UNDULA Material for MkDocs Theme
+   Brand palette derived from UNDULA/.github/undula-banner.svg:
+     Terracotta primary : #bc4c4c
+     Warm peach accent  : #ffaf80
+     Warm cream ink     : #fff9f4
+   ========================================================================== */
+
+/* Light mode palette */
+[data-md-color-scheme="default"] {
+  --md-primary-fg-color: #bc4c4c;
+  --md-primary-fg-color--light: #d16868;
+  --md-primary-fg-color--dark: #8e3333;
+  --md-primary-bg-color: #fff9f4;
+  --md-primary-bg-color--light: rgba(255, 249, 244, 0.78);
+  --md-accent-fg-color: #c75b39;
+  --md-accent-fg-color--transparent: rgba(199, 91, 57, 0.12);
+  --md-typeset-a-color: #a63a3a;
+
+  --undula-hero-bg: linear-gradient(155deg, #bc4c4c 0%, #993439 58%, #6d2128 100%);
+  --undula-card-bg: #ffffff;
+  --undula-card-border: rgba(188, 76, 76, 0.16);
+  --undula-card-shadow: 0 6px 22px rgba(90, 26, 26, 0.07);
+  --undula-figure-border: rgba(0, 0, 0, 0.08);
+}
+
+/* Dark mode palette */
+[data-md-color-scheme="slate"] {
+  --md-primary-fg-color: #963838;
+  --md-primary-fg-color--light: #bc4c4c;
+  --md-primary-fg-color--dark: #6b2427;
+  --md-primary-bg-color: #fff9f4;
+  --md-primary-bg-color--light: rgba(255, 249, 244, 0.78);
+  --md-accent-fg-color: #ffaf80;
+  --md-accent-fg-color--transparent: rgba(255, 175, 128, 0.14);
+  --md-typeset-a-color: #f3a17c;
+
+  --undula-hero-bg: linear-gradient(155deg, #8f3337 0%, #5b1f25 58%, #261419 100%);
+  --undula-card-bg: rgba(255, 255, 255, 0.03);
+  --undula-card-border: rgba(255, 175, 128, 0.18);
+  --undula-card-shadow: 0 8px 26px rgba(0, 0, 0, 0.28);
+  --undula-figure-border: rgba(255, 255, 255, 0.12);
+}
+
+/* Make the navbar logo crisp and balanced */
+.md-header__button.md-logo img,
+.md-header__button.md-logo svg {
+  height: 1.55rem;
+  width: 1.55rem;
+}
+
+/* --------------------------------------------------------------------------
+   Landing page Hero (mirrors sfft-doc Material Hero with UNDULA identity)
+   -------------------------------------------------------------------------- */
+.undula-hero-container {
+  background: var(--undula-hero-bg);
+  color: #fff9f4;
+  padding: 2.2rem 0 3.2rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.undula-hero {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  margin: 0 0.8rem;
+}
+
+.undula-hero__image {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  max-width: 24rem;
+}
+
+.undula-hero__image img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.undula-hero__content {
+  max-width: 30rem;
+}
+
+.undula-hero__eyebrow {
+  color: #ffaf80;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin: 0 0 0.45rem !important;
+}
+
+.undula-hero__content h1 {
+  color: #fff9f4;
+  font-size: 2.6rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+  margin: 0 0 0.7rem;
+}
+
+.undula-hero__tagline {
+  color: #ffe3d1;
+  font-size: 1rem;
+  line-height: 1.45;
+  margin: 0 0 0.8rem !important;
+}
+
+.undula-hero__desc {
+  color: rgba(255, 249, 244, 0.9);
+  font-size: 0.9rem;
+  line-height: 1.65;
+  margin: 0 0 1.4rem !important;
+}
+
+.undula-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.undula-hero .md-button {
+  border-color: rgba(255, 249, 244, 0.7);
+  color: #fff9f4;
+  margin: 0;
+}
+
+.undula-hero .md-button:hover,
+.undula-hero .md-button:focus {
+  background-color: #ffaf80;
+  border-color: #ffaf80;
+  color: #3a1214;
+}
+
+.undula-hero .md-button--primary {
+  background-color: #fff9f4;
+  border-color: #fff9f4;
+  color: #8e3333;
+}
+
+.undula-hero .md-button--primary:hover,
+.undula-hero .md-button--primary:focus {
+  background-color: #ffaf80;
+  border-color: #ffaf80;
+  color: #3a1214;
+}
+
+@media screen and (min-width: 60em) {
+  .undula-hero-container {
+    padding: 3.4rem 0 4.2rem;
+  }
+
+  .undula-hero {
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 3rem;
+  }
+
+  .undula-hero__content {
+    flex: 1 1 52%;
+    max-width: 31rem;
+  }
+
+  .undula-hero__image {
+    order: 1;
+    flex: 1 1 46%;
+    max-width: 28rem;
+  }
+
+  .undula-hero__content h1 {
+    font-size: 3.1rem;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Landing page 3-card highlights band
+   -------------------------------------------------------------------------- */
+.undula-highlights {
+  padding: 2.6rem 0 3.2rem;
+}
+
+.undula-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15.5rem, 1fr));
+  gap: 1.25rem;
+  margin: 0 0.8rem;
+}
+
+.undula-card {
+  background: var(--undula-card-bg);
+  border: 1px solid var(--undula-card-border);
+  border-top: 3px solid var(--md-primary-fg-color);
+  border-radius: 0.45rem;
+  box-shadow: var(--undula-card-shadow);
+  padding: 1.25rem 1.35rem;
+}
+
+.undula-card h3 {
+  font-size: 0.95rem;
+  font-weight: 700;
+  margin: 0 0 0.5rem;
+}
+
+.undula-card p {
+  font-size: 0.82rem;
+  line-height: 1.6;
+  margin: 0;
+  opacity: 0.9;
+}
+
+/* --------------------------------------------------------------------------
+   Paper figures & captions (look clean in both light and dark modes)
+   -------------------------------------------------------------------------- */
+.md-typeset figure.undula-fig {
+  margin: 1.5rem 0 1.8rem;
+  text-align: center;
+}
+
+.md-typeset figure.undula-fig img {
+  background: #ffffff;
+  border: 1px solid var(--undula-figure-border);
+  border-radius: 0.4rem;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  display: block;
+  margin: 0 auto;
+  max-width: 100%;
+  height: auto;
+}
+
+.md-typeset figure.undula-fig figcaption {
+  color: var(--md-default-fg-color--light);
+  font-size: 0.78rem;
+  line-height: 1.55;
+  margin: 0.65rem auto 0;
+  max-width: 94%;
+  text-align: left;
+}
+
+/* Accent emphasis helper (replaces inline color spans cleanly) */
+.undula-accent {
+  color: var(--md-typeset-a-color);
+  font-weight: 700;
+}
+
+/* Contact card styling */
+.undula-contact-card {
+  border-left: 3px solid var(--md-primary-fg-color);
+  background: var(--undula-card-bg);
+  border-radius: 0.35rem;
+  padding: 1rem 1.25rem;
+  margin: 1rem 0;
+  box-shadow: var(--undula-card-shadow);
+}
+
+.undula-contact-card p {
+  margin: 0.25rem 0;
+}
