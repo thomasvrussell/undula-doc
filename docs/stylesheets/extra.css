@@ -17,21 +17,29 @@
   --md-accent-fg-color--transparent: rgba(199, 91, 57, 0.12);
   --md-typeset-a-color: #a63a3a;
 
-  /* Smooth warm terracotta-to-porcelain feather below 83% (clear of the white SVG wordmark) */
+  /* Single-layer C2-eased OKLab terracotta-to-white feather (zero Mach bands, zero seam) */
   --undula-hero-bg: linear-gradient(
     180deg,
     #bc4c4c 0%,
-    #a53b3e 58%,
-    #b54948 83%,
-    #cf7366 90%,
-    #e8ab9f 96%,
-    #f7dfd9 100%
-  );
-  --undula-highlights-bg: linear-gradient(
-    180deg,
-    #f7dfd9 0rem,
-    #fcf3f0 1.1rem,
-    var(--md-default-bg-color) 2.5rem
+    #bc4c4c 60%,
+    #bc4c4c 62.22%,
+    #bd4e4e 64.44%,
+    #bf5251 66.67%,
+    #c15756 68.89%,
+    #c5605c 71.11%,
+    #ca6b65 73.33%,
+    #d0786f 75.56%,
+    #d7887b 77.78%,
+    #de9989 80%,
+    #e4aa9a 82.22%,
+    #ebbcae 84.44%,
+    #f0ccc2 86.67%,
+    #f5dcd5 88.89%,
+    #f9e9e6 91.11%,
+    #fcf3f2 93.33%,
+    #fefafa 95.56%,
+    #fffefe 97.78%,
+    #ffffff 100%
   );
   --undula-pillar-eyebrow: #b04343;
   --undula-pillar-title: #1f1b1b;
@@ -54,19 +62,26 @@
   --md-accent-fg-color--transparent: rgba(255, 175, 128, 0.14);
   --md-typeset-a-color: #f3a17c;
 
-  /* Smooth twilight feather across the Hero-to-slate boundary (zero hard cut) */
+  /* Single-layer C2-eased OKLab twilight curve into exact slate #1e2129 (zero Mach bands) */
   --undula-hero-bg: linear-gradient(
     180deg,
     #963838 0%,
-    #6e262b 52%,
-    #471d25 78%,
-    #2d1e27 91%,
-    #232028 100%
-  );
-  --undula-highlights-bg: linear-gradient(
-    180deg,
-    #232028 0rem,
-    var(--md-default-bg-color) 2.2rem
+    #963838 16.67%,
+    #953838 22.22%,
+    #943838 27.78%,
+    #913838 33.33%,
+    #8d3737 38.89%,
+    #873737 44.44%,
+    #7f3636 50%,
+    #753435 55.56%,
+    #693234 61.11%,
+    #5b3032 66.67%,
+    #4c2d30 72.22%,
+    #3d292e 77.78%,
+    #30262c 83.33%,
+    #26232a 88.89%,
+    #202229 94.44%,
+    #1e2129 100%
   );
   --undula-pillar-eyebrow: #ffaf80;
   --undula-pillar-title: #f6efea;
@@ -93,11 +108,25 @@
    Landing page Hero (restored initial generous proportions from 909659f)
    -------------------------------------------------------------------------- */
 .undula-hero-container {
-  background: var(--undula-hero-bg);
+  background: transparent;
   color: #fff9f4;
-  overflow: hidden;
+  overflow: visible;
   padding: 2.2rem 0 3.2rem;
   position: relative;
+}
+
+.undula-hero-container::before {
+  background: var(--undula-hero-bg);
+  content: "";
+  inset: 0 0 -2.4rem 0;
+  pointer-events: none;
+  position: absolute;
+  z-index: 0;
+}
+
+.undula-hero-container > .md-grid {
+  position: relative;
+  z-index: 1;
 }
 
 .undula-hero {
@@ -220,8 +249,10 @@
    Landing page lower section: ~35% visible lower proportion + level subgrid
    -------------------------------------------------------------------------- */
 .undula-highlights {
-  background: var(--undula-highlights-bg);
+  background: transparent;
   padding: 2.5rem 0 2.4rem;
+  position: relative;
+  z-index: 1;
 }
 
 .undula-pillars {
