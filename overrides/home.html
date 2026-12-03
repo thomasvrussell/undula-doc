@@ -57,25 +57,38 @@
 
   <section class="undula-highlights">
     <div class="md-grid md-typeset">
-      <div class="undula-cards">
-        <div class="undula-card">
+      <div class="undula-pillars">
+        <div class="undula-pillar">
+          <span class="undula-pillar__num">01 &middot; Forward Model</span>
           <h3>Native Pixels, No Resampling</h3>
           <p>
-            Models the static sky in Fourier modes on a shared plane and fits each exposure through its own WCS, field distortion, pixel mask, and varying effective PSF.
+            Models the static sky in Fourier modes on a shared tangent plane and fits each exposure through its own WCS, field distortion, pixel mask, and varying effective PSF.
           </p>
         </div>
-        <div class="undula-card">
-          <h3>Reference-Only and Joint Fits</h3>
+        <div class="undula-pillar">
+          <span class="undula-pillar__num">02 &middot; Two Constructions</span>
+          <h3>Reference-Only &amp; Joint Fits</h3>
           <p>
             Fit the static scene from transient-free references without a prior position, or include science visits in a joint fit that projects out the transient around an adopted coordinate.
           </p>
         </div>
-        <div class="undula-card">
-          <h3>GPU and Laptop CPU Ready</h3>
+        <div class="undula-pillar">
+          <span class="undula-pillar__num">03 &middot; Matrix-Free Solver</span>
+          <h3>GPU &amp; Laptop CPU Ready</h3>
           <p>
             Runs the same double-precision solver on NVIDIA GPUs (512 &times; 512 tile in 55&ndash;105 s on one A100) and on laptops or CPUs (128&ndash;256 px whitened differences in 14&ndash;73 s on 8 cores).
           </p>
         </div>
+      </div>
+
+      <div class="undula-paper-strip">
+        <span class="undula-paper-strip__label">Reference</span>
+        <span class="undula-paper-strip__text">
+          Hu et al. (2026), <em>Bias-Controlled Difference Imaging for Undersampled Space-Based Observations</em>
+        </span>
+        <a href="{{ ('citing/' if config.use_directory_urls else 'citing.html') | url }}" class="undula-paper-strip__link">
+          Citation &amp; BibTeX &rarr;
+        </a>
       </div>
     </div>
   </section>
