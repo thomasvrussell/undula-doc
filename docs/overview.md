@@ -58,9 +58,9 @@ Applied directly to calibrated native JADES JWST/NIRCam F090W exposures without 
   </figcaption>
 </figure>
 
-## Runtime and Practical Survey Workflow
+## Runtime on GPU and Practical Survey Workflow
 
-The framework admits a matrix-free formulation implemented in UNDULA, combining SVD-compressed pixel responses with nonuniform fast Fourier transforms (`FINUFFT` and `cuFINUFFT`) and conjugate-gradient solves in double precision. On a single 40 GB NVIDIA A100 GPU, once an exposure set's responses are compiled (`54–160 s`, reusable across runs), a `512 × 512` core run completes in **`55–105 s`**, with the delivered whitened difference image ready in **`22–47 s`**.
+The framework admits a matrix-free formulation implemented in UNDULA, combining SVD-compressed pixel responses with nonuniform fast Fourier transforms (`FINUFFT` and `cuFINUFFT`) and conjugate-gradient solves in double precision. On a single 40 GB NVIDIA A100 GPU, once an exposure set's responses are compiled (`54–160 s`, reusable across runs), a wide `512 × 512` core run completes in **`55–105 s`**, with the delivered whitened difference image ready in **`22–47 s`**.
 
 <figure class="undula-fig" markdown="span">
   [![UNDULA runtime benchmark on an NVIDIA A100 GPU](assets/images/fig_runtime_benchmark.png)](assets/images/fig_runtime_benchmark.png)
@@ -69,6 +69,22 @@ The framework admits a matrix-free formulation implemented in UNDULA, combining 
   </figcaption>
 </figure>
 
+## Running on a Laptop or CPU (No GPU Required)
+
+You do **not** need a GPU to use UNDULA. Installing `pip install -e '.[fast]'` enables the full double-precision CPU backend powered by `FINUFFT`, which runs the exact same scene fit, local whitening, and covariance-aware photometry and produces identical results.
+
+On a laptop or multi-core desktop CPU, the only practical rule is to keep the tile centered locally around your target rather than running a wide `512 × 512` field. Tiles of **`128 × 128`** or **`256 × 256`** (`256` is the default `L` in `WorkflowConfig`) span `14"–28"` across on Roman WFI and `4"–8"` on short-wavelength JWST/NIRCam, easily covering a transient and its host galaxy while agreeing with `512 × 512` photometry within `0.01 σ`:
+
+| Tile Size & Example (8 CPU Cores) | Whitened Difference Ready | Full Core Run (with Photometry) | One-Time PSF Response Setup |
+| --- | --- | --- | --- |
+| **`128 × 128`** Roman ref-only (8 refs) | **`17 s`** | `46 s` (~6.0 GB RAM) | `178 s` |
+| **`128 × 128`** Roman joint (1 ref + 6 sci) | **`25 s`** | `68 s` (~5.6 GB RAM) | `181 s` |
+| **`128 × 128`** JWST ref-only (13 refs) | **`14 s`** | `49 s` (~4.2 GB RAM) | `67 s` |
+| **`128 × 128`** JWST joint (1 ref + 12 sci) | **`28 s`** | `91 s` (~4.7 GB RAM) | `135 s` |
+| **`256 × 256`** JWST ref-only (13 refs) | **`73 s`** (`19 s` fit + `55 s` whiten) | `194 s` (~3.2 min) | `93 s` |
+
+If you only need calibrated forced photometry at a known coordinate and do not need a whitened image for visual inspection or detection, setting `science_side_transformation="identity"` (`V = I`) skips the whitening stage altogether (saving `55 s` on the `256 × 256` CPU run above).
+
 !!! tip "Pairing SFFT and UNDULA in wide-field surveys"
 
-    Compared with GPU-accelerated resampling-based differencing codes such as [SFFT](https://thomasvrussell.github.io/sfft-doc/), the current UNDULA implementation carries a higher per-tile cost that limits its speed for blind survey-wide transient searches. In wide-field surveys, a natural two-stage workflow is to run a fast conventional code across the full field for initial candidate discovery, then apply **UNDULA** locally around priority or strongly host-contaminated targets for clean subtraction, accurate localization, and covariance-aware photometry.
+    Compared with GPU-accelerated resampling-based differencing codes such as [SFFT](https://thomasvrussell.github.io/sfft-doc/), the current UNDULA implementation carries a higher per-tile cost that limits its speed for blind survey-wide transient searches. In wide-field surveys, a natural two-stage workflow is to run a fast conventional code across the full field for initial candidate discovery, then apply **UNDULA** locally around priority or strongly host-contaminated targets (on either GPU or CPU cutouts) for clean subtraction, accurate localization, and covariance-aware photometry.

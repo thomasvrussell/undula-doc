@@ -2,28 +2,15 @@
 
 ## Requirements
 
-UNDULA requires **Python 3.10 or newer** (`3.10` through `3.13` are tested in CI). It is primarily designed for GPU execution in double precision on an **NVIDIA GPU with CUDA 12**, while a CPU backend is also available for small tiles, tests, and the quickstart examples.
+UNDULA requires **Python 3.10 or newer** (`3.10` through `3.13` are tested in CI) and runs in double precision on both **laptops / multi-core CPUs** and **NVIDIA GPUs (CUDA 12)**. Both backends run the exact same solver and deliver identical scientific outputs: on a laptop or 8-core CPU, `128 × 128` and `256 × 256` tiles around a target run smoothly in ~4–6 GB of RAM, while an NVIDIA GPU accelerates wide `512 × 512` tiles and larger survey batches.
 
 ## Install from GitHub
 
 Clone the [UNDULA repository](https://github.com/thomasvrussell/undula) and install into a virtual environment:
 
-=== "GPU + CPU (Recommended)"
+=== "Laptop / CPU (No GPU Required)"
 
-    For full `512 × 512` runs on an NVIDIA GPU with CUDA 12 alongside the fast CPU NUFFT engine:
-
-    ```bash
-    git clone https://github.com/thomasvrussell/undula.git
-    cd undula
-    python -m venv .venv
-    source .venv/bin/activate
-    python -m pip install --upgrade pip
-    python -m pip install -e '.[fast,gpu]'
-    ```
-
-=== "CPU Only"
-
-    For small tiles, unit tests, and the `128 × 128` CPU quickstart (~4–6 GB RAM):
+    Installs the full `FINUFFT` CPU backend, well suited for `128 × 128` and `256 × 256` target tiles on a laptop or desktop (~4–6 GB RAM):
 
     ```bash
     git clone https://github.com/thomasvrussell/undula.git
@@ -32,6 +19,19 @@ Clone the [UNDULA repository](https://github.com/thomasvrussell/undula) and inst
     source .venv/bin/activate
     python -m pip install --upgrade pip
     python -m pip install -e '.[fast]'
+    ```
+
+=== "NVIDIA GPU + CPU (CUDA 12)"
+
+    Adds `CuPy` and `cuFINUFFT` for wide `512 × 512` tiles and high-throughput GPU runs alongside the CPU backend:
+
+    ```bash
+    git clone https://github.com/thomasvrussell/undula.git
+    cd undula
+    python -m venv .venv
+    source .venv/bin/activate
+    python -m pip install --upgrade pip
+    python -m pip install -e '.[fast,gpu]'
     ```
 
 === "With Level-2 FITS and PSF Helpers"

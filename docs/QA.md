@@ -49,8 +49,15 @@
 
     [SFFT](https://thomasvrussell.github.io/sfft-doc/) performs fast GPU-accelerated subtraction in Fourier space on registered images, making it well suited for rapid, wide-area transient searches. **UNDULA** solves the native-pixel forward problem without resampling to keep photometric biases within `0.1%` on undersampled space-based data such as Roman WFI and JWST/NIRCam. In wide-field surveys, the two work naturally together: run a fast code like SFFT for initial survey-wide discovery, then run UNDULA locally around priority or host-contaminated candidates for clean subtraction and precision photometry.
 
-## Can I try UNDULA without a GPU?
+## Can I use UNDULA on a laptop or CPU without a GPU?
 
-!!! answer "CPU and GPU backends"
+!!! answer "Full CPU backend for `128 × 128` and `256 × 256` tiles"
 
-    Yes. Installing `.[fast]` enables the CPU `FINUFFT` backend, which runs the test suite, small tiles, and all four example cases on `128 × 128` tiles (`46–91 s` core time and 4–6 GB RAM on 8 cores). Full `512 × 512` tiles in double precision are intended for an NVIDIA GPU with CUDA 12 (`55–105 s` core time on one A100).
+    Yes. Installing `pip install -e '.[fast]'` gives you the complete double-precision CPU backend (`FINUFFT`), which runs the exact same solver and produces the same scientific results as the GPU path.
+
+    In practice, you simply keep the tile size around `128 × 128` or `256 × 256` rather than running a wide `512 × 512` field:
+
+    - **`128 × 128` on 8 CPU cores:** across all four Roman and JWST paper examples, the whitened difference image is ready in **`14–28 s`** and the full core run (with covariance-aware photometry) finishes in **`46–91 s`** using `4.2–6.0 GB` of RAM, agreeing with `512 × 512` photometry within `0.01 σ`.
+    - **`256 × 256` on 8 CPU cores (`WorkflowConfig` default):** on the 13-reference JWST/NIRCam example, the scene fit takes `19 s`, the whitened difference image is ready in **`73 s`** (~1.2 min), and the full core run with photometry finishes in **`194 s`** (~3.2 min).
+
+    An NVIDIA GPU (`CUDA 12`) is only needed when you want wide `512 × 512` tiles (`55–105 s` core time on one A100) or high-throughput batch processing.

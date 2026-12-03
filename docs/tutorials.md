@@ -22,7 +22,7 @@ roman_reference_only: tile 128 x 128, fit converged True, 247 s
   injected:  23.416 AB mag (the simulation's input flux)
 ```
 
-On this same noise realization, the full `512 × 512` GPU run in the paper measures `23.454 ± 0.033 AB mag`, so using the smaller `128 × 128` CPU tile shifts the measured flux by only `0.003 σ`.
+On this same noise realization, the full `512 × 512` GPU run in the paper measures `23.454 ± 0.033 AB mag`, so using the smaller `128 × 128` CPU tile shifts the measured flux by only `0.003 σ`. On a laptop or CPU workstation you can also step up to a `256 × 256` tile by passing `--size 256`: for instance, on 8 CPU cores `jwst_reference_only` (`256 × 256`, 13 references) delivers the whitened difference image in `73 s` (`19 s` fit + `55 s` whitening) and completes the full core run with photometry in `194 s` (~3.2 min).
 
 ## Four Example Notebooks
 
