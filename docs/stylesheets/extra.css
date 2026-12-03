@@ -18,7 +18,8 @@
   --md-typeset-a-color: #a63a3a;
 
   /* Start at exact --md-primary-fg-color so header, tabs, and Hero fuse seamlessly */
-  --undula-hero-bg: linear-gradient(180deg, #bc4c4c 0%, #993439 58%, #6d2128 100%);
+  --undula-hero-bg: linear-gradient(180deg, #bc4c4c 0%, #993439 58%, #75252b 100%);
+  --undula-highlights-bg: linear-gradient(180deg, rgba(117, 37, 43, 0.055) 0rem, rgba(117, 37, 43, 0) 2.4rem);
   --undula-pillar-eyebrow: #b04343;
   --undula-pillar-title: #1f1b1b;
   --undula-pillar-body: rgba(34, 28, 28, 0.76);
@@ -40,8 +41,20 @@
   --md-accent-fg-color--transparent: rgba(255, 175, 128, 0.14);
   --md-typeset-a-color: #f3a17c;
 
-  /* Start at exact --md-primary-fg-color (#963838) so tabs and Hero have zero seam */
-  --undula-hero-bg: linear-gradient(180deg, #963838 0%, #5b1f25 58%, #261419 100%);
+  /* Smooth twilight feather across the Hero-to-slate boundary (zero hard cut) */
+  --undula-hero-bg: linear-gradient(
+    180deg,
+    #963838 0%,
+    #6e262b 52%,
+    #471d25 78%,
+    #2d1e27 91%,
+    #232028 100%
+  );
+  --undula-highlights-bg: linear-gradient(
+    180deg,
+    #232028 0rem,
+    var(--md-default-bg-color) 2.2rem
+  );
   --undula-pillar-eyebrow: #ffaf80;
   --undula-pillar-title: #f6efea;
   --undula-pillar-body: rgba(246, 239, 234, 0.74);
@@ -194,6 +207,7 @@
    Landing page lower section: ~35% visible lower proportion + level subgrid
    -------------------------------------------------------------------------- */
 .undula-highlights {
+  background: var(--undula-highlights-bg);
   padding: 2.5rem 0 2.4rem;
 }
 
