@@ -1,60 +1,60 @@
 # Issues
 
-!!! tip "Report a bug or request a feature"
+!!! tip "Reporting bugs"
 
-    Please report bugs, installation problems, or feature requests on the GitHub issue tracker: [UNDULA GitHub Issues](https://github.com/thomasvrussell/undula/issues).
+    If you run into a bug or installation issue, please open an issue on GitHub: [UNDULA Issues](https://github.com/thomasvrussell/undula/issues).
 
-Below are common runtime and configuration issues together with their recommended fixes.
+Below are a few common runtime questions and their fixes.
 
 ## GPU Out-of-Memory on `512 × 512` Tiles
 
-!!! warning "Batched cuFINUFFT memory cap"
+!!! warning "Cap concurrent cuFINUFFT sub-batches"
 
-    Each batched `cuFINUFFT` plan allocates an internal fine-grid buffer and cuFFT workspace that scales with the sub-batch size. On a 40 GB GPU (such as an NVIDIA A100) running `512 × 512` tiles with many exposures, the default batch size can exhaust device memory.
+    Each batched `cuFINUFFT` plan allocates workspace that grows with its sub-batch size. When fitting `512 × 512` tiles across many exposures on a 40 GB GPU (such as an A100), the default batch size can exceed available GPU memory.
 
-    Set the sub-batch cap before launching Python:
+    Set the sub-batch cap before starting Python:
 
     ```bash
     export UNDULA_GPU_MAX_TRANS=2
     ```
 
-    This keeps concurrent GPU NUFFT plans comfortably within 40 GB VRAM and matches the setting used in the paper's benchmarks. The CPU backend ignores this variable.
+    This is the setting used in the paper's A100 benchmarks and keeps GPU memory well within 40 GB. It has no effect on CPU runs.
 
-## Slow CPU Response Setup / Thread Oversubscription
+## Slow CPU Response Setup from Nested Threads
 
-!!! info "Combining worker threads with FINUFFT"
+!!! info "Keep OpenMP single-threaded inside worker pools"
 
-    When prebuilding PSF responses across exposures in parallel on CPU (as in `examples/undula_examples.py`), OpenMP libraries can spawn nested thread teams inside each worker if `OMP_NUM_THREADS` is left unset.
+    When prebuilding exposure responses across multiple CPU workers (as in `examples/undula_examples.py`), OpenMP libraries can spawn extra threads inside each worker if `OMP_NUM_THREADS` is unset.
 
-    Since `v0.7.0`, host `type1_sum` transforms run on one FINUFFT thread by default. For parallel CPU scripts on an 8-core machine, set:
+    Since `v0.7.0`, host `type1_sum` calls use a single FINUFFT thread. On an 8-core machine, set:
 
     ```bash
     export UNDULA_CPU_THREADS=8
     export OMP_NUM_THREADS=1
     ```
 
-## FITS `BUNIT` Header Mismatch
+## FITS `BUNIT` Mismatch Errors
 
-!!! failure "Case-sensitive surface-brightness units"
+!!! failure "Case-sensitive unit prefixes"
 
-    Since `v0.6.2`, `undula.io.level2` and `undula.workflow` parse SI prefixes strictly (so `mJy/sr` is never confused with `MJy/sr`) and validate the `BUNIT` header of `SCI`, `ERR`, and `VAR_*` extensions before fitting.
+    Since `v0.6.2`, `undula.io.level2` and `undula.workflow` check SI prefixes with case sensitivity (`mJy/sr` vs. `MJy/sr`) and verify the `BUNIT` header of `SCI`, `ERR`, and `VAR_*` extensions before fitting.
 
-    If `read_level2` raises a unit mismatch error, inspect the FITS headers of your calibrated Level-2 exposures and pass the matching `bunit` string explicitly in `WorkflowConfig`.
+    If `read_level2` reports a unit mismatch, check the FITS headers of your calibrated files and pass the matching `bunit` string in `WorkflowConfig`.
 
 ## STPSF Version Consistency
 
-!!! warning "Roman WFI wavefront change in STPSF 2.3.1"
+!!! warning "Match STPSF versions between simulations and kernels"
 
-    Both `stpsf 2.3.0` and `stpsf 2.3.1` are checked versions (`undula.io.STPSF_CHECKED_VERSIONS`). While NIRCam stamps match between the two releases, `stpsf 2.3.1` changed how Roman WFI wavefronts are constructed. Always generate simulated Roman images and their differencing ePSF grids with the **same** `stpsf` version (verified by `undula.io.check_stpsf_version`).
+    Both `stpsf 2.3.0` and `stpsf 2.3.1` are checked versions (`undula.io.STPSF_CHECKED_VERSIONS`). NIRCam stamps match across the two releases, whereas `stpsf 2.3.1` updated how Roman WFI wavefronts are built. Make sure simulated Roman exposures and the ePSF grids used to difference them come from the same `stpsf` version (`undula.io.check_stpsf_version`).
 
 ## Conjugate-Gradient `ConvergenceError`
 
-!!! note "Tolerance scaling and unconverged solves"
+!!! note "Checking masks and regularization"
 
-    UNDULA solves in double precision with default fit tolerance $\mathrm{tol} = \min(10^{-6}, 10^{-3}\,\lambda)$ and records the true residual of every solve in `summary.json`. If a heavily ill-conditioned tile fails to converge within `maxiter`, check:
+    UNDULA solves in double precision with default tolerance $\mathrm{tol} = \min(10^{-6}, 10^{-3}\,\lambda)$ and logs every solve's true residual in `summary.json`. If a fit hits `maxiter` without converging, check:
 
-    1. Whether bad pixels, cosmic rays, or saturated cores are properly masked in `DQ` / validity masks.
-    2. Whether the relative ridge $\lambda$ is too small for the available dither/roll diversity (the paper uses `ridge=0.004` for multi-reference runs and `ridge=0.0063` for single-reference joint runs).
-    3. Whether `maxiter` should be raised for diagnostic sweeps at very small $\lambda$.
+    1. Whether cosmic rays, bad pixels, or saturated cores are properly masked out.
+    2. Whether the relative ridge $\lambda$ is set much smaller than the exposure set's dither or roll coverage supports (the paper uses `ridge=0.004` for multi-reference fits and `ridge=0.0063` for single-reference joint fits).
+    3. Whether `maxiter` needs to be raised when sweeping very small $\lambda$ values.
 
-    For debugging only, `allow_unconverged=True` allows inspection of intermediate products while marking them as unconverged and suppressing quoted flux errors.
+    For diagnostic inspection only, passing `allow_unconverged=True` saves the intermediate outputs while marking them unconverged and omitting quoted flux uncertainties.

@@ -1,8 +1,8 @@
 # Tutorials
 
-## Quickstart (CPU, No GPU Required)
+## CPU Quickstart
 
-UNDULA ships with four self-contained demonstrations reproducing the four main cases of Hu et al. (2026). You can run the Roman reference-only demonstration on a CPU (`128 × 128` tile, all 8 reference exposures, ~6 GB RAM) in a few commands from the root of the [UNDULA repository](https://github.com/thomasvrussell/undula):
+UNDULA includes four runnable demonstrations that reproduce the Roman and JWST examples in Hu et al. (2026). You can run the Roman reference-only case on a CPU (`128 × 128` tile with all eight reference visits, ~6 GB of memory, no GPU needed) directly from the root of the [UNDULA repository](https://github.com/thomasvrussell/undula):
 
 ```bash
 python -m pip install -e '.[fast]'
@@ -12,7 +12,7 @@ curl -fL https://github.com/thomasvrussell/undula/releases/download/v0.7.2/undul
 python examples/run_example.py roman_reference_only
 ```
 
-The command finishes with a stage-by-stage timing summary and calibrated transient photometry:
+At the end of the run, the script prints the stage timings and supernova photometry:
 
 ```text
 roman_reference_only: tile 128 x 128, fit converged True, 247 s
@@ -22,24 +22,24 @@ roman_reference_only: tile 128 x 128, fit converged True, 247 s
   injected:  23.416 AB mag (the simulation's input flux)
 ```
 
-On the same noise draw, the paper's full `512 × 512` GPU run measures `23.454 ± 0.033 AB mag`: shrinking the tile to `128 × 128` shifts the flux by only `0.003 σ`.
+On this same noise realization, the full `512 × 512` GPU run in the paper measures `23.454 ± 0.033 AB mag`, so using the smaller `128 × 128` CPU tile shifts the measured flux by only `0.003 σ`.
 
-## Four Paper Demonstration Notebooks
+## Four Example Notebooks
 
-Four interactive notebooks in [`examples/`](https://github.com/thomasvrussell/undula/tree/main/examples) walk through each demonstration step by step, drawing the UNDULA row from Figure 3 or Figure 5 alongside full-field views, empirical whitening checks, Monte Carlo variance maps, and (for Roman) noise-free twin diagnostics:
+Four Jupyter notebooks in [`examples/`](https://github.com/thomasvrussell/undula/tree/main/examples) walk through the paper's four cases step by step. Each notebook fits the static scene, forms and whitens the difference image, measures the supernova flux, and plots the stamp strip from Figure 3 or Figure 5 together with full-field views, background correlation checks, and Monte Carlo variance maps:
 
-| Notebook | Data & Configuration | Construction & Interface | Paper Figure |
+| Notebook | Dataset | Construction and Interface | Paper Figure |
 | --- | --- | --- | --- |
 | [`roman_reference_only.ipynb`](https://github.com/thomasvrussell/undula/blob/main/examples/roman_reference_only.ipynb) | Roman WFI F106, references epochs 1–8, science epoch 13 | Reference-only (array interface) | Figure 3a |
 | [`roman_joint.ipynb`](https://github.com/thomasvrussell/undula/blob/main/examples/roman_joint.ipynb) | Roman WFI F106, reference epoch 2, science epochs 12–17 | Joint (array interface) | Figure 3b |
 | [`jwst_reference_only.ipynb`](https://github.com/thomasvrussell/undula/blob/main/examples/jwst_reference_only.ipynb) | JWST/NIRCam F090W, AT 2022aewf, 13 references | Reference-only (Level-2 workflow) | Figure 5a |
-| [`jwst_joint.ipynb`](https://github.com/thomasvrussell/undula/blob/main/examples/jwst_joint.ipynb) | JWST/NIRCam F090W, SN 2023adto, 1 ref + 12 sci | Joint (Level-2 workflow) | Figure 5a |
+| [`jwst_joint.ipynb`](https://github.com/thomasvrussell/undula/blob/main/examples/jwst_joint.ipynb) | JWST/NIRCam F090W, SN 2023adto, 1 reference + 12 science visits | Joint (Level-2 workflow) | Figure 5a |
 
-Each notebook has a `Settings` cell where you can switch `BACKEND = "gpu"` (`512 × 512` tile) or `BACKEND = "cpu"` (`128 × 128` tile) and toggle optional diagnostics (24-draw Monte Carlo variance map, 16-draw joint leverage score, and background whitening check).
+In each notebook's `Settings` cell, set `BACKEND = "gpu"` to run the full `512 × 512` tile from the paper, or `BACKEND = "cpu"` to run on a `128 × 128` tile without a GPU. You can also toggle optional Monte Carlo diagnostics there for faster interactive runs.
 
-### Downloading All Four Demonstration Datasets
+### Downloading All Four Example Datasets
 
-The four data archives (328–656 MB compressed) are attached to the [`v0.7.2` GitHub release](https://github.com/thomasvrussell/undula/releases/tag/v0.7.2):
+All four datasets (328–656 MB compressed) are attached to the [`v0.7.2` release](https://github.com/thomasvrussell/undula/releases/tag/v0.7.2):
 
 ```bash
 mkdir -p examples/data
@@ -49,33 +49,33 @@ for case in roman_reference_only roman_joint jwst_reference_only jwst_joint; do
 done
 ```
 
-!!! tip "Running a case on GPU from the command line"
+!!! tip "Running on a GPU from the command line"
 
     ```bash
     export UNDULA_GPU_MAX_TRANS=2
     python examples/run_example.py roman_joint --backend gpu
     ```
 
-    Outputs (FITS products and `example_result.json`) are written to `example_output/<case>_<backend>_<size>/` by default, or to `--out DIR`.
+    Each run writes its FITS products and `example_result.json` to `example_output/<case>_<backend>_<size>/` (or to `--out DIR`).
 
-### Expected Results and Runtimes
+### Expected Measurements and Core Runtimes
 
 Core run times (`init + fit + whitening + photometry`, with delivered-difference readiness in parentheses) measured on an AMD EPYC 7763 node with one NVIDIA A100 GPU:
 
-| Case | Paper Run (`512 × 512`, A100 GPU) | CPU (`128 × 128`, 8 cores) | Core Time (GPU / CPU) |
+| Case | A100 GPU (`512 × 512`) | 8-Core CPU (`128 × 128`) | Core Time (GPU / CPU) |
 | --- | --- | --- | --- |
 | `roman_reference_only` | `23.454 ± 0.033 AB mag` (S/N 33.1) | `23.453 ± 0.033` (`0.003 σ`) | `62 s` (diff `32 s`) / `46 s` (diff `17 s`, 6.0 GB) |
 | `roman_joint` | `23.431 ± 0.040 AB mag` (S/N 27.3) | `23.430 ± 0.040` (`0.010 σ`) | `82 s` (diff `38 s`) / `68 s` (diff `25 s`, 5.6 GB) |
 | `jwst_reference_only` | `28.088 ± 0.109 AB mag` (S/N 10.0) | `28.089 ± 0.109` (`0.007 σ`) | `68 s` (diff `36 s`) / `49 s` (diff `14 s`, 4.2 GB) |
 | `jwst_joint` | `28.451 ± 0.185 AB mag` (S/N 5.9) | `28.452 ± 0.185` (`0.008 σ`) | `98 s` (diff `40 s`) / `91 s` (diff `28 s`, 4.7 GB) |
 
-## Two Programming Routes
+## Two Ways to Call UNDULA
 
-UNDULA provides two clean interfaces depending on how your observations are stored:
+UNDULA offers a high-level FITS workflow for standard space-telescope products alongside a modular array interface:
 
-=== "Level-2 FITS Workflow (JWST-style products)"
+=== "Level-2 FITS Workflow"
 
-    Use `undula.workflow` when your exposures are calibrated Level-2 FITS files carrying `SCI`, `ERR`, `DQ`, `AREA`, and `VAR_*` extensions:
+    Use `undula.workflow` when your observations come as calibrated Level-2 FITS files with `SCI`, `ERR`, `DQ`, `AREA`, and `VAR_*` extensions (as in the JWST examples):
 
     ```python
     from undula.workflow import (
@@ -96,7 +96,7 @@ UNDULA provides two clean interfaces depending on how your observations are stor
         wcs_epsf_grid=wcs_grid,
     )
 
-    # Reference-only construction (no prior transient position required)
+    # Reference-only construction (no prior transient position needed)
     cfg = WorkflowConfig(
         ra=ra_center,
         dec=dec_center,
@@ -104,11 +104,11 @@ UNDULA provides two clean interfaces depending on how your observations are stor
         cutoff=1.25,
         ridge=0.004,
         refine=1,
-        wcs_position_type="centroid",  # match how your WCS was constructed
+        wcs_position_type="centroid",  # match how the exposure WCS was fitted
     )
     summary_ref = run_reference_only(cfg, refs, target, out_dir="out_ref")
 
-    # Joint construction (incorporates science exposures around adopted sky position)
+    # Joint construction (includes science visits around an adopted sky position)
     cfg_joint = WorkflowConfig(
         ra=ra_center,
         dec=dec_center,
@@ -124,28 +124,28 @@ UNDULA provides two clean interfaces depending on how your observations are stor
     )
     ```
 
-    Products are written atomically as FITS files (`science`, `scene_model`, `native_difference`, `delivered_difference`, plus optional variance maps and diagnostics) alongside a checkpointed `summary.json`.
+    Each run writes its FITS products (`science`, `scene_model`, `native_difference`, `delivered_difference`, plus optional diagnostics) and a checkpointed `summary.json` to `out_dir`.
 
-=== "Direct Array Interface (Custom / Simulated Data)"
+=== "Array Interface"
 
-    When your data do not come as JWST-style Level-2 FITS files (as in the Roman simulations), build `ReferenceExposure` and `ScienceExposure` objects directly from NumPy arrays, WCS mappings, `DiagonalNoise`, and ePSF transfers:
+    When your data live in memory or custom formats rather than JWST-style FITS files (as in the Roman simulations), construct `ReferenceExposure` and `ScienceExposure` objects directly from NumPy arrays, WCS mappings, `DiagonalNoise`, and ePSF transfers:
 
     ```python
     import undula
 
-    # 1. Fit the static scene (reference-only or joint)
+    # 1. Fit the static scene
     fit_cfg = undula.SceneFitConfig(ridge=0.004, refine=1)
     scene = undula.fit_reference(modes, ref_exposures, config=fit_cfg)
 
-    # 2. Render the fitted scene onto the science exposure and form native difference
+    # 2. Render onto the science exposure and subtract
     diff = undula.subtract(scene, sci_exposure)
 
-    # 3. Build local-stationary whitening kernels deterministically and whiten
+    # 3. Sample local whitening kernels and form the delivered difference
     cov_si = undula.SceneIndependentDifferenceCovariance(scene, sci_exposure)
     kernels = undula.sample_window_kernels(cov_si, diff)
     delivered = undula.delivered_difference(diff, kernels)
 
-    # 4. Run covariance-aware linear photometry on the delivered difference
+    # 4. Measure covariance-aware transient flux on the delivered difference
     cov_phys = undula.PhysicalDifferenceCovariance(scene, sci_exposure)
     phot = undula.measure_flux(
         delivered,
@@ -157,14 +157,14 @@ UNDULA provides two clean interfaces depending on how your observations are stor
     )
     ```
 
-    See [`examples/roman_reference_only.ipynb`](https://github.com/thomasvrussell/undula/blob/main/examples/roman_reference_only.ipynb) and [`examples/roman_joint.ipynb`](https://github.com/thomasvrussell/undula/blob/main/examples/roman_joint.ipynb) for complete, runnable scripts with WCS and ePSF construction.
+    See [`roman_reference_only.ipynb`](https://github.com/thomasvrussell/undula/blob/main/examples/roman_reference_only.ipynb) and [`roman_joint.ipynb`](https://github.com/thomasvrussell/undula/blob/main/examples/roman_joint.ipynb) for complete examples showing how to build the WCS and ePSF inputs.
 
 ## Practical Tips
 
-!!! tip "Reuse compiled PSF responses across runs"
+!!! tip "Cache compiled PSF responses across runs"
 
-    In a pipeline or multi-epoch campaign, compiling shared-plane exposure responses is a one-time setup cost (`54–160 s` on an A100 for a `512 × 512` tile). Caching those compiled responses lets subsequent fits on the same tile jump straight to the core solve (`55–105 s`).
+    Compiling shared-plane pixel responses takes `54–160 s` on an A100 for a `512 × 512` tile, but only needs to be done once per exposure set on a given tile. Saving and reusing those compiled responses in a survey pipeline lets subsequent fits go straight to the core solve (`55–105 s`).
 
-!!! tip "Photometry-only shortcut (`V = I`)"
+!!! tip "Skip local whitening when only photometry is needed (`V = I`)"
 
-    Local whitening produces uncorrelated background noise for detection and visual inspection, while leaving the theoretical photometric information unchanged. If you only need calibrated forced photometry at a known position, setting `science_side_transformation="identity"` skips local whitening and runs covariance-aware photometry directly on the native difference at lower computational cost.
+    UNDULA whitens the difference image by default to provide uncorrelated background noise for detection and inspection. Because invertible whitening leaves the photometric information unchanged, users who only need forced photometry at a known coordinate can set `science_side_transformation="identity"` (`V = I`) to run photometry directly on the native difference in less time.

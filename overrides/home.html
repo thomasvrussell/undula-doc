@@ -37,7 +37,7 @@
             <strong>Undersampled Native-pixel Differencing Using a Linear Algorithm</strong>
           </p>
           <p class="undula-hero__desc">
-            Bias-controlled difference imaging and covariance-aware photometry directly on native detector pixels for Roman WFI, JWST/NIRCam, and other undersampled imaging &mdash; without image resampling.
+            Bias-controlled difference imaging and covariance-aware photometry on native detector pixels, built for Roman WFI, JWST/NIRCam, and other undersampled space-based imaging. No input pixel is resampled.
           </p>
           <div class="undula-hero__actions">
             <a href="{{ ('overview/' if config.use_directory_urls else 'overview.html') | url }}" title="Overview" class="md-button md-button--primary">
@@ -61,19 +61,19 @@
         <div class="undula-card">
           <h3>Native Pixels, No Resampling</h3>
           <p>
-            Models the static sky in a shared-plane Fourier basis and fits each exposure through its own WCS, nonlinear field distortion, pixel masks, and spatially varying ePSF.
+            Models the static sky in Fourier modes on a shared plane and fits each exposure through its own WCS, field distortion, pixel mask, and varying effective PSF.
           </p>
         </div>
         <div class="undula-card">
-          <h3>Reference-Only &amp; Joint</h3>
+          <h3>Reference-Only and Joint Fits</h3>
           <p>
-            Supports both transient-free reference-only fits (no prior position needed) and joint fits that incorporate science visits by projecting out the transient triplet.
+            Fit the static scene from transient-free references without a prior position, or include science visits in a joint fit that projects out the transient around an adopted coordinate.
           </p>
         </div>
         <div class="undula-card">
-          <h3>Whitened &amp; Matrix-Free</h3>
+          <h3>Whitened Images and Fast GPU Solves</h3>
           <p>
-            Delivers locally whitened difference images and covariance-aware linear photometry in double precision via NUFFT and CG &mdash; 55&ndash;105 s on one A100 GPU (512 &times; 512 tile).
+            Produces locally whitened difference images and covariance-aware photometry in double precision, finishing a cached 512 &times; 512 tile in 55&ndash;105 s on one A100 GPU.
           </p>
         </div>
       </div>

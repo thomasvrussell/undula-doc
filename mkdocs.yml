@@ -2,7 +2,7 @@ site_name: UNDULA
 site_url: https://thomasvrussell.github.io/undula-doc/
 site_author: Lei Hu
 site_description: >-
-  Undersampled Native-pixel Differencing Using a Linear Algorithm —
+  Undersampled Native-pixel Differencing Using a Linear Algorithm:
   bias-controlled difference imaging and covariance-aware photometry on native detector pixels.
 
 copyright: Copyright &copy; 2026 Lei Hu

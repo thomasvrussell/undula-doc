@@ -1,11 +1,11 @@
 # Citing
 
-If you use **UNDULA** or build on the bias-controlled native-pixel difference-imaging framework in your research, please cite:
+If you use **UNDULA** or build on our native-pixel differencing framework in your research, please cite:
 
 **[1] Bias-Controlled Difference Imaging for Undersampled Space-Based Observations**[^1]  
 Lei Hu, Xiangchong Li, Masao Sako, Lauren Aldoroty, Tianqing Zhang, Alan Junzhe Zhou, Lifan Wang, Ming-Yang Zhuang, and the NASA Roman Supernova Project Infrastructure Team, 2026.
 
-[^1]: Introduces the scene-blind shared-plane Fourier forward model, the reference-only and joint constructions with template-triplet protection, sliding-window local whitening, covariance-aware linear photometry, and the matrix-free GPU/CPU software package `UNDULA`.
+[^1]: Presents the shared-plane Fourier forward model, the reference-only and joint constructions with template-triplet protection, local-stationary whitening, covariance-aware linear photometry, and the matrix-free `UNDULA` implementation.
 
 ## BibTeX
 
@@ -20,6 +20,6 @@ Lei Hu, Xiangchong Li, Masao Sako, Lauren Aldoroty, Tianqing Zhang, Alan Junzhe 
 }
 ```
 
-!!! tip "Citation metadata & license"
+!!! tip "Citation file and license"
 
-    Machine-readable citation metadata is maintained in [`CITATION.cff`](https://github.com/thomasvrussell/undula/blob/main/CITATION.cff) at the root of the software repository. UNDULA is released under the [BSD 3-Clause License](https://github.com/thomasvrussell/undula/blob/main/LICENSE).
+    Citation metadata is also provided in [`CITATION.cff`](https://github.com/thomasvrussell/undula/blob/main/CITATION.cff) in the repository root. UNDULA is distributed under the [BSD 3-Clause License](https://github.com/thomasvrussell/undula/blob/main/LICENSE).

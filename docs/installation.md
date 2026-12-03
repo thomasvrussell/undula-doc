@@ -2,17 +2,15 @@
 
 ## Requirements
 
-- **Python:** `3.10` or newer (`3.10`, `3.11`, `3.12`, and `3.13` are tested in CI).
-- **GPU (recommended for real data):** An NVIDIA GPU with double-precision (`float64`) support and **CUDA 12** (`cupy-cuda12x` and `cufinufft>=2.2`).
-- **CPU:** Supported via `finufft>=2.2` for small tiles, unit tests, and the CPU quickstart (`128 × 128` tile, ~4–6 GB RAM).
+UNDULA requires **Python 3.10 or newer** (`3.10` through `3.13` are tested in CI). It is primarily designed for GPU execution in double precision on an **NVIDIA GPU with CUDA 12**, while a CPU backend is also available for small tiles, tests, and the quickstart examples.
 
-## Installing from GitHub
+## Install from GitHub
 
-Clone the [UNDULA repository](https://github.com/thomasvrussell/undula) and install in a clean virtual environment:
+Clone the [UNDULA repository](https://github.com/thomasvrussell/undula) and install into a virtual environment:
 
-=== "GPU + Fast CPU (Recommended)"
+=== "GPU + CPU (Recommended)"
 
-    For production runs on an NVIDIA GPU with CUDA 12 (alongside the fast CPU NUFFT backend):
+    For full `512 × 512` runs on an NVIDIA GPU with CUDA 12 alongside the fast CPU NUFFT engine:
 
     ```bash
     git clone https://github.com/thomasvrussell/undula.git
@@ -25,7 +23,7 @@ Clone the [UNDULA repository](https://github.com/thomasvrussell/undula) and inst
 
 === "CPU Only"
 
-    For local exploration, tests, and the `128 × 128` CPU quickstart without a GPU:
+    For small tiles, unit tests, and the `128 × 128` CPU quickstart (~4–6 GB RAM):
 
     ```bash
     git clone https://github.com/thomasvrussell/undula.git
@@ -36,63 +34,63 @@ Clone the [UNDULA repository](https://github.com/thomasvrussell/undula) and inst
     python -m pip install -e '.[fast]'
     ```
 
-=== "Full Extras (Level-2 FITS + STPSF + Photutils)"
+=== "With Level-2 FITS and PSF Helpers"
 
-    If you run the Level-2 FITS workflow, STPSF preparation helpers, or native position fitting:
+    Include optional astronomy packages for reading calibrated Level-2 FITS files, preparing STPSF grids, and fitting native source positions:
 
     ```bash
     python -m pip install -e '.[fast,gpu,fits,stpsf,position]'
     ```
 
-!!! note "Lightweight base import"
+!!! note "Lightweight import"
 
-    The base dependencies are `numpy>=1.24`, `scipy>=1.10`, and `galsim>=2.4`. Calling `import undula` loads NumPy only; `astropy`, `galsim`, and GPU libraries are imported lazily where needed.
+    The core package requires only `numpy>=1.24`, `scipy>=1.10`, and `galsim>=2.4`. Importing `undula` loads NumPy alone; `astropy`, `galsim`, and GPU libraries are loaded only when called.
 
-## Optional Extras Reference
+## Optional Dependencies
 
-| Extra | Packages Installed | When You Need It |
+| Extra | Packages | Purpose |
 | --- | --- | --- |
-| `fast` | `finufft>=2.2` | Fast CPU NUFFT transforms (recommended for all installs) |
-| `gpu` | `cupy-cuda12x`, `cufinufft>=2.2` | Double-precision GPU execution on CUDA 12 devices |
-| `fits` | `astropy>=5.3` | Reading and writing calibrated Level-2 FITS exposures (`undula.workflow`, `undula.io.level2`) |
-| `stpsf` | `astropy>=5.3`, `pysiaf` | Building effective-PSF grids from STPSF outputs (`undula.io.stpsf`) |
+| `fast` | `finufft>=2.2` | Fast CPU NUFFT transforms (recommended for every install) |
+| `gpu` | `cupy-cuda12x`, `cufinufft>=2.2` | Double-precision GPU backend for CUDA 12 |
+| `fits` | `astropy>=5.3` | Reading and writing calibrated Level-2 FITS files (`undula.workflow`, `undula.io.level2`) |
+| `stpsf` | `astropy>=5.3`, `pysiaf` | Preparing effective-PSF grids from STPSF outputs (`undula.io.stpsf`) |
 | `position` | `astropy>=5.3`, `photutils>=2.0` | Native-frame source centroiding and position fitting (`undula.io.position`) |
-| `dev` | `pytest>=7.0`, `pytest-cov`, `ruff`, `PyYAML>=6` | Running the test suite and linter |
+| `dev` | `pytest>=7.0`, `pytest-cov`, `ruff`, `PyYAML>=6` | Running tests and linting |
 
-!!! warning "PSF simulators are not bundled"
+!!! warning "PSF grids are supplied as inputs"
 
-    UNDULA never invokes a PSF simulator automatically during differencing. Effective-PSF grids (or single constant ePSF stamps) are supplied as inputs. If you generate Roman WFI or JWST/NIRCam PSF grids with `stpsf`, keep the `stpsf` version consistent between simulations and kernels (see [Issues](issue.md#stpsf-version-consistency)).
+    UNDULA does not run a PSF simulator internally during differencing; you pass precomputed effective-PSF grids (or constant stamps) as inputs. When generating Roman WFI or JWST/NIRCam grids with `stpsf`, use the same `stpsf` version for simulated images and differencing kernels (see [Issues](issue.md#stpsf-version-consistency)).
 
-## Verifying Your Installation
+## Quick Check
 
-Check the installed version and verify your NUFFT / GPU stack:
+Confirm that `undula` imports cleanly and check the installed version:
 
 ```bash
 python -c "import undula; print(undula.__version__)"
 ```
 
-To verify that the GPU backend sees your CUDA device:
+On a GPU machine, check that CuPy and `cuFINUFFT` detect your device:
 
 ```bash
 python -c "import cupy, cufinufft; print('GPUs:', cupy.cuda.runtime.getDeviceCount())"
 ```
 
-## Runtime Environment Variables
+## Environment Variables on Clusters
 
-Two environment variables help tune memory and thread behavior on HPC clusters (such as NERSC Perlmutter):
+Two environment variables are helpful on shared GPU nodes and multi-core CPUs:
 
 ```bash
-# Limit concurrent cuFINUFFT sub-batches on 40 GB GPUs (e.g., A100) for 512 x 512 tiles
+# Keep batched cuFINUFFT plans within 40 GB VRAM (e.g., on one A100 at 512 x 512)
 export UNDULA_GPU_MAX_TRANS=2
 
-# Control worker threads during parallel CPU response setup (examples/notebooks)
+# Set worker count and avoid nested OpenMP threads during parallel CPU response builds
 export UNDULA_CPU_THREADS=8
 export OMP_NUM_THREADS=1
 ```
 
 !!! tip "Running the test suite"
 
-    After installing with `.[fast,dev]` (or `.[fast,gpu,dev]`), run the quick tier with:
+    With `.[fast,dev]` installed, you can run the quick test tier in a few minutes:
 
     ```bash
     pytest -m "not heavy and not nested"
