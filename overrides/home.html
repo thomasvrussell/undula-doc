@@ -6,8 +6,14 @@
     .md-header {
       position: initial;
     }
+    .md-main {
+      flex-grow: 0;
+      height: 0;
+    }
     .md-main__inner {
       margin: 0;
+      padding: 0;
+      height: 0;
     }
     .md-content {
       display: none;
@@ -24,74 +30,77 @@
     }
   </style>
 
-  <section class="undula-hero-container">
-    <div class="md-grid md-typeset">
-      <div class="undula-hero">
-        <div class="undula-hero__image">
-          <img src="{{ 'assets/images/undula-hero.svg' | url }}" alt="UNDULA emblem and wordmark" draggable="false">
-        </div>
-        <div class="undula-hero__content">
-          <p class="undula-hero__eyebrow">Hu et al. (2026) &middot; v0.7.2</p>
-          <h1>UNDULA</h1>
-          <p class="undula-hero__tagline">
-            <strong>Undersampled Native-pixel Differencing Using a Linear Algorithm</strong>
-          </p>
-          <p class="undula-hero__desc">
-            Bias-controlled difference imaging and covariance-aware photometry on native detector pixels, built for Roman WFI, JWST/NIRCam, and other undersampled space-based imaging. No input pixel is resampled.
-          </p>
-          <div class="undula-hero__actions">
-            <a href="{{ ('overview/' if config.use_directory_urls else 'overview.html') | url }}" title="Overview" class="md-button md-button--primary">
-              Quick start
-            </a>
-            <a href="{{ ('tutorials/' if config.use_directory_urls else 'tutorials.html') | url }}" title="Tutorials" class="md-button">
-              Tutorials
-            </a>
-            <a href="{{ config.repo_url }}" title="GitHub Repository" class="md-button">
-              GitHub
-            </a>
+  <div class="undula-home">
+    <section class="undula-hero-container">
+      <div class="md-grid md-typeset">
+        <div class="undula-hero">
+          <div class="undula-hero__image">
+            <img src="{{ 'assets/images/undula-hero.svg' | url }}" alt="UNDULA emblem and wordmark" draggable="false">
+          </div>
+          <div class="undula-hero__content">
+            <p class="undula-hero__eyebrow">Hu et al. (2026) &middot; v0.7.2</p>
+            <h1>UNDULA</h1>
+            <p class="undula-hero__tagline">
+              <strong>Undersampled Native-pixel Differencing Using a Linear Algorithm</strong>
+            </p>
+            <p class="undula-hero__desc">
+              Bias-controlled difference imaging and covariance-aware photometry on native detector pixels, built for Roman WFI, JWST/NIRCam, and other undersampled space-based imaging. No input pixel is resampled.
+            </p>
+            <div class="undula-hero__actions">
+              <a href="{{ ('overview/' if config.use_directory_urls else 'overview.html') | url }}" title="Overview" class="md-button md-button--primary">
+                Quick start
+              </a>
+              <a href="{{ ('tutorials/' if config.use_directory_urls else 'tutorials.html') | url }}" title="Tutorials" class="md-button">
+                Tutorials
+              </a>
+              <a href="{{ config.repo_url }}" title="GitHub Repository" class="md-button">
+                GitHub
+              </a>
+            </div>
           </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section class="undula-highlights">
-    <div class="md-grid md-typeset">
-      <div class="undula-pillars">
-        <div class="undula-pillar">
-          <span class="undula-pillar__num">01 &middot; Forward Model</span>
-          <h3>Native Pixels, No Resampling</h3>
-          <p>
-            Models the static sky in Fourier modes on a shared tangent plane and fits each exposure through its own WCS, field distortion, pixel mask, and varying effective PSF.
-          </p>
+    <section class="undula-highlights">
+      <div class="md-grid">
+        <div class="undula-pillars">
+          <div class="undula-pillar">
+            <span class="undula-pillar__num">01 &middot; Forward Model</span>
+            <h3 class="undula-pillar__title">Native Pixels, No Resampling</h3>
+            <p class="undula-pillar__body">
+              Models the static sky in Fourier modes on a shared tangent plane and fits each exposure through its own WCS, field distortion, pixel mask, and varying effective PSF.
+            </p>
+          </div>
+          <div class="undula-pillar">
+            <span class="undula-pillar__num">02 &middot; Two Constructions</span>
+            <h3 class="undula-pillar__title">Reference-Only &amp; Joint Fits</h3>
+            <p class="undula-pillar__body">
+              Fit the static scene from transient-free references without a prior position, or include science visits in a joint fit that projects out the transient around an adopted coordinate.
+            </p>
+          </div>
+          <div class="undula-pillar">
+            <span class="undula-pillar__num">03 &middot; Matrix-Free Solver</span>
+            <h3 class="undula-pillar__title">GPU &amp; Laptop CPU Ready</h3>
+            <p class="undula-pillar__body">
+              Runs the same double-precision solver on NVIDIA GPUs (512 &times; 512 tile in 55&ndash;105 s on one A100) and on laptops or CPUs (128&ndash;256 px whitened differences in 14&ndash;73 s on 8 cores).
+            </p>
+          </div>
         </div>
-        <div class="undula-pillar">
-          <span class="undula-pillar__num">02 &middot; Two Constructions</span>
-          <h3>Reference-Only &amp; Joint Fits</h3>
-          <p>
-            Fit the static scene from transient-free references without a prior position, or include science visits in a joint fit that projects out the transient around an adopted coordinate.
-          </p>
-        </div>
-        <div class="undula-pillar">
-          <span class="undula-pillar__num">03 &middot; Matrix-Free Solver</span>
-          <h3>GPU &amp; Laptop CPU Ready</h3>
-          <p>
-            Runs the same double-precision solver on NVIDIA GPUs (512 &times; 512 tile in 55&ndash;105 s on one A100) and on laptops or CPUs (128&ndash;256 px whitened differences in 14&ndash;73 s on 8 cores).
-          </p>
+
+        <div class="undula-paper-strip">
+          <span class="undula-paper-strip__label">Reference</span>
+          <span class="undula-paper-strip__text">
+            Hu et al. (2026), <em>Bias-Controlled Difference Imaging for Undersampled Space-Based Observations</em>
+          </span>
+          <a href="{{ ('citing/' if config.use_directory_urls else 'citing.html') | url }}" class="undula-paper-strip__link">
+            Citation &amp; BibTeX &rarr;
+          </a>
         </div>
       </div>
-
-      <div class="undula-paper-strip">
-        <span class="undula-paper-strip__label">Reference</span>
-        <span class="undula-paper-strip__text">
-          Hu et al. (2026), <em>Bias-Controlled Difference Imaging for Undersampled Space-Based Observations</em>
-        </span>
-        <a href="{{ ('citing/' if config.use_directory_urls else 'citing.html') | url }}" class="undula-paper-strip__link">
-          Citation &amp; BibTeX &rarr;
-        </a>
-      </div>
-    </div>
-  </section>
+    </section>
+  </div>
 {% endblock %}
 
 {% block content %}{% endblock %}
+{% block footer %}{% endblock %}
