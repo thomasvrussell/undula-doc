@@ -58,7 +58,7 @@ Applied directly to calibrated native JADES JWST/NIRCam F090W exposures without 
   </figcaption>
 </figure>
 
-## Runtime on GPU and Practical Survey Workflow
+## Runtime on GPU
 
 The framework admits a matrix-free formulation implemented in UNDULA, combining SVD-compressed pixel responses with nonuniform fast Fourier transforms (`FINUFFT` and `cuFINUFFT`) and conjugate-gradient solves in double precision. On a single 40 GB NVIDIA A100 GPU, once an exposure set's responses are compiled (`54–160 s`, reusable across runs), a wide `512 × 512` core run completes in **`55–105 s`**, with the delivered whitened difference image ready in **`22–47 s`**.
 
@@ -81,7 +81,7 @@ On a laptop or multi-core desktop CPU, the only practical rule is to keep the ti
 | **`128 × 128`** Roman joint (1 ref + 6 sci) | **`25 s`** | `68 s` (~5.6 GB RAM) | `181 s` |
 | **`128 × 128`** JWST ref-only (13 refs) | **`14 s`** | `49 s` (~4.2 GB RAM) | `67 s` |
 | **`128 × 128`** JWST joint (1 ref + 12 sci) | **`28 s`** | `91 s` (~4.7 GB RAM) | `135 s` |
-| **`256 × 256`** JWST ref-only (13 refs) | **`73 s`** (`19 s` fit + `55 s` whiten) | `194 s` (~3.2 min) | `93 s` |
+| **`256 × 256`** JWST ref-only (13 refs) | **`73 s`** | `194 s` (~3.2 min) | `93 s` |
 
 If you only need calibrated forced photometry at a known coordinate and do not need a whitened image for visual inspection or detection, setting `science_side_transformation="identity"` (`V = I`) skips the whitening stage altogether (saving `55 s` on the `256 × 256` CPU run above).
 
