@@ -69,21 +69,21 @@
           <span class="undula-pillar__num">01 &middot; Forward Model</span>
           <h3 class="undula-pillar__title">Native Pixels, No Resampling</h3>
           <p class="undula-pillar__body">
-            Models the static sky in <span class="undula-nowrap">shared&#8209;plane</span> Fourier modes and fits each exposure directly through its own WCS, field distortion, pixel mask, and <span class="undula-nowrap">varying ePSF.</span>
+            Models the static sky in Fourier modes on a shared tangent plane, fitting each exposure through its own WCS, pixel mask, field distortion, and <span class="undula-nowrap">varying ePSF.</span>
           </p>
         </div>
         <div class="undula-pillar">
           <span class="undula-pillar__num">02 &middot; Two Constructions</span>
           <h3 class="undula-pillar__title">Reference&#8209;Only &amp; Joint Fits</h3>
           <p class="undula-pillar__body">
-            Fit the static scene from <span class="undula-nowrap">transient&#8209;free</span> references without a prior position, or include science visits by projecting out the local <span class="undula-nowrap">transient triplet.</span>
+            Fits the static scene from <span class="undula-nowrap">transient&#8209;free</span> references without a prior position, or adds science visits by projecting out the local transient <span class="undula-nowrap">template triplet.</span>
           </p>
         </div>
         <div class="undula-pillar">
           <span class="undula-pillar__num">03 &middot; Matrix&#8209;Free Solver</span>
           <h3 class="undula-pillar__title">GPU &amp; Laptop CPU Ready</h3>
           <p class="undula-pillar__body">
-            Runs in double precision on GPUs and <span class="undula-nowrap">multi&#8209;core CPUs,</span> finishing a <span class="undula-nowrap">512 &times; 512</span> core run in <span class="undula-nowrap">55&ndash;105 s</span> on <span class="undula-nowrap">one A100</span> or a <span class="undula-nowrap">128 &times; 128</span> run in <span class="undula-nowrap">46&ndash;91 s</span> on <span class="undula-nowrap">8 cores.</span>
+            Runs in double precision on GPUs and CPUs, finishing a <span class="undula-nowrap">512 &times; 512</span> core run in <span class="undula-nowrap">55&ndash;105 s</span> on <span class="undula-nowrap">one A100</span> or a <span class="undula-nowrap">128 &times; 128</span> run in <span class="undula-nowrap">46&ndash;91 s</span> on an <span class="undula-nowrap">8&#8209;core</span> <span class="undula-nowrap">laptop or CPU.</span>
           </p>
         </div>
       </div>
