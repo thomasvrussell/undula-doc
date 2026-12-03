@@ -17,12 +17,13 @@
   --md-accent-fg-color--transparent: rgba(199, 91, 57, 0.12);
   --md-typeset-a-color: #a63a3a;
 
-  --undula-hero-bg: linear-gradient(155deg, #bc4c4c 0%, #993439 58%, #6d2128 100%);
+  /* Start at exact --md-primary-fg-color so header, tabs, and Hero fuse seamlessly */
+  --undula-hero-bg: linear-gradient(180deg, #bc4c4c 0%, #a83c3f 52%, #76252c 100%);
   --undula-pillar-eyebrow: #b04343;
   --undula-pillar-title: #1f1b1b;
-  --undula-pillar-body: rgba(34, 28, 28, 0.76);
+  --undula-pillar-body: rgba(34, 28, 28, 0.78);
   --undula-hairline: rgba(166, 58, 58, 0.15);
-  --undula-strip-muted: rgba(34, 28, 28, 0.66);
+  --undula-strip-muted: rgba(34, 28, 28, 0.68);
   --undula-card-bg: #ffffff;
   --undula-card-shadow: 0 6px 22px rgba(90, 26, 26, 0.06);
   --undula-figure-border: rgba(0, 0, 0, 0.08);
@@ -39,12 +40,13 @@
   --md-accent-fg-color--transparent: rgba(255, 175, 128, 0.14);
   --md-typeset-a-color: #f3a17c;
 
-  --undula-hero-bg: linear-gradient(155deg, #8f3337 0%, #5b1f25 58%, #261419 100%);
+  /* Start at exact --md-primary-fg-color (#963838) so tabs and Hero have zero seam */
+  --undula-hero-bg: linear-gradient(180deg, #963838 0%, #68242a 55%, #2b151a 100%);
   --undula-pillar-eyebrow: #ffaf80;
   --undula-pillar-title: #f6efea;
-  --undula-pillar-body: rgba(246, 239, 234, 0.72);
-  --undula-hairline: rgba(255, 249, 244, 0.10);
-  --undula-strip-muted: rgba(246, 239, 234, 0.62);
+  --undula-pillar-body: rgba(246, 239, 234, 0.76);
+  --undula-hairline: rgba(255, 249, 244, 0.11);
+  --undula-strip-muted: rgba(246, 239, 234, 0.64);
   --undula-card-bg: rgba(255, 255, 255, 0.03);
   --undula-card-shadow: 0 8px 26px rgba(0, 0, 0, 0.28);
   --undula-figure-border: rgba(255, 255, 255, 0.12);
@@ -58,8 +60,7 @@
 }
 
 /* --------------------------------------------------------------------------
-   Single-screen Home wrapper: relies on Material's native flex-grow container
-   so body height equals 100% of the viewport without any calc() overshoot
+   Single-screen Home wrapper
    -------------------------------------------------------------------------- */
 .undula-home {
   display: flex;
@@ -68,16 +69,16 @@
 }
 
 /* --------------------------------------------------------------------------
-   Landing page Hero (balanced ~55% upper proportion on desktop)
+   Landing page Hero (~65% upper viewport weight, generous & uncrowded)
    -------------------------------------------------------------------------- */
 .undula-hero-container {
   align-items: center;
   background: var(--undula-hero-bg);
   color: #fff9f4;
   display: flex;
-  flex: 1.05 1 auto;
+  flex: 2.5 1 auto;
   overflow: hidden;
-  padding: 1.5rem 0 1.8rem;
+  padding: 1.8rem 0 2.2rem;
   position: relative;
 }
 
@@ -89,59 +90,59 @@
   align-items: center;
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1.6rem;
   margin: 0 0.8rem;
 }
 
 .undula-hero__image {
   display: flex;
   justify-content: center;
-  max-width: 19rem;
+  max-width: 21rem;
   width: 100%;
 }
 
 .undula-hero__image img {
   display: block;
   height: auto;
-  max-height: min(28vh, 13rem);
+  max-height: min(33vh, 14.6rem);
   max-width: 100%;
   width: auto;
 }
 
 .undula-hero__content {
-  max-width: 30rem;
+  max-width: 31rem;
 }
 
 .undula-hero__eyebrow {
   color: #ffaf80;
-  font-size: 0.68rem;
+  font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.08em;
-  margin: 0 0 0.3rem !important;
+  margin: 0 0 0.35rem !important;
   text-transform: uppercase;
 }
 
 .undula-hero__content h1 {
   color: #fff9f4;
-  font-size: 2.25rem;
+  font-size: 2.4rem;
   font-weight: 700;
   letter-spacing: 0.04em;
   line-height: 1.08;
-  margin: 0 0 0.45rem;
+  margin: 0 0 0.5rem;
 }
 
 .undula-hero__tagline {
   color: #ffe3d1;
-  font-size: 0.88rem;
-  line-height: 1.38;
-  margin: 0 0 0.55rem !important;
+  font-size: 0.92rem;
+  line-height: 1.4;
+  margin: 0 0 0.6rem !important;
 }
 
 .undula-hero__desc {
-  color: rgba(255, 249, 244, 0.9);
-  font-size: 0.8rem;
-  line-height: 1.58;
-  margin: 0 0 1rem !important;
+  color: rgba(255, 249, 244, 0.92);
+  font-size: 0.83rem;
+  line-height: 1.6;
+  margin: 0 0 1.15rem !important;
 }
 
 .undula-hero__actions {
@@ -151,11 +152,11 @@
 }
 
 .undula-hero .md-button {
-  border-color: rgba(255, 249, 244, 0.7);
+  border-color: rgba(255, 249, 244, 0.72);
   color: #fff9f4;
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   margin: 0;
-  padding: 0.48em 1.2em;
+  padding: 0.5em 1.25em;
 }
 
 .undula-hero .md-button:hover,
@@ -180,39 +181,38 @@
 
 @media screen and (min-width: 60em) {
   .undula-hero-container {
-    padding: clamp(0.95rem, 2.2vh, 1.8rem) 0 clamp(1.1rem, 2.5vh, 2rem);
+    padding: clamp(1.2rem, 2.8vh, 2.2rem) 0 clamp(1.4rem, 3.2vh, 2.4rem);
   }
 
   .undula-hero {
     flex-direction: row;
-    gap: 2.5rem;
+    gap: 2.6rem;
     justify-content: space-between;
   }
 
   .undula-hero__content {
     flex: 1 1 54%;
-    max-width: 31rem;
+    max-width: 31.5rem;
   }
 
   .undula-hero__image {
     flex: 1 1 44%;
-    max-width: 22rem;
+    max-width: 24.5rem;
     order: 1;
   }
 
   .undula-hero__content h1 {
-    font-size: 2.5rem;
+    font-size: 2.7rem;
   }
 }
 
 /* --------------------------------------------------------------------------
-   Landing page lower section: shares vertical slack so the Hero/content split
-   sits higher (~55/45) with comfortable breathing room above the bottom edge
+   Landing page lower section (~35% lower viewport weight, slightly lifted)
    -------------------------------------------------------------------------- */
 .undula-highlights {
   display: flex;
-  flex: 1 1 auto;
-  padding: 1.4rem 0 1.1rem;
+  flex: 1 0 auto;
+  padding: 1.5rem 0 1.15rem;
 }
 
 .undula-highlights__inner {
@@ -231,27 +231,27 @@
 .undula-pillar__num {
   color: var(--undula-pillar-eyebrow);
   display: block;
-  font-size: 0.62rem;
+  font-size: 0.64rem;
   font-weight: 700;
   letter-spacing: 0.12em;
   line-height: 1.3;
-  margin: 0 0 0.35rem;
+  margin: 0 0 0.38rem;
   text-transform: uppercase;
 }
 
 .undula-pillar__title {
   color: var(--undula-pillar-title);
-  font-size: 0.88rem;
+  font-size: 0.95rem;
   font-weight: 600;
   letter-spacing: -0.01em;
   line-height: 1.3;
-  margin: 0 0 0.38rem;
+  margin: 0 0 0.42rem;
 }
 
 .undula-pillar__body {
   color: var(--undula-pillar-body);
-  font-size: 0.74rem;
-  line-height: 1.58;
+  font-size: 0.78rem;
+  line-height: 1.62;
   margin: 0;
 }
 
@@ -264,7 +264,7 @@
 
   .undula-pillar {
     border-bottom: 1px solid var(--undula-hairline);
-    padding: 1.05rem 0;
+    padding: 1.1rem 0;
   }
 
   .undula-pillar:first-child {
@@ -280,7 +280,7 @@
 /* Desktop 3-column layout: locked onto shared horizontal tracks */
 @media screen and (min-width: 54em) {
   .undula-highlights {
-    padding: clamp(1rem, 2.2vh, 1.7rem) 0 clamp(0.8rem, 1.6vh, 1.25rem);
+    padding: clamp(1.15rem, 2.5vh, 1.85rem) 0 clamp(0.85rem, 1.8vh, 1.3rem);
   }
 
   .undula-pillars {
@@ -313,13 +313,13 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.35rem 1rem;
-  margin: clamp(0.8rem, 1.6vh, 1.25rem) 0.8rem 0;
-  padding-top: 0.7rem;
+  margin: clamp(0.9rem, 1.9vh, 1.35rem) 0.8rem 0;
+  padding-top: 0.75rem;
 }
 
 .undula-paper-strip__label {
   color: var(--undula-pillar-eyebrow);
-  font-size: 0.6rem;
+  font-size: 0.62rem;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -328,13 +328,13 @@
 .undula-paper-strip__text {
   color: var(--undula-strip-muted);
   flex: 1 1 20rem;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   line-height: 1.45;
 }
 
 .undula-paper-strip__link {
   color: var(--md-typeset-a-color) !important;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 500;
   text-decoration: none;
   white-space: nowrap;
