@@ -17,9 +17,22 @@
   --md-accent-fg-color--transparent: rgba(199, 91, 57, 0.12);
   --md-typeset-a-color: #a63a3a;
 
-  /* Start at exact --md-primary-fg-color so header, tabs, and Hero fuse seamlessly */
-  --undula-hero-bg: linear-gradient(180deg, #bc4c4c 0%, #993439 58%, #75252b 100%);
-  --undula-highlights-bg: linear-gradient(180deg, rgba(117, 37, 43, 0.055) 0rem, rgba(117, 37, 43, 0) 2.4rem);
+  /* Smooth warm terracotta-to-porcelain feather below 83% (clear of the white SVG wordmark) */
+  --undula-hero-bg: linear-gradient(
+    180deg,
+    #bc4c4c 0%,
+    #a53b3e 58%,
+    #b54948 83%,
+    #cf7366 90%,
+    #e8ab9f 96%,
+    #f7dfd9 100%
+  );
+  --undula-highlights-bg: linear-gradient(
+    180deg,
+    #f7dfd9 0rem,
+    #fcf3f0 1.1rem,
+    var(--md-default-bg-color) 2.5rem
+  );
   --undula-pillar-eyebrow: #b04343;
   --undula-pillar-title: #1f1b1b;
   --undula-pillar-body: rgba(34, 28, 28, 0.76);
