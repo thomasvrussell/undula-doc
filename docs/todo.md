@@ -11,11 +11,11 @@ Open extensions and software improvements planned for upcoming versions of **UND
 
 ## Software and Diagnostics
 
-- [ ] **Worker-thread PSF response builds inside the library.** Parallelize exposure response compilation inside `fit_reference` and `fit_joint` across CPU worker threads while preserving bitwise-identical results on CPU and serialized execution on GPU.
 - [ ] **Unsampled sky-mode diagnostic.** Provide a small pedagogical helper and notebook example visualizing static-sky Fourier modes left unconstrained by a reference set that would otherwise leak onto a rotated or shifted science exposure.
 
 ## Completed Milestones
 
 - [x] **Matrix-free GPU and CPU solver (`v0.6.0`).** Double-precision matrix-free scene fitting, sliding-window local whitening, covariance-aware linear photometry, and Monte Carlo variance and leverage diagnostics.
 - [x] **Paper-aligned API and defaults (`v0.6.0`–`v0.7.0`).** Public names, defaults, and terminology matched to Hu et al. (2026).
-- [x] **Runnable Roman and JWST examples (`v0.7.2`).** Four step-by-step notebooks, a command-line runner (`examples/run_example.py`), and public example archives supporting both 8-core CPU (`128 × 128`) and A100 GPU (`512 × 512`) runs.
+- [x] **Runnable Roman and JWST examples (`v0.7.2`–`v0.7.7`).** Four step-by-step notebooks defaulting to CPU (`128 × 128`), a command-line runner (`examples/run_example.py`), and public example archives (`thomasvrussell/undula-data` `v1.0.0`) supporting both 8-core CPU (`128 × 128`) and A100 GPU (`512 × 512`) runs.
+- [x] **In-library multi-threaded PSF response builds and reduced memory (`v0.7.4`–`v0.7.5`).** Gridded PSF response compilation parallelizes inside the library across CPU worker threads while preserving bitwise-identical CPU outputs, cutting 8-core `128 × 128` peak memory to `3.2–4.1 GB`.

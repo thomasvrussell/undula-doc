@@ -73,7 +73,7 @@ The framework admits a matrix-free formulation implemented in UNDULA, combining 
 
 You do **not** need a GPU to use UNDULA. Installing `pip install -e '.[fast]'` enables the full double-precision CPU backend powered by `FINUFFT`, which runs the exact same scene fit, local whitening, and covariance-aware photometry and produces identical results.
 
-On a laptop or multi-core desktop CPU, the only practical rule is to keep the tile centered locally around your target rather than running a wide `512 × 512` field. Tiles of **`128 × 128`** or **`256 × 256`** (`256` is the default `L` in `WorkflowConfig`) span `14"–28"` across on Roman WFI and `4"–8"` on short-wavelength JWST/NIRCam, easily covering a transient and its host galaxy while agreeing with `512 × 512` photometry within `0.01 σ`:
+On a laptop or multi-core desktop CPU, the only practical rule is to keep the tile centered locally around your target rather than running a wide `512 × 512` field. Tiles of **`128 × 128`** or **`256 × 256`** (`256` is the default `L` in `WorkflowConfig`) span `14"–28"` across on Roman WFI and `4"–8"` on short-wavelength JWST/NIRCam, easily covering a transient and its host galaxy while agreeing with `512 × 512` photometry within `0.01 σ` (since `v0.7.4`, in-library threaded response builds reduce 8-core `128 × 128` setup to `58–111 s` and `3.2–4.1 GB` peak RAM; `v0.7.0` baseline timings are listed below):
 
 | Tile Size & Example (8 CPU Cores) | Whitened Difference Ready | Full Core Run (with Photometry) | One-Time PSF Response Setup |
 | --- | --- | --- | --- |

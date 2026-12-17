@@ -10,9 +10,7 @@ Below are a few common runtime questions and their fixes.
 
 !!! warning "Cap concurrent cuFINUFFT sub-batches"
 
-    Each batched `cuFINUFFT` plan allocates workspace that grows with its sub-batch size. When fitting `512 × 512` tiles across many exposures on a 40 GB GPU (such as an A100), the default batch size can exceed available GPU memory.
-
-    Set the sub-batch cap before starting Python:
+    Each batched `cuFINUFFT` plan allocates workspace that grows with its sub-batch size. Since `v0.7.5`, UNDULA defaults to 3 transforms per sub-batch at `512 × 512`, and `examples/undula_examples.py` sets `UNDULA_GPU_MAX_TRANS=2` by default. On tighter VRAM budgets, set the sub-batch cap explicitly before starting Python:
 
     ```bash
     export UNDULA_GPU_MAX_TRANS=2
@@ -26,9 +24,10 @@ Below are a few common runtime questions and their fixes.
 
     When prebuilding exposure responses across multiple CPU workers (as in `examples/undula_examples.py`), OpenMP libraries can spawn extra threads inside each worker if `OMP_NUM_THREADS` is unset.
 
-    Since `v0.7.0`, host `type1_sum` calls use a single FINUFFT thread. On an 8-core machine, set:
+    Since `v0.7.0`, host `type1_sum` calls use a single FINUFFT thread, and since `v0.7.4` gridded PSF response builds parallelize inside the library when BLAS is confined. On an 8-core machine, set:
 
     ```bash
+    export OPENBLAS_NUM_THREADS=1
     export UNDULA_CPU_THREADS=8
     export OMP_NUM_THREADS=1
     ```

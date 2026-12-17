@@ -2,7 +2,7 @@
 
 ## Requirements
 
-UNDULA requires **Python 3.10 or newer** (`3.10` through `3.13` are tested in CI) and runs in double precision on both **laptops / multi-core CPUs** and **NVIDIA GPUs (CUDA 12)**. Both backends run the exact same solver and deliver identical scientific outputs: on a laptop or 8-core CPU, `128 × 128` and `256 × 256` tiles around a target run smoothly in ~4–6 GB of RAM, while an NVIDIA GPU accelerates wide `512 × 512` tiles and larger survey batches.
+UNDULA requires **Python 3.10 or newer** (`3.10` through `3.13` are tested in CI) and runs in double precision on both **laptops / multi-core CPUs** and **NVIDIA GPUs (CUDA 12)**. Both backends run the exact same solver and deliver identical scientific outputs: on a laptop or 8-core CPU, `128 × 128` tiles around a target run smoothly in ~3–4 GB of RAM (`256 × 256` tiles in ~4–6 GB), while an NVIDIA GPU accelerates wide `512 × 512` tiles and larger survey batches.
 
 ## Install from GitHub
 
@@ -10,7 +10,7 @@ Clone the [UNDULA repository](https://github.com/thomasvrussell/undula) and inst
 
 === "Laptop / CPU (No GPU Required)"
 
-    Installs the full `FINUFFT` CPU backend, well suited for `128 × 128` and `256 × 256` target tiles on a laptop or desktop (~4–6 GB RAM):
+    Installs the full `FINUFFT` CPU backend together with the Level-2 FITS and STPSF helpers used by the examples (~3–4 GB RAM at `128 × 128`):
 
     ```bash
     git clone https://github.com/thomasvrussell/undula.git
@@ -18,12 +18,12 @@ Clone the [UNDULA repository](https://github.com/thomasvrussell/undula) and inst
     python -m venv .venv
     source .venv/bin/activate
     python -m pip install --upgrade pip
-    python -m pip install -e '.[fast]'
+    python -m pip install -e '.[fast,stpsf]'
     ```
 
 === "NVIDIA GPU + CPU (CUDA 12)"
 
-    Adds `CuPy` and `cuFINUFFT` for wide `512 × 512` tiles and high-throughput GPU runs alongside the CPU backend:
+    Adds `CuPy` and `cuFINUFFT` for wide `512 × 512` tiles and high-throughput GPU runs alongside the CPU backend (requires compatible system CUDA 12 runtime libraries such as `libcudart.so.12`, `libcufft.so.11`, and `libcusolver.so.11`):
 
     ```bash
     git clone https://github.com/thomasvrussell/undula.git
@@ -31,7 +31,7 @@ Clone the [UNDULA repository](https://github.com/thomasvrussell/undula) and inst
     python -m venv .venv
     source .venv/bin/activate
     python -m pip install --upgrade pip
-    python -m pip install -e '.[fast,gpu]'
+    python -m pip install -e '.[fast,gpu,stpsf]'
     ```
 
 === "With Level-2 FITS and PSF Helpers"
@@ -51,11 +51,11 @@ Clone the [UNDULA repository](https://github.com/thomasvrussell/undula) and inst
 | Extra | Packages | Purpose |
 | --- | --- | --- |
 | `fast` | `finufft>=2.2` | Fast CPU NUFFT transforms (recommended for every install) |
-| `gpu` | `cupy-cuda12x`, `cufinufft>=2.2` | Double-precision GPU backend for CUDA 12 |
+| `gpu` | `cupy-cuda12x`, `cufinufft>=2.5.0` | Double-precision GPU backend for CUDA 12 (requires system CUDA 12 runtime libraries) |
 | `fits` | `astropy>=5.3` | Reading and writing calibrated Level-2 FITS files (`undula.workflow`, `undula.io.level2`) |
 | `stpsf` | `astropy>=5.3`, `pysiaf` | Preparing effective-PSF grids from STPSF outputs (`undula.io.stpsf`) |
 | `position` | `astropy>=5.3`, `photutils>=2.0` | Native-frame source centroiding and position fitting (`undula.io.position`) |
-| `dev` | `pytest>=7.0`, `pytest-cov`, `ruff`, `PyYAML>=6` | Running tests and linting |
+| `dev` | `finufft>=2.2`, `pytest>=7.0`, `pytest-cov`, `ruff`, `PyYAML>=6` | Running tests and linting |
 
 !!! warning "PSF grids are supplied as inputs"
 
@@ -83,15 +83,16 @@ Two environment variables are helpful on shared GPU nodes and multi-core CPUs:
 # Keep batched cuFINUFFT plans within 40 GB VRAM (e.g., on one A100 at 512 x 512)
 export UNDULA_GPU_MAX_TRANS=2
 
-# Set worker count and avoid nested OpenMP threads during parallel CPU response builds
+# Confine OpenBLAS and OpenMP while running parallel CPU builds and operator actions
+export OPENBLAS_NUM_THREADS=1
 export UNDULA_CPU_THREADS=8
 export OMP_NUM_THREADS=1
 ```
 
 !!! tip "Running the test suite"
 
-    With `.[fast,dev]` installed, you can run the quick test tier in a few minutes:
+    With `.[dev]` installed, you can run the CPU regression tests directly:
 
     ```bash
-    pytest -m "not heavy and not nested"
+    pytest -q tests
     ```

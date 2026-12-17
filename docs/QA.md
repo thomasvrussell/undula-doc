@@ -57,7 +57,7 @@
 
     In practice, you simply keep the tile size around `128 × 128` or `256 × 256` rather than running a wide `512 × 512` field:
 
-    - **`128 × 128` on 8 CPU cores:** across all four Roman and JWST paper examples, the whitened difference image is ready in **`14–28 s`** and the full core run (with covariance-aware photometry) finishes in **`46–91 s`** using `4.2–6.0 GB` of RAM, agreeing with `512 × 512` photometry within `0.01 σ`.
+    - **`128 × 128` on 8 CPU cores:** across all four Roman and JWST paper examples, the whitened difference image is ready in **`14–28 s`** and the full core run (with covariance-aware photometry) finishes in **`46–91 s`** (`3.2–4.1 GB` peak RAM since `v0.7.4`), agreeing with `512 × 512` photometry within `0.01 σ`.
     - **`256 × 256` on 8 CPU cores (`WorkflowConfig` default):** on the 13-reference JWST/NIRCam example, the scene fit takes `19 s`, the whitened difference image is ready in **`73 s`** (~1.2 min), and the full core run with photometry finishes in **`194 s`** (~3.2 min).
 
     An NVIDIA GPU (`CUDA 12`) is only needed when you want wide `512 × 512` tiles (`55–105 s` core time on one A100) or high-throughput batch processing.

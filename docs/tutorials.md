@@ -2,12 +2,12 @@
 
 ## CPU Quickstart
 
-UNDULA includes four runnable demonstrations that reproduce the Roman and JWST examples in Hu et al. (2026). You can run the Roman reference-only case on a CPU (`128 × 128` tile with all eight reference visits, ~6 GB of memory, no GPU needed) directly from the root of the [UNDULA repository](https://github.com/thomasvrussell/undula):
+UNDULA includes four runnable demonstrations that reproduce the Roman and JWST examples in Hu et al. (2026). You can run the Roman reference-only case on a CPU (`128 × 128` tile with all eight reference visits, ~3–4 GB peak memory since `v0.7.4`, no GPU needed) directly from the root of the [UNDULA repository](https://github.com/thomasvrussell/undula):
 
 ```bash
-python -m pip install -e '.[fast]'
+python -m pip install -e '.[fast,stpsf]'
 mkdir -p examples/data
-curl -fL https://github.com/thomasvrussell/undula/releases/download/v0.7.2/undula-example-roman_reference_only.tar.gz \
+curl -fL https://github.com/thomasvrussell/undula-data/releases/download/v1.0.0/undula-example-roman_reference_only.tar.gz \
   | tar -xz -C examples/data
 python examples/run_example.py roman_reference_only
 ```
@@ -39,24 +39,25 @@ In each notebook's `Settings` cell, set `BACKEND = "gpu"` to run the full `512 �
 
 ### Downloading All Four Example Datasets
 
-All four datasets (328–656 MB compressed) are attached to the [`v0.7.2` release](https://github.com/thomasvrussell/undula/releases/tag/v0.7.2):
+All four datasets (328–656 MB compressed) are published in the [`undula-data` `v1.0.0` release](https://github.com/thomasvrussell/undula-data/releases/tag/v1.0.0):
 
 ```bash
 mkdir -p examples/data
 for case in roman_reference_only roman_joint jwst_reference_only jwst_joint; do
-  curl -fL "https://github.com/thomasvrussell/undula/releases/download/v0.7.2/undula-example-${case}.tar.gz" \
+  curl -fL "https://github.com/thomasvrussell/undula-data/releases/download/v1.0.0/undula-example-${case}.tar.gz" \
     | tar -xz -C examples/data
 done
 ```
 
+If `undula-data` is accessed while private, download the archives from an authenticated browser session or with `gh release download v1.0.0 --repo thomasvrussell/undula-data -p 'undula-example-*.tar.gz' -D examples/data`, then unpack them into `examples/data/`.
+
 !!! tip "Running on a GPU from the command line"
 
     ```bash
-    export UNDULA_GPU_MAX_TRANS=2
     python examples/run_example.py roman_joint --backend gpu
     ```
 
-    Each run writes its FITS products and `example_result.json` to `example_output/<case>_<backend>_<size>/` (or to `--out DIR`).
+    `examples/undula_examples.py` defaults to `UNDULA_GPU_MAX_TRANS=2` (and since `v0.7.5`, UNDULA's default GPU sub-batch holds 3 transforms at `512 × 512`). Each run writes its FITS products and `example_result.json` to `example_output/<case>_<backend>_<size>/` (or to `--out DIR`).
 
 ### Expected Measurements and Core Runtimes
 
@@ -104,7 +105,7 @@ UNDULA offers a high-level FITS workflow for standard space-telescope products a
         cutoff=1.25,
         ridge=0.004,
         refine=1,
-        wcs_position_type="centroid",  # match how the exposure WCS was fitted
+        wcs_position_type="gaussian-window-centroid",  # match how the exposure WCS was fitted
     )
     summary_ref = run_reference_only(cfg, refs, target, out_dir="out_ref")
 
@@ -116,7 +117,7 @@ UNDULA offers a high-level FITS workflow for standard space-telescope products a
         cutoff=1.25,
         ridge=0.0063,
         refine=1,
-        wcs_position_type="centroid",
+        wcs_position_type="gaussian-window-centroid",
         x0_sky=(ra_sn, dec_sn),
     )
     summary_joint = run_joint(
@@ -131,30 +132,37 @@ UNDULA offers a high-level FITS workflow for standard space-telescope products a
     When your data live in memory or custom formats rather than JWST-style FITS files (as in the Roman simulations), construct `ReferenceExposure` and `ScienceExposure` objects directly from NumPy arrays, WCS mappings, `DiagonalNoise`, and ePSF transfers:
 
     ```python
+    import numpy as np
     import undula
 
     # 1. Fit the static scene
     fit_cfg = undula.SceneFitConfig(ridge=0.004, refine=1)
-    scene = undula.fit_reference(modes, ref_exposures, config=fit_cfg)
+    model = undula.fit_reference(modes, ref_exposures, fit_cfg)
 
     # 2. Render onto the science exposure and subtract
-    diff = undula.subtract(scene, sci_exposure)
+    diff = undula.subtract(model, sci_exposure)
 
     # 3. Sample local whitening kernels and form the delivered difference
-    cov_si = undula.SceneIndependentDifferenceCovariance(scene, sci_exposure)
-    kernels = undula.sample_window_kernels(cov_si, diff)
+    kernels = undula.sample_window_kernels(diff, xi_c=16, window=128, n_probe=5)
+    V = undula.WhiteningTransform(kernels)
     delivered = undula.delivered_difference(diff, kernels)
+    delivered_flat = np.where(V.valid, delivered.ravel(), 0.0)
 
     # 4. Measure covariance-aware transient flux on the delivered difference
-    cov_phys = undula.PhysicalDifferenceCovariance(scene, sci_exposure)
-    phot = undula.measure_flux(
-        delivered,
-        sci_exposure,
-        x0_plane,
-        cov_si=cov_si,
-        cov_phys=cov_phys,
-        transform=kernels,
+    cov_phys = undula.PhysicalDifferenceCovariance(diff)
+    weight, _ = undula.support_weight(diff, x0_plane, cov_phys, transform=V)
+    variance, variance_info = undula.physical_flux_variance(
+        diff, weight, transform=V
     )
+    retention, _ = undula.physical_retention(
+        diff,
+        x0_plane,
+        weight,
+        transform=V,
+        variance=variance,
+        variance_info=variance_info,
+    )
+    flux = float(weight @ delivered_flat)
     ```
 
     See [`roman_reference_only.ipynb`](https://github.com/thomasvrussell/undula/blob/main/examples/roman_reference_only.ipynb) and [`roman_joint.ipynb`](https://github.com/thomasvrussell/undula/blob/main/examples/roman_joint.ipynb) for complete examples showing how to build the WCS and ePSF inputs.
