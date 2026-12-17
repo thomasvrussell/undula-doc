@@ -1,90 +1,156 @@
 # Overview
 
-## What UNDULA Does
+**UNDULA v0.7.8** measures transient flux on native detector pixels. It predicts how the static sky would look in the science exposure, subtracts that prediction, and propagates the noise into the flux uncertainty.
 
-**UNDULA** (*Undersampled Native-pixel Differencing Using a Linear Algorithm*) implements the scene-blind linear framework of [Hu et al. (2026)](citing.md) for **bias-controlled difference imaging** and **covariance-aware transient photometry** directly on native detector pixels.
+<div class="undula-paths" markdown="1">
 
-Conventional difference-image analysis registers exposures onto a common grid by resampling and matches their point-spread functions (PSFs) by convolution. For undersampled space-based cameras such as **Roman WFI** and short-wavelength **JWST/NIRCam**, subpixel-phase effects and aliasing go beyond this paradigm. Even on aligned grids, aliasing makes the discrete matching kernel depend on each compact source's subpixel centroid and profile, while resampling across roll rotations and field distortion causes the effective PSF to vary rapidly from pixel to pixel. Together, these effects leave systematic residuals around compact host structure and bias supernova fluxes well beyond the $0.1\%$ level required by cosmology.
+[**Run the CPU example →** <span>Install UNDULA and measure a simulated Roman supernova.</span>](tutorials.md#cpu-quickstart)
 
-Our framework avoids image resampling altogether. It represents the static sky in a finite Fourier basis on a shared tangent plane, models each native pixel directly through its exact WCS and spatially varying effective PSF (ePSF), fits the static scene across exposures, and renders that scene back onto the science exposure for subtraction. Because the differencing operator uses only pixel responses and noise models, subtraction stays decoupled from the unknown sky and remains <span class="undula-accent">scene-blind</span>.
+[**Choose an interface →** <span>Start from Level-2 FITS files or arrays in memory.</span>](api.md)
+
+</div>
+
+## What UNDULA does
+
+A compact galaxy observed with an undersampled camera can look different after a shift of just a fraction of a pixel. A single convolution kernel on registered images may then leave a residual at the galaxy core, precisely where a faint supernova needs to be measured.
+
+**Undersampled Native-pixel Differencing Using a Linear Algorithm** ([Hu et al. 2026](citing.md)) describes the static sky with Fourier modes on a shared tangent plane. Each exposure samples that same sky through its own world coordinate system (WCS), pixel mask, and spatially varying effective point-spread function (ePSF). The tangent plane provides coordinates. The detector data stay on their native grids.
+
+<div class="undula-launch" markdown="1">
+
+<span class="undula-kicker">Visual Math · Chapter 1</span>
+**From one Roman F106 pixel to Figure 1**
+
+[Explore all 14 steps →](visual-math.md)
+
+</div>
 
 <figure class="undula-fig" markdown="span">
-  [![Shared-plane forward model for one native pixel](assets/images/fig_forward_model.png)](assets/images/fig_forward_model.png)
-  <figcaption>
-    <strong>Figure 1 of Hu et al. (2026):</strong> Shared-plane forward model for one native reference pixel in a simulated Roman WFI F106 exposure. The pixel's effective response kernel is transported onto the shared tangent plane through the exact detector-to-plane map \(\Gamma_a\) and evaluated on the retained Fourier modes without resampling any input pixels. <em>Click any figure to open at full size.</em>
-  </figcaption>
+  [![Figure 1 connects the native pixel integral, shared-plane response and Fourier sum.](assets/images/fig_forward_model.png)](assets/images/fig_forward_model.png)
+<figcaption><strong>Figure 1 · The forward model.</strong> Read down each column to see the sky multiplied by one pixel's response. Transport to the shared plane preserves the integral. Band limiting and periodic extension then give a finite Fourier model. Select any figure to enlarge it.</figcaption>
 </figure>
 
-## Reference-Only and Joint Constructions
+The expected value of reference pixel $i$ is the integral of the sky against that pixel's response. The first two lines describe the same measurement in different coordinates. The last line uses the finite Fourier model.
 
-Depending on whether exposures containing transient light enter the static-scene fit, UNDULA provides two parallel constructions:
+$$
+\begin{aligned}
+\mathbb{E}[R_i]
+  &= \int_{\mathcal D_a} \kappa_i f_a \,\mathrm d^2\boldsymbol{u} \\
+  &= \int_\Omega K_i f \,\mathrm d^2\boldsymbol{x} \\
+  &\simeq \sum_{\alpha=1}^{M} A_{i\alpha} f^\alpha .
+\end{aligned}
+\tag{1}
+$$
 
-| Feature | Reference-Only Construction | Joint Construction |
+Each term pairs a sky coefficient $f^\alpha$ with the response $A_{i\alpha}$ of this particular pixel to that mode. In Steps 12–13 of [Visual Math](visual-math.md), select a mode to see its contribution.
+
+## Reference-only and joint constructions
+
+Choose the fit according to the available references and what you know about the transient position.
+
+| Decision | Reference-only construction | Joint construction |
 | --- | --- | --- |
-| **Exposures in scene fit** | Transient-free reference exposures only | Reference exposure(s) plus science exposures |
-| **Prior transient position** | Not required (supports detection and localization) | Required (adopted sky coordinate \(x_0\)) |
-| **Transient protection** | Static scene is fitted without science visits | Projects out the point-source template and its two spatial derivatives (template triplet) on each science visit |
-| **Typical use cases** | Multi-reference fields, candidate localization, clean subtraction near galaxy cores | Single-reference or scarce-reference fields, and precision photometry at a known coordinate |
-| **Main entry points** | `undula.fit_reference` / `undula.workflow.run_reference_only` | `undula.fit_joint` / `undula.workflow.run_joint` |
+| Which exposures constrain the scene? | Transient-free references | References and science visits |
+| Is a position needed for the fit? | No. Search or localize after subtraction. | Yes. Adopt a coordinate before fitting. |
+| How is the transient protected? | Science data stay out of the fit. | Project out the point-source template and its two spatial derivatives on each science visit. |
+| When is it useful? | Good dither or roll coverage, or an unknown position | Scarce references and a known position |
+| Array interface | `fit_reference` | `fit_joint` |
+| FITS workflow | `run_reference_only` | `run_joint` |
 
-In the unregularized limit, static-scene bias vanishes whenever every sky mode unseen by the fitted exposures also produces zero response on the science exposure ($\operatorname{Null}(A) \subseteq \operatorname{Null}(B)$). In practice, UNDULA uses ridge regularization with iterative refinement to keep noise from weakly constrained modes under control while holding well-observed modes close to this zero-bias limit.
+The differencing operator depends on the responses and noise model, so it can be specified independently of the unknown scene. Let $A$ map sky coefficients to the fitted data and $B$ map them to the science pixels. In the exact unregularized limit, subtraction is unbiased for every admissible static sky if
 
-## Simulated Roman WFI Validation
+$$
+\operatorname{Null}(A) \subseteq \operatorname{Null}(B).
+\tag{2}
+$$
 
-We validate UNDULA on controlled simulations of severely undersampled Roman WFI F106 observations featuring a Type Ia supernova near the core of a compact host galaxy:
+In other words, a sky pattern invisible to the fit must also be invisible in the science exposure. In practice, ridge regularization and iterative refinement limit the noise contribution from weakly constrained modes. This estimator is **bias-controlled**. See the [method Q & A](QA.md) for the role of whitening and position errors.
 
-- **Multiple references (8 pilot visits):** The reference-only construction keeps the flux bias at **$-0.08\%$** with minimal S/N loss (retaining **$95\%$** of the ideal science-only S/N limit), whereas a PSF-matched drizzle baseline (`HOTPANTS`) shows a **$+3.68\%$** bias.
-- **Single reference (1 reference + 6 science visits):** Under severe reference scarcity, the joint construction keeps the flux bias at **$+0.04\%$** and retains **$76\%$** of the science-only S/N limit, compared with **$+5.03\%$** bias for the drizzle baseline.
+## Simulated Roman WFI validation
+
+Figure 3 tests a Type Ia supernova near a compact host core in F106 at science epoch 13. The deterministic estimator uses the **noise-free twin** to isolate systematic flux bias. Both selected constructions keep that bias within 0.1% in these tests.
+
+<div class="undula-metrics">
+  <div><strong>−0.08%</strong>Reference-only flux bias<br>8 references · S/N 34.3</div>
+  <div><strong>+0.04%</strong>Joint flux bias<br>1 reference + 6 science visits · S/N 27.7</div>
+</div>
+
+The two estimates are **23.42 ± 0.03** and **23.42 ± 0.04 AB mag**, respectively. With just one reference, the reference-only fit gives a +1.86% bias. Including the six science visits in the joint fit brings it down to +0.04%. The [notebook measurements](tutorials.md#expected-measurements-and-core-runtimes) also show what happens in a single noisy realization.
 
 <figure class="undula-fig" markdown="span">
-  [![Roman WFI F106 difference imaging comparison](assets/images/fig_roman_comparison.png)](assets/images/fig_roman_comparison.png)
-  <figcaption>
-    <strong>Figure 3 of Hu et al. (2026):</strong> Difference-imaging comparison on simulated Roman WFI F106 data at science epoch 13 for (a) eight pilot references and (b) a single reference. UNDULA delivers locally whitened background noise (adjacent-pixel correlation within \(\pm 0.004\)) and keeps photometric biases within 0.1%.
-  </figcaption>
+  [![Figure 3 compares drizzle, reference-only and joint differences at the Roman supernova position.](assets/images/fig_roman_comparison.png)](assets/images/fig_roman_comparison.png)
+<figcaption><strong>Figure 3 · Roman WFI F106.</strong> The PSF-matched drizzle baseline gives flux biases of +3.68% with eight references and +5.03% with one. Compare the residual host structure in the noise-free column with the noisy difference images at left.</figcaption>
 </figure>
 
-## Real JWST/NIRCam Observations
+## Real JWST/NIRCam observations
 
-Applied directly to calibrated native JADES JWST/NIRCam F090W exposures without drizzling, both constructions cleanly subtract compact host structure on real space-based data:
+The JADES F090W examples start from native Level-2 exposures. The reference-only fit uses 13 references for AT 2022aewf. The joint fit uses one reference and 12 science exposures for SN 2023adto.
 
-- **AT 2022aewf (reference-only, 13 references):** Measured at **$28.09 \pm 0.11$ AB mag** (S/N $10.0$), retaining **$95\%$** of the science-only S/N limit.
-- **SN 2023adto (joint, 1 reference + 12 science exposures):** Measured at **$28.45 \pm 0.18$ AB mag** (S/N $5.9$), retaining **$84\%$** of the science-only S/N limit with no sign of joint-fit overfitting.
-- **Compact field sources:** Across five transient-free JADES galaxies and point-source candidates ($r_{50} = 0.09''\text{–}0.15''$), residuals stay consistent with background noise and no pixel exceeds $5\sigma$.
+| Transient | Construction | AB mag (512 × 512) | S/N |
+| --- | --- | ---: | ---: |
+| AT 2022aewf | Reference-only | 28.088 ± 0.109 | 10.0 |
+| SN 2023adto | Joint | 28.451 ± 0.185 | 5.9 |
+
+For SN 2023adto, the change in variance medians from using spatial cutouts shifts the flux by less than 0.003 σ and the uncertainty by less than 0.2% relative to full-detector inputs.
 
 <figure class="undula-fig" markdown="span">
-  [![JWST NIRCam F090W application on JADES data](assets/images/fig_jwst_application.png)](assets/images/fig_jwst_application.png)
-  <figcaption>
-    <strong>Figure 5 of Hu et al. (2026):</strong> UNDULA on native JADES JWST/NIRCam F090W exposures for (a) AT 2022aewf (reference-only) and SN 2023adto (joint), and (b) five transient-free compact field sources ordered by decreasing half-light radius.
-  </figcaption>
+  [![Figure 5 shows two JADES transients and residuals for five compact field sources.](assets/images/fig_jwst_application.png)](assets/images/fig_jwst_application.png)
+<figcaption><strong>Figure 5 · JWST/NIRCam F090W.</strong> The top rows show the two transients before and after subtraction of the fitted point source. Below, five transient-free compact sources are ordered by decreasing half-light radius. No pixel in their residual maps exceeds 5σ.</figcaption>
 </figure>
 
 ## Runtime on GPU
 
-The framework admits a matrix-free formulation implemented in UNDULA, combining SVD-compressed pixel responses with nonuniform fast Fourier transforms (`FINUFFT` and `cuFINUFFT`) and conjugate-gradient solves in double precision. On a single 40 GB NVIDIA A100 GPU, once an exposure set's responses are compiled (`54–160 s`, reusable across runs), a wide `512 × 512` core run completes in **`55–105 s`**, with the delivered whitened difference image ready in **`22–47 s`**.
+Figure 6 uses **one NVIDIA A100 40 GB**, double precision and **512 × 512** tiles with UNDULA **v0.7.5–0.7.8**. The matrix-free solver combines compressed pixel responses, nonuniform fast Fourier transforms and conjugate gradient solves.
+
+<div class="undula-metrics">
+  <div><strong>18–81 s</strong>Compile responses once and cache them</div>
+  <div><strong>50–96 s</strong>Core run through photometry</div>
+  <div><strong>20–41 s</strong>Difference ready within the core run</div>
+  <div><strong>24–100 s</strong>Optional Monte Carlo diagnostics</div>
+</div>
+
+The core clock starts with warm initialization. Scene fitting and whitening produce the delivered difference image. Photometry completes the core run. **Ready** is an elapsed time on that same clock. Add compilation only for uncached responses and Monte Carlo (MC) only when requested.
+
+| Figure 6 case | Ridge | Compile | Ready | Core | MC |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Roman F106 · 8 references | 0.004 | 60 s | 25 s | 52 s | 48 s |
+| Roman F106 · 1 reference | 0.0063 | 18 s | 20 s | 50 s | 24 s |
+| Roman F106 · joint, 1 + 6 | 0.0063 | 81 s | 30 s | 70 s | 73 s |
+| JWST F090W · 13 references | 0.004 | 43 s | 31 s | 61 s | 62 s |
+| JWST F090W · joint, 1 + 12 | 0.0063 | 70 s | 41 s | 96 s | 100 s |
+
+The joint counts give references followed by science visits. MC includes a 24-draw variance map in each case and a 16-draw leverage estimate for joint fits. Times are rounded independently.
+
+??? info "Inspect the A100 stages in seconds"
+
+    The first three columns of timings end at the black tick in Figure 6. Photometry completes the core run. Only the joint fits include a leverage estimate.
+
+    | Case | Init | Fit | Whitening | Photometry | Leverage | MC map |
+    | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+    | Roman · 8 references | 5.9 | 5.3 | 13.7 | 27.5 | N/A | 48 |
+    | Roman · 1 reference | 2.1 | 5.2 | 12.8 | 29.6 | N/A | 24 |
+    | Roman · joint | 4.4 | 9.7 | 15.9 | 40.0 | 28 | 44 |
+    | JWST · 13 references | 7.0 | 5.2 | 19.0 | 30.0 | N/A | 62 |
+    | JWST · joint | 12.9 | 5.0 | 23.0 | 55.5 | 38 | 62 |
 
 <figure class="undula-fig" markdown="span">
-  [![UNDULA runtime benchmark on an NVIDIA A100 GPU](assets/images/fig_runtime_benchmark.png)](assets/images/fig_runtime_benchmark.png)
-  <figcaption>
-    <strong>Figure 6 of Hu et al. (2026):</strong> Double-precision runtime on one NVIDIA A100 GPU for \(512 \times 512\) tiles, separated into (a) one-time response compilation, (b) cached per-run execution, and (c) optional Monte Carlo diagnostics.
-  </figcaption>
+  [![Figure 6 compares response compilation, core stages and optional diagnostics on one A100.](assets/images/fig_runtime_benchmark.png)](assets/images/fig_runtime_benchmark.png)
+<figcaption><strong>Figure 6 · A100 timings at 512 × 512.</strong> The black tick in panel (b) marks the delivered difference image. The dark blue segment adds covariance-aware photometry. Panels (a) and (c) show the separate compilation and diagnostic costs.</figcaption>
 </figure>
 
-## Running on a Laptop or CPU (No GPU Required)
+## Running on a laptop or CPU {#running-on-a-laptop-or-cpu-no-gpu-required}
 
-You do **not** need a GPU to use UNDULA. Installing `pip install -e '.[fast]'` enables the full double-precision CPU backend powered by `FINUFFT`, which runs the exact same scene fit, local whitening, and covariance-aware photometry and produces identical results.
+The four **v0.7.7–0.7.8** examples default to **128 × 128** tiles with all exposures, eight CPU threads and about **2–4 GB RAM**. Saved notebook results span **19–42 s** for the core and **39–75 s** including loading, ePSF preparation and response builds. Optional diagnostics are separate. See the [per-notebook timings](tutorials.md#cpu-timings).
 
-On a laptop or multi-core desktop CPU, the only practical rule is to keep the tile centered locally around your target rather than running a wide `512 × 512` field. Tiles of **`128 × 128`** or **`256 × 256`** (`256` is the default `L` in `WorkflowConfig`) span `14"–28"` across on Roman WFI and `4"–8"` on short-wavelength JWST/NIRCam, easily covering a transient and its host galaxy while agreeing with `512 × 512` photometry within `0.01 σ` (since `v0.7.4`, in-library threaded response builds reduce 8-core `128 × 128` setup to `58–111 s` and `3.2–4.1 GB` peak RAM; `v0.7.0` baseline timings are listed below):
+Two separate checks on **eight AMD EPYC 7763 cores** provide context for setup and tile size.
 
-| Tile Size & Example (8 CPU Cores) | Whitened Difference Ready | Full Core Run (with Photometry) | One-Time PSF Response Setup |
-| --- | --- | --- | --- |
-| **`128 × 128`** Roman ref-only (8 refs) | **`17 s`** | `46 s` (~6.0 GB RAM) | `178 s` |
-| **`128 × 128`** Roman joint (1 ref + 6 sci) | **`25 s`** | `68 s` (~5.6 GB RAM) | `181 s` |
-| **`128 × 128`** JWST ref-only (13 refs) | **`14 s`** | `49 s` (~4.2 GB RAM) | `67 s` |
-| **`128 × 128`** JWST joint (1 ref + 12 sci) | **`28 s`** | `91 s` (~4.7 GB RAM) | `135 s` |
-| **`256 × 256`** JWST ref-only (13 refs) | **`73 s`** | `194 s` (~3.2 min) | `93 s` |
+| Measurement | Scope | Result |
+| --- | --- | --- |
+| v0.7.4 · 128 × 128 | PSF response builds only | 58–111 s and 3.2–4.1 GB peak RAM |
+| JWST · 256 × 256 | Reference-only, 13 references | 73 s to the whitened difference and 194 s through photometry |
 
-If you only need calibrated forced photometry at a known coordinate and do not need a whitened image for visual inspection or detection, setting `science_side_transformation="identity"` (`V = I`) skips the whitening stage altogether (saving `55 s` on the `256 × 256` CPU run above).
+For the larger JWST tile, the measured magnitude was 28.089 ± 0.109 AB mag. The [FITS workflow](api.md#level-2-fits-workflow) defaults to `L=256`. For forced photometry alone, the [identity transform](api.md#local-whitening) skips whitening.
 
-!!! tip "Pairing SFFT and UNDULA in wide-field surveys"
+!!! tip "Working across a wide field"
 
-    Compared with GPU-accelerated resampling-based differencing codes such as [SFFT](https://thomasvrussell.github.io/sfft-doc/), the current UNDULA implementation carries a higher per-tile cost that limits its speed for blind survey-wide transient searches. In wide-field surveys, a natural two-stage workflow is to run a fast conventional code across the full field for initial candidate discovery, then apply **UNDULA** locally around priority or strongly host-contaminated targets (on either GPU or CPU cutouts) for clean subtraction, accurate localization, and covariance-aware photometry.
+    A fast registered-image method such as [SFFT](https://thomasvrussell.github.io/sfft-doc/) can identify candidates across the survey. Run UNDULA on local tiles to inspect host residuals, refine positions and measure fluxes with their propagated uncertainties.

@@ -1,0 +1,141 @@
+{% extends "main.html" %}
+
+{% block extrahead %}
+  {{ super() }}
+  <style>
+    /* Only this chapter expands beyond Material's normal reading column. */
+    .md-main__inner.md-grid {
+      margin-top: 0;
+      max-width: calc(1440px + 2.4rem);
+      width: 100%;
+    }
+    .md-content > .md-content__inner { margin: 0; padding: 0; }
+    .md-content__inner::before { display: none; }
+  </style>
+{% endblock %}
+
+{% block content %}
+  <div class="undula-cinema">
+    <section class="undula-stage" id="figure-1" aria-labelledby="chapter-title">
+      <div class="undula-stage__bar">
+        <div class="undula-stage__heading">
+          <h1 id="chapter-title"><span>Chapter 1 &middot;</span> Figure 1 Interactive</h1>
+          <span class="undula-stage__meta">14 Steps &middot; 5 Native Pixels &middot; Web Audio</span>
+        </div>
+        <div class="undula-stage__actions">
+          <button type="button" id="focus-stage" aria-controls="figure-1" aria-pressed="false" hidden>
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <path d="M3 8V3h5m4 0h5v5m0 4v5h-5m-4 0H3v-5"/>
+            </svg>
+            <span>Focus Stage</span>
+          </button>
+          <a href="{{ 'interactive/figure1_animated.html' | url }}" target="_blank" rel="noopener">
+            Open Standalone <span aria-hidden="true">&nearr;</span>
+          </a>
+        </div>
+      </div>
+      <div class="undula-stage__screen">
+        <iframe id="figure-frame" title="Roman F106 · From one native pixel to Figure 1"
+                src="{{ 'interactive/figure1_animated.html' | url }}"
+                allow="autoplay; fullscreen" allowfullscreen
+                aria-describedby="stage-instructions" tabindex="0"></iframe>
+      </div>
+    </section>
+
+    <div class="undula-controls" id="stage-instructions">
+      <strong>Click or tab into the figure</strong>
+      <span><kbd>Space</kbd> / <kbd>&rarr;</kbd> Next</span>
+      <span><kbd>&larr;</kbd> Back</span>
+      <span><kbd>M</kbd> Web Audio</span>
+      <span><b>&lt;</b> <b>&gt;</b> Switch pixel</span>
+      <span>Drag the timeline or click a Fourier mode in Steps 12&ndash;13.</span>
+    </div>
+
+    {{ page.content }}
+  </div>
+
+  <script>
+    (() => {
+      const stage = document.getElementById("figure-1");
+      const frame = document.getElementById("figure-frame");
+      const button = document.getElementById("focus-stage");
+      const label = button.querySelector("span");
+      const parts = document.querySelectorAll(".undula-guide [data-step]");
+      const inFocus = () => stage.classList.contains("is-focused");
+      const focusFigure = () => {
+        frame.focus({ preventScroll: true });
+        try {
+          if (frame.contentWindow) frame.contentWindow.focus();
+        } catch {}
+      };
+
+      function updateFocus(active) {
+        stage.classList.toggle("is-focused", active);
+        document.documentElement.classList.toggle("undula-focus", active);
+        button.setAttribute("aria-pressed", String(active));
+        label.textContent = active ? "Exit Focus" : "Focus Stage";
+        if (active) focusFigure();
+        else button.focus({ preventScroll: true });
+      }
+
+      // If fullscreen is unavailable, keep the same live figure in the viewport.
+      button.hidden = false;
+      button.addEventListener("click", async () => {
+        if (document.fullscreenElement === stage) {
+          await document.exitFullscreen();
+        } else if (inFocus()) {
+          updateFocus(false);
+        } else {
+          if (document.fullscreenEnabled && stage.requestFullscreen) {
+            try {
+              await stage.requestFullscreen();
+              return;
+            } catch {
+              // A browser or embedding policy can decline a fullscreen request.
+            }
+          }
+          updateFocus(true);
+        }
+      });
+      document.addEventListener("fullscreenchange", () => {
+        updateFocus(document.fullscreenElement === stage);
+      });
+
+      function escapeFocus(event) {
+        if (event.key === "Escape" && inFocus() && !document.fullscreenElement) {
+          updateFocus(false);
+        }
+      }
+      document.addEventListener("keydown", escapeFocus);
+      document.addEventListener("focusin", event => {
+        if (inFocus() && !stage.contains(event.target)) button.focus();
+      });
+
+      // Local file URLs can isolate the two documents. The native controls
+      // and both viewing modes work independently of these chapter shortcuts.
+      function connectGuide() {
+        let doc = null;
+        let figure = null;
+        try {
+          doc = frame.contentDocument;
+          figure = doc && frame.contentWindow && frame.contentWindow.__fig1;
+        } catch {
+          doc = null;
+          figure = null;
+        }
+        if (doc) doc.addEventListener("keydown", escapeFocus);
+        for (const part of parts) {
+          part.hidden = !figure;
+          if (!figure) continue;
+          part.onclick = () => {
+            figure.setStep(Number(part.dataset.step));
+            stage.scrollIntoView({ block: "start" });
+            focusFigure();
+          };
+        }
+      }
+      frame.addEventListener("load", connectGuide);
+      connectGuide();
+    })();
+  </script>
+{% endblock %}

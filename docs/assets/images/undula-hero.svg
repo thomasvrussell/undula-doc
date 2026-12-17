@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="110 80 740 535" role="img" aria-labelledby="undula-hero-title">
-  <title id="undula-hero-title">UNDULA — Undersampled Native-pixel Differencing Using a Linear Algorithm</title>
+  <title id="undula-hero-title">UNDULA · Undersampled Native-pixel Differencing Using a Linear Algorithm</title>
   <defs>
     <filter id="soft-shadow" x="-10%" y="-10%" width="120%" height="125%">
       <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#3a0f0f" flood-opacity="0.28"/>

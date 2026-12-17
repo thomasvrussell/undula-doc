@@ -1,75 +1,46 @@
 # What's New
 
-Release highlights adapted from the [`UNDULA` changelog](https://github.com/thomasvrussell/undula/blob/main/CHANGELOG.md).
+**UNDULA v0.7.8** was released on 17 December 2026 at commit [`39a2726`](https://github.com/thomasvrussell/undula/commit/39a2726). This release tightens mask checks and makes threaded preparation more robust. See the [software changelog](https://github.com/thomasvrussell/undula/blob/v0.7.8/CHANGELOG.md) for the complete history.
 
 ## 2026
 
-### `v0.7.8` (2026-12-17)
+### v0.7.8 (2026-12-17)
 
-- **Generic Linux BLAS safety.** `_numpy_uses_openblas` now treats generic BLAS wrappers (`blas` / `cblas`, such as Linux conda-forge NumPy builds linking OpenBLAS at runtime) conservatively as OpenBLAS while continuing to recognize explicit non-OpenBLAS backends (`accelerate`, `mkl`, `blis`).
-- **Delivered-mask consistency in whitening diagnostics.** `whitening_residual` and `whitening_check` now honor explicit `transform.output_valid` masks alongside the native science validity mask, and `support_weight` checks science-grid shape before computing template footprints.
-- **Example resilience and packaging.** Fixed a retry deadlock in `RomanArrays._prepare_roman_grid_cached` when serial PSF node preparation fails (`UNDULA_CPU_THREADS=1`), added `finufft>=2.2` to the `dev` extra, and clarified headline stage timing and FITS weight `NaN` zero-filling.
+- **Delivered masks.** `whitening_residual` and `whitening_check` account for explicit `transform.output_valid` masks alongside native science validity. `support_weight` checks the science-grid shape before computing template footprints.
+- **Linux threading.** Generic `blas` and `cblas` wrappers are treated conservatively as OpenBLAS. Explicit Accelerate, MKL and BLIS backends remain distinguishable.
+- **Preparation and packaging.** A failed serial Roman PSF-node preparation can be retried without a deadlock. The `dev` extra now includes `finufft>=2.2`.
+- **Examples.** The [notebook timing guide](tutorials.md#cpu-timings) separates response builds, core work and optional diagnostics. When reusing [saved FITS weights](issue.md#non-finite-saved-weights), zero masked entries first.
 
-### `v0.7.7` (2026-12-17)
+### v0.7.7 (2026-12-17)
 
-- **Output masks and joint-fit guards.** `NoiseEnsemble.variance_map`, `NoiseEnsemble.covariance_disk`, and `support_weight` honor explicit `output_valid` masks; `NoiseEnsemble.flux_variance` rejects unprotected off-position queries on joint-fit members; `write_products` handles one-shot `select` iterators; and the startup banner renders `undula.__version__` dynamically.
-- **CPU example defaults and CI.** Apple Accelerate NumPy builds are no longer misidentified as OpenBLAS; the four example notebooks default to `BACKEND = "cpu"` (`128 × 128` tile) with refreshed CPU outputs; added data-free CPU regression tests to CI and updated `CITATION.cff`.
+The four notebooks and command-line runner default to **CPU, 128 × 128** with all exposures. Saved results are available for all four cases. CI includes CPU regression tests that run without the demonstration archives.
 
-### `v0.7.6` (2026-12-15)
+`NoiseEnsemble.variance_map`, `NoiseEnsemble.covariance_disk` and `support_weight` honor explicit output masks. `NoiseEnsemble.flux_variance` rejects unprotected off-position queries on joint-fit members. `write_products` handles one-shot selection iterators, and the startup banner reads `undula.__version__`.
 
-- **Public API cleanup.** Removed `undula.exact_whitening` from the public package, accepted `"identity"` wherever `None` selects the native frame in photometry and `NoiseEnsemble`, and unified large-tile (>5,000 retained modes) transformed certification solve warnings.
+### v0.7.6 (2026-12-15)
 
-### `v0.7.5` (2026-12-12)
+`undula.exact_whitening` was removed. In photometry and `NoiseEnsemble`, `"identity"` is accepted wherever `None` selects the native frame. See [API migration](api.md#api-migration) and [local whitening](api.md#local-whitening).
 
-- **Lower working memory and faster whitening/photometry.** Reused FINUFFT plans per CPU build thread, streamed thin-SVD mode subsets, defaulted GPU sub-batches to 3 transforms at `512 × 512`, added batched GPU FFT whitening for large window sets, restricted support-weight projections to overlapping windows, and parallelized CPU physical-covariance and window-filter terms in deterministic order.
+### v0.7.5 (2026-12-12)
 
-### `v0.7.4` (2026-12-11)
+The solver reuses FINUFFT plans per CPU build thread, streams thin-SVD mode subsets and batches GPU FFTs for large sets of whitening windows. Support weights use overlapping windows, and CPU covariance and filter terms run in parallel in deterministic order. At 512 × 512 the GPU default is three transforms per sub-batch.
 
-- **In-library multi-threaded PSF response builds.** Exact gridded PSF transport now parallelizes across `build_thread_count()` CPU threads inside the library with bounded concurrent builds (`BUILDS_AT_ONCE`), cutting 8-core `128 × 128` CPU response builds from `70–190 s` (`4.0–6.1 GB`) to `58–111 s` (`3.2–4.1 GB`) while matching `0.7.3` bit for bit on CPU. Required `cufinufft>=2.5.0` in the `gpu` extra.
+### v0.7.4 (2026-12-11)
 
-### `v0.7.3` (2026-12-04)
+Gridded PSF response compilation moved to parallel workers inside the library. In the **v0.7.4 setup benchmark** on eight AMD EPYC 7763 cores at 128 × 128, response builds took 58–111 s with 3.2–4.1 GB peak RAM. The GPU extra requires `cufinufft>=2.5.0`.
 
-- Refined the startup banner wordmark and moved the four demonstration archives to [`thomasvrussell/undula-data`](https://github.com/thomasvrussell/undula-data/releases/tag/v1.0.0) (`v1.0.0`).
+### v0.7.3 (2026-12-04)
 
-### `v0.7.2` (2026-12-03)
+The four demonstration archives moved to [`undula-data` v1.0.0](https://github.com/thomasvrussell/undula-data/releases/tag/v1.0.0). The [tutorials](tutorials.md#downloading-all-four-example-datasets) include the download commands.
 
-- Published the four demonstration datasets (`roman_reference_only`, `roman_joint`, `jwst_reference_only`, and `jwst_joint`) as release archives (now hosted at [`thomasvrussell/undula-data` `v1.0.0`](https://github.com/thomasvrussell/undula-data/releases/tag/v1.0.0)), with download and unpack commands documented in `README.md` and `examples/README.md`.
-- Code and numerical outputs are identical to `0.7.0`.
+## Earlier changes
 
-### `v0.7.1` (2026-12-02)
+- <span id="v072-2026-12-03">The four example datasets became available as release archives.</span>
+- <span id="v071-2026-12-02">The citation metadata was updated for Hu et al. (2026).</span>
+- <span id="v070-2026-12-02">The terminology was aligned with the paper.</span> The package added STPSF 2.3.1 support and confined host `type1_sum` to a single FINUFFT thread to avoid nested parallelism.
 
-- Updated citation metadata in `README.md` and `CITATION.cff` for Hu et al. (2026), *Bias-Controlled Difference Imaging for Undersampled Space-Based Observations*, ahead of posting on arXiv.
-- Code and numerical outputs are identical to `0.7.0`.
-
-### `v0.7.0` (2026-12-02)
-
-- **Bias-controlled terminology and acronym expansion.** The method is now referred to as *bias-controlled difference imaging*, and UNDULA stands for **Undersampled Native-pixel Differencing Using a Linear Algorithm** ("unbiased" is kept only for the exact unregularized limit where $\operatorname{Null}(A) \subseteq \operatorname{Null}(B)$). No function, option, or summary key changed.
-- **Bitwise-repeatable CPU host transforms.** `undula.nufft.type1_sum` (`device="cpu"`) now runs on a single FINUFFT thread, avoiding nested OpenMP thread teams when callers build several exposures in parallel.
-- **Faster parallel CPU setup in examples.** `examples/undula_examples.py` now defaults to `UNDULA_CPU_THREADS=8` and `OMP_NUM_THREADS=1`, shortening 8-core CPU PSF-response builds from `1.7–4.0 min` to `1.1–3.0 min`.
-- **STPSF 2.3.1 support.** Added `2.3.1` to `undula.io.STPSF_CHECKED_VERSIONS`; Roman WFI simulations and their differencing kernels should come from the same `stpsf` release.
-
-### `v0.6.2` (2026-11-28)
-
-- **Case-sensitive surface-brightness units.** Unit parsing (`flux_to_jy` and `WorkflowConfig.bunit`) now distinguishes SI prefixes strictly so `mJy/sr` is never read as `MJy/sr`, and `read_level2` checks `SCI`, `ERR`, and `VAR_*` FITS `BUNIT` headers before fitting.
-- **Joint-photometry position check.** Public photometry routines (`measure_flux`, `support_weight`, `physical_retention`, and `transformed_weight`) now refuse off-position queries on a joint-fit member exposure unless that position was protected during the fit.
-
-### `v0.6.1` (2026-11-28)
-
-- Added parallel ePSF preparation with in-memory node deduplication in `examples/undula_examples.py`.
-- Separated `load & ePSF prep`, `PSF responses`, and `core` stages in example timing reports to match Figure 6 of Hu et al. (2026).
-
-### `v0.6.0` (2026-11-28)
-
-- **Public names aligned with the paper.** Old names raise an `AttributeError` naming their replacement:
-
-| `0.5.2` | `0.6.0+` |
+| Release | Changes to remember |
 | --- | --- |
-| `whitened_image` | `delivered_difference` |
-| `LocalCovariance` / `probe_local_covariance` | `WindowKernels` / `sample_window_kernels` |
-| `DifferenceResult.fitted_position` | `DifferenceResult.x_adopted` |
-| `gram_apply` / `gram_diag` | `normal_term_apply` / `normal_term_diag` |
-| `ConstantTransfer(kernel=...)` | `ConstantTransfer(epsf=...)` |
-| `profile_factor` / `exact_profile_factor` | `centered_transfer` / `exact_centered_transfer` |
-
-- **Transient exclusion for whitening probes.** In the joint construction, `sample_window_kernels` now skips probe pixels within `transient_exclusion_radius` of the adopted transient coordinate, keeping small-tile background scatter properly normalized.
-- **Updated defaults.** `SceneFitConfig.ridge` and `WorkflowConfig.ridge` default to `0.004`, and `WorkflowConfig.L` defaults to `256`.
+| <span id="v062-2026-11-28">v0.6.2</span> | Case-sensitive `BUNIT` checks and position guards for photometry on joint-fit members |
+| <span id="v061-2026-11-28">v0.6.1</span> | Parallel ePSF preparation with node deduplication and separate timing stages in examples |
+| <span id="v060-2026-11-28">v0.6.0</span> | [Paper-aligned public names](api.md#api-migration), `ridge=0.004` and `WorkflowConfig.L=256`. Joint whitening probes exclude pixels near the protected position. |

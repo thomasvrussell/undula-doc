@@ -2,8 +2,8 @@ site_name: UNDULA
 site_url: https://thomasvrussell.github.io/undula-doc/
 site_author: Lei Hu
 site_description: >-
-  Undersampled Native-pixel Differencing Using a Linear Algorithm:
-  bias-controlled difference imaging and covariance-aware photometry on native detector pixels.
+  UNDULA v0.7.8 for bias-controlled difference imaging and covariance-aware
+  photometry on native detector pixels in Roman WFI and JWST/NIRCam exposures.
 
 copyright: Copyright &copy; 2026 Lei Hu
 
@@ -71,6 +71,11 @@ extra_javascript:
   - javascripts/mathjax.js
   - https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js
 
+plugins:
+  - search
+  - offline:
+      enabled: !ENV [MKDOCS_OFFLINE, false]
+
 markdown_extensions:
   - abbr
   - admonition
@@ -116,12 +121,16 @@ markdown_extensions:
 nav:
   - Home: index.md
   - Overview: overview.md
+  - Visual Math: visual-math.md
   - Installation: installation.md
   - Tutorials: tutorials.md
-  - What's New: new.md
-  - Todo List: todo.md
-  - Q & A: QA.md
-  - Issues: issue.md
+  - API Reference: api.md
+  - Support:
+      - Q & A: QA.md
+      - Troubleshooting: issue.md
   - Citing: citing.md
-  - Acknowledgements: acknowledgements.md
-  - Contact: contact.md
+  - Project:
+      - What's New: new.md
+      - Roadmap: todo.md
+      - Acknowledgements: acknowledgements.md
+      - Contact: contact.md

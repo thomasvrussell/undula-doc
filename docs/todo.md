@@ -1,21 +1,22 @@
-# Todo List
+# Roadmap {#todo-list}
 
-Open extensions and software improvements planned for upcoming versions of **UNDULA**.
+The items below describe proposed extensions. The [API Reference](api.md) documents the functionality available in v0.7.8.
 
-## Method and Pipeline Extensions
+## Method and pipeline extensions
 
-- [ ] **Multi-epoch light-curve photometry and joint localization.** Extend the single-exposure workflow to refine the transient position jointly across science visits and combine exposures within and across epochs on native pixels, accounting for full cross-exposure and cross-epoch covariances (planned for a companion paper).
-- [ ] **Correlated pixel noise in Level-2 inputs.** Extend the input noise model beyond diagonal pixel variances (`DiagonalNoise`) to handle short-range, locally stationary background correlations in calibrated exposures, propagating them through scene fitting, whitening, and flux uncertainties.
-- [ ] **Chromatic PSFs in broadband imaging.** Address source-to-source color variation across the static sky when wavelength-dependent PSFs make pixel responses depend on local scene colors.
-- [ ] **Roman WFI Level-2 calibration adapters.** Add support for per-exposure PSF jitter broadening, higher-order cross-roll astrometric detrending with foreground proper motion, quadratic spatial ePSF variation on corner detectors, and standardized H4RG data-quality bitmask rules.
+- [ ] **Multi-epoch light curves and joint localization.** Refine the transient position across science visits. Combine native-pixel measurements within and across epochs, accounting for cross-exposure and cross-epoch covariance.
+- [ ] **Correlated Level-2 noise.** Extend the input noise model beyond `DiagonalNoise` to account for short-range background correlations in calibrated inputs. Propagate those correlations through fitting, whitening and photometry.
+- [ ] **Chromatic PSFs.** Model how source colors change the effective response across a broadband scene.
+- [ ] **Roman WFI Level-2 calibration.** Account for jitter, cross-roll astrometric trends, foreground proper motion and spatial ePSF variation on corner detectors. Standardize H4RG data-quality masks.
 
-## Software and Diagnostics
+## Software and diagnostics
 
-- [ ] **Unsampled sky-mode diagnostic.** Provide a small pedagogical helper and notebook example visualizing static-sky Fourier modes left unconstrained by a reference set that would otherwise leak onto a rotated or shifted science exposure.
+- [ ] **Unsampled sky modes.** Show which Fourier modes a reference set leaves unconstrained and how a rotation or shift can expose those modes on the science detector.
 
-## Completed Milestones
+## Completed milestones
 
-- [x] **Matrix-free GPU and CPU solver (`v0.6.0`).** Double-precision matrix-free scene fitting, sliding-window local whitening, covariance-aware linear photometry, and Monte Carlo variance and leverage diagnostics.
-- [x] **Paper-aligned API and defaults (`v0.6.0`–`v0.7.0`).** Public names, defaults, and terminology matched to Hu et al. (2026).
-- [x] **Runnable Roman and JWST examples (`v0.7.2`–`v0.7.7`).** Four step-by-step notebooks defaulting to CPU (`128 × 128`), a command-line runner (`examples/run_example.py`), and public example archives (`thomasvrussell/undula-data` `v1.0.0`) supporting both 8-core CPU (`128 × 128`) and A100 GPU (`512 × 512`) runs.
-- [x] **In-library multi-threaded PSF response builds and reduced memory (`v0.7.4`–`v0.7.5`).** Gridded PSF response compilation parallelizes inside the library across CPU worker threads while preserving bitwise-identical CPU outputs, cutting 8-core `128 × 128` peak memory to `3.2–4.1 GB`.
+- [x] **Matrix-free solver.** Double-precision CPU and GPU scene fits, local whitening, covariance-aware photometry and Monte Carlo diagnostics.
+- [x] **Public interfaces.** [FITS and array workflows](api.md#architecture-and-module-map) with paper-aligned names and defaults.
+- [x] **Roman and JWST examples.** [Four notebooks and a command-line runner](tutorials.md) with data archives, CPU defaults and GPU settings for the paper tiles.
+- [x] **Parallel preparation.** Threaded PSF response compilation, reduced working memory and reuse of compiled responses.
+- [x] **Mask and position checks.** [Recent releases](new.md) propagate explicit output masks into diagnostics and enforce joint-fit position protection.

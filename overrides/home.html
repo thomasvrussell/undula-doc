@@ -12,6 +12,7 @@
     }
     .md-tabs {
       border-bottom: none !important;
+      box-shadow: none !important;
     }
     .md-main__inner {
       margin: 0;
@@ -38,7 +39,7 @@
           <img src="{{ 'assets/images/undula-hero.svg' | url }}" alt="UNDULA emblem and wordmark" draggable="false">
         </div>
         <div class="undula-hero__content">
-          <p class="undula-hero__eyebrow">Hu et al. (2026) &middot; v0.7.2</p>
+          <p class="undula-hero__eyebrow">Hu et al. (2026) &middot; v0.7.8</p>
           <h1>UNDULA</h1>
           <p class="undula-hero__tagline">
             <strong>Undersampled Native-pixel Differencing Using a Linear Algorithm</strong>
@@ -49,6 +50,9 @@
           <div class="undula-hero__actions">
             <a href="{{ ('overview/' if config.use_directory_urls else 'overview.html') | url }}" title="Overview" class="md-button md-button--primary">
               Quick start
+            </a>
+            <a href="{{ ('visual-math/' if config.use_directory_urls else 'visual-math.html') | url }}" class="md-button">
+              Visual Math
             </a>
             <a href="{{ ('tutorials/' if config.use_directory_urls else 'tutorials.html') | url }}" title="Tutorials" class="md-button">
               Tutorials
@@ -83,7 +87,7 @@
           <span class="undula-pillar__num">03 &middot; Matrix&#8209;Free Solver</span>
           <h3 class="undula-pillar__title">GPU &amp; Laptop CPU Ready</h3>
           <p class="undula-pillar__body">
-            Runs in double precision on GPUs and CPUs, finishing a <span class="undula-nowrap">512 &times; 512</span> core run in <span class="undula-nowrap">55&ndash;105 s</span> on <span class="undula-nowrap">one A100</span> or a <span class="undula-nowrap">128 &times; 128</span> run in <span class="undula-nowrap">46&ndash;91 s</span> on an <span class="undula-nowrap">8&#8209;core</span> <span class="undula-nowrap">laptop or CPU.</span>
+            Runs the double&#8209;precision core in <span class="undula-nowrap">50&ndash;96 s</span> on <span class="undula-nowrap">one A100</span> at <span class="undula-nowrap">512 &times; 512</span>. The four <span class="undula-nowrap">128 &times; 128</span> notebooks take <span class="undula-nowrap">19&ndash;42 s</span> for the same stages <span class="undula-nowrap">using 8 CPU threads.</span>
           </p>
         </div>
       </div>

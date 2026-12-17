@@ -1,59 +1,71 @@
-# Issues
+# Troubleshooting {#issues}
 
-!!! tip "Reporting bugs"
+Start with the stage that failed. Check units and PSFs before the fit, thread settings during setup, and convergence and masks before using a flux uncertainty.
 
-    If you run into a bug or installation issue, please open an issue on GitHub: [UNDULA Issues](https://github.com/thomasvrussell/undula/issues).
+<div class="undula-paths" markdown="1">
 
-Below are a few common runtime questions and their fixes.
+[**Setup is slow →** <span>Check BLAS, OpenMP and host workers.</span>](#slow-cpu-response-setup-from-nested-threads)
 
-## GPU Out-of-Memory on `512 × 512` Tiles
+[**The fit stopped →** <span>Check masks, ridge strength and solver limits.</span>](#conjugate-gradient-convergenceerror)
 
-!!! warning "Cap concurrent cuFINUFFT sub-batches"
+</div>
 
-    Each batched `cuFINUFFT` plan allocates workspace that grows with its sub-batch size. Since `v0.7.5`, UNDULA defaults to 3 transforms per sub-batch at `512 × 512`, and `examples/undula_examples.py` sets `UNDULA_GPU_MAX_TRANS=2` by default. On tighter VRAM budgets, set the sub-batch cap explicitly before starting Python:
+## GPU memory on large tiles {#gpu-out-of-memory-on-512-512-tiles}
 
-    ```bash
-    export UNDULA_GPU_MAX_TRANS=2
-    ```
+A batched cuFINUFFT plan uses more workspace as the number of simultaneous transforms increases. At 512 × 512, the library defaults to three transforms per sub-batch. The examples use two. Set the cap before starting Python.
 
-    This is the setting used in the paper's A100 benchmarks and keeps GPU memory well within 40 GB. It has no effect on CPU runs.
+```bash
+export UNDULA_GPU_MAX_TRANS=2
+```
 
-## Slow CPU Response Setup from Nested Threads
+This setting affects GPU plans only. If the CUDA libraries fail to load, check the [CUDA 12 requirements](installation.md#install-from-github) before changing batch sizes.
 
-!!! info "Keep OpenMP single-threaded inside worker pools"
+## Slow CPU response setup from nested threads
 
-    When prebuilding exposure responses across multiple CPU workers (as in `examples/undula_examples.py`), OpenMP libraries can spawn extra threads inside each worker if `OMP_NUM_THREADS` is unset.
+Multiple workers can each start a team of BLAS or OpenMP threads. On eight CPU cores, start with the notebook settings.
 
-    Since `v0.7.0`, host `type1_sum` calls use a single FINUFFT thread, and since `v0.7.4` gridded PSF response builds parallelize inside the library when BLAS is confined. On an 8-core machine, set:
+```bash
+export OPENBLAS_NUM_THREADS=1
+export OMP_NUM_THREADS=1
+export UNDULA_CPU_THREADS=8
+```
 
-    ```bash
-    export OPENBLAS_NUM_THREADS=1
-    export UNDULA_CPU_THREADS=8
-    export OMP_NUM_THREADS=1
-    ```
+If JWST exposure loading runs serially, check `OPENBLAS_NUM_THREADS` first. A value other than `1` selects serial loading. On `--backend gpu`, the host still prepares ePSFs and loads JWST exposures with up to eight workers. Lower `WorkflowConfig.load_workers` to limit those workers. `UNDULA_CPU_THREADS` controls CPU runs.
 
-## FITS `BUNIT` Mismatch Errors
+Compare like stages in the [saved notebook timings](tutorials.md#cpu-timings). A fresh response build adds work before the core run begins.
 
-!!! failure "Case-sensitive unit prefixes"
+## FITS `BUNIT` mismatch errors
 
-    Since `v0.6.2`, `undula.io.level2` and `undula.workflow` check SI prefixes with case sensitivity (`mJy/sr` vs. `MJy/sr`) and verify the `BUNIT` header of `SCI`, `ERR`, and `VAR_*` extensions before fitting.
+`read_level2` checks the units of `SCI`, `ERR` and `VAR_*`. SI prefixes are case-sensitive. In particular, `mJy/sr` and `MJy/sr` differ by a factor of a billion. Verify the calibration and headers, then set `WorkflowConfig.bunit` to the corresponding brightness unit. The default is `"MJy/sr"`.
 
-    If `read_level2` reports a unit mismatch, check the FITS headers of your calibrated files and pass the matching `bunit` string in `WorkflowConfig`.
+## STPSF version consistency
 
-## STPSF Version Consistency
+`STPSF_CHECKED_VERSIONS` includes `2.3.0` and `2.3.1`. Roman WFI wavefront preparation changed in STPSF 2.3.1. Generate simulated Roman exposures and their differencing kernels with the same release. Use `check_stpsf_version` during [PSF preparation](api.md#stpsf-inputs).
 
-!!! warning "Match STPSF versions between simulations and kernels"
+## Conjugate gradient convergence {#conjugate-gradient-convergenceerror}
 
-    Both `stpsf 2.3.0` and `stpsf 2.3.1` are checked versions (`undula.io.STPSF_CHECKED_VERSIONS`). NIRCam stamps match across the two releases, whereas `stpsf 2.3.1` updated how Roman WFI wavefronts are built. Make sure simulated Roman exposures and the ePSF grids used to difference them come from the same `stpsf` version (`undula.io.check_stpsf_version`).
+If UNDULA raises `ConvergenceError`, inspect the available solve residuals in `summary.json` and the inputs to the fit.
 
-## Conjugate-Gradient `ConvergenceError`
+1. Check masks for cosmic rays, bad pixels and saturated cores.
+2. Compare your dither and roll coverage with the ridge strength. Figure 6 uses `ridge=0.004` for multi-reference fits and `ridge=0.0063` for the single-reference cases.
+3. Check which interface sets the limit. `SceneFitConfig` defaults to `tol=1e-9` and `maxiter=1000`. `WorkflowConfig` defaults to `maxiter=3000`. Review convergence before increasing the iteration limit.
 
-!!! note "Checking masks and regularization"
+!!! warning "Unconverged results"
 
-    UNDULA solves in double precision with default tolerance $\mathrm{tol} = \min(10^{-6}, 10^{-3}\,\lambda)$ and logs every solve's true residual in `summary.json`. If a fit hits `maxiter` without converging, check:
+    Use `allow_unconverged=True` only to inspect intermediate outputs. The workflow flags them as unconverged and omits quoted flux uncertainties.
 
-    1. Whether cosmic rays, bad pixels, or saturated cores are properly masked out.
-    2. Whether the relative ridge $\lambda$ is set much smaller than the exposure set's dither or roll coverage supports (the paper uses `ridge=0.004` for multi-reference fits and `ridge=0.0063` for single-reference joint fits).
-    3. Whether `maxiter` needs to be raised when sweeping very small $\lambda$ values.
+## Non-finite saved weights
 
-    For diagnostic inspection only, passing `allow_unconverged=True` saves the intermediate outputs while marking them unconverged and omitting quoted flux uncertainties.
+Masked pixels in `photometric_weight.fits` are stored as `NaN`. Before reusing the loaded array for `physical_retention` or `NoiseEnsemble.flux_variance`, replace non-finite entries with zero.
+
+```python
+import numpy as np
+
+weight = np.where(np.isfinite(weight), weight, 0.0)
+```
+
+For joint-fit science visits, also verify that the requested source position was protected during fitting.
+
+## Reporting an issue
+
+Open an [UNDULA issue](https://github.com/thomasvrussell/undula/issues) with the installed version, backend, tile size, exposure counts and the smallest example that reproduces the problem. Include the error and relevant solver diagnostics. For scientific questions, see [Contact](contact.md).

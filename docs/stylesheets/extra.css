@@ -27,6 +27,14 @@
   --undula-card-bg: #ffffff;
   --undula-card-shadow: 0 6px 22px rgba(90, 26, 26, 0.06);
   --undula-figure-border: rgba(0, 0, 0, 0.08);
+  --undula-surface: #fff9f4;
+  --undula-tint: #f9ece5;
+  --undula-heading: #392328;
+  --undula-muted: #6b5454;
+  --undula-accent: #a13838;
+  --undula-hover: #822739;
+  --undula-mono: #244e68;
+  --undula-panel: #fff;
 }
 
 /* Dark mode palette */
@@ -50,6 +58,14 @@
   --undula-card-bg: rgba(255, 255, 255, 0.03);
   --undula-card-shadow: 0 8px 26px rgba(0, 0, 0, 0.28);
   --undula-figure-border: rgba(255, 255, 255, 0.12);
+  --undula-surface: #2d2b34;
+  --undula-tint: #403138;
+  --undula-heading: #fff5ef;
+  --undula-muted: #c6bbc1;
+  --undula-accent: #ffaf80;
+  --undula-hover: #ffd4b9;
+  --undula-mono: #a6d4ed;
+  --undula-panel: #262730;
 }
 
 /* Make the navbar logo crisp and balanced */
@@ -63,8 +79,28 @@
   white-space: nowrap;
 }
 
+/* Material switches to its drawer below 76.25em. */
+@media screen and (min-width: 76.25em) {
+  .md-tabs__item { padding-inline: clamp(.55rem, 1.15vw, .95rem); }
+  .md-tabs__link { font-weight: 500; opacity: 1; }
+  .md-tabs__item--active .md-tabs__link,
+  .md-tabs__link:hover {
+    text-decoration: underline;
+    text-decoration-color: #ffcfaf;
+    text-decoration-thickness: 2px;
+    text-underline-offset: .38rem;
+  }
+}
+
+.md-header a:focus-visible,
+.md-tabs a:focus-visible,
+.undula-hero a:focus-visible {
+  outline: 2px solid #fff9f4;
+  outline-offset: 4px;
+}
+
 /* --------------------------------------------------------------------------
-   Landing page Hero (restored initial generous proportions from 909659f)
+   Landing page
    -------------------------------------------------------------------------- */
 .undula-hero-container {
   background: var(--undula-hero-bg);
@@ -139,8 +175,11 @@
 
 .undula-hero .md-button {
   border-color: rgba(255, 249, 244, 0.7);
+  border-radius: .24rem;
   color: #fff9f4;
   margin: 0;
+  padding: .62em 1.32em;
+  white-space: nowrap;
 }
 
 .undula-hero .md-button:hover,
@@ -161,6 +200,20 @@
   background-color: #ffaf80;
   border-color: #ffaf80;
   color: #3a1214;
+}
+
+@media screen and (min-width: 60em) and (max-width: 66em) {
+  .undula-hero .md-button { padding-inline: .95em; }
+}
+
+@media screen and (max-width: 30em) {
+  .undula-hero__actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    text-align: center;
+  }
+
+  .undula-hero .md-button { padding-inline: .4em; }
 }
 
 @media screen and (min-width: 60em) {
@@ -318,49 +371,538 @@
 }
 
 /* --------------------------------------------------------------------------
-   Paper figures & captions (look clean in both light and dark modes)
+   Reading pages. Keep Material's navigation, math and syntax highlighting.
    -------------------------------------------------------------------------- */
+.md-content__inner.md-typeset > h1 {
+  color: var(--undula-heading);
+  font-size: clamp(1.65rem, 4vw, 2.12rem);
+  font-weight: 700;
+  letter-spacing: -.035em;
+  line-height: 1.16;
+  margin-bottom: .65em;
+}
+
+.md-content__inner.md-typeset > h1 + p {
+  color: var(--undula-muted);
+  font-size: .9rem;
+  line-height: 1.65;
+}
+
+.md-content__inner.md-typeset > h2,
+.md-typeset .undula-guide h2 {
+  border-top: 1px solid var(--undula-hairline);
+  color: var(--undula-heading);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -.018em;
+  line-height: 1.3;
+  margin: 2.25rem 0 .8rem;
+  padding-top: 1rem;
+  position: relative;
+}
+
+.md-content__inner.md-typeset > h2::before,
+.md-typeset .undula-guide h2::before {
+  background: var(--undula-accent);
+  content: "";
+  height: 2px;
+  left: 0;
+  position: absolute;
+  top: -1px;
+  width: 1.85rem;
+}
+
+.md-content__inner.md-typeset h3 {
+  color: var(--undula-heading);
+  font-weight: 700;
+  line-height: 1.4;
+  margin-top: 1.6em;
+}
+
+.md-content__inner.md-typeset a:not(.headerlink) { text-underline-offset: .18em; }
+.md-content__inner.md-typeset :is(p, li, td, figcaption) a:hover,
+.md-footer a:hover { text-decoration: underline; text-underline-offset: .2em; }
+.md-content__inner.md-typeset :is(p, li, td, figcaption) a:hover { color: var(--undula-hover); }
+.md-content__inner :is(a, button):focus-visible,
+.undula-paper-strip__link:focus-visible {
+  outline: 2px solid var(--undula-accent);
+  outline-offset: 3px;
+}
+
+.md-nav__link:is(:hover, :focus, .md-nav__link--active) { color: var(--undula-accent); }
+.md-footer { background-color: #311e24; }
+[data-md-color-scheme="slate"] .md-footer { background-color: #1a191f; }
+.md-footer__direction { color: #ffcfb3; }
+.md-footer__link:focus-visible { outline: 2px solid #ffaf80; outline-offset: -2px; }
+
+.md-typeset :not(pre) > code {
+  background-color: var(--undula-surface);
+  border: 1px solid var(--undula-hairline);
+  border-radius: .18rem;
+  color: var(--undula-mono);
+  font-size: .85em;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+  padding: .06em .26em;
+  word-break: normal;
+}
+
+.md-typeset a > code { color: inherit; }
+.md-typeset .highlight > pre > code,
+.md-typeset pre:not(.highlight) > code {
+  border: 1px solid var(--undula-hairline);
+  border-radius: .42rem;
+  line-height: 1.7;
+  padding: .8rem .9rem;
+  tab-size: 4;
+}
+
+.md-typeset :is(.admonition, details) {
+  border-radius: .42rem;
+  border-width: 1px 1px 1px 3px;
+  box-shadow: none;
+  font-size: .74rem;
+  margin: 1.25rem 0;
+}
+
+.md-typeset :is(.admonition-title, summary) { font-size: .76rem; }
+.md-typeset .tabbed-labels > label { font-weight: 700; }
+.md-typeset .tabbed-set { margin-block: 1.2rem; }
+.md-typeset div.arithmatex { overflow-x: auto; padding: .15rem 0; }
+
+/* Keep wide data inside Material's horizontal scroll wrapper. */
+.md-typeset .md-typeset__table { min-width: 100%; }
+.md-typeset table:not([class]) {
+  background: var(--undula-panel);
+  border: 1px solid var(--undula-hairline);
+  border-collapse: separate;
+  border-radius: .48rem;
+  border-spacing: 0;
+  box-shadow: 0 2px 4px rgba(35, 14, 19, .025);
+  font-size: .71rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+  width: 100%;
+}
+
+.md-typeset table:not([class]) th {
+  background: var(--undula-tint);
+  color: var(--undula-heading);
+  min-width: 3.6rem;
+}
+
+.md-typeset table:not([class]) :is(td, th) { padding: .62rem .68rem; }
+.md-typeset table:not([class]) td { border-top: 1px solid var(--undula-hairline); }
+.md-typeset table:not([class]) tbody tr:hover { background: var(--undula-surface); box-shadow: none; }
+.md-typeset table:not([class]) td code {
+  background: transparent;
+  border: 0;
+  font-size: .9em;
+  padding: 0;
+}
+
+.md-typeset table:not([class]) td[align="right"] { white-space: nowrap; }
+
 .md-typeset figure.undula-fig {
-  margin: 1.5rem 0 1.8rem;
-  text-align: center;
-}
-
-.md-typeset figure.undula-fig img {
-  background: #ffffff;
+  background: var(--undula-panel);
   border: 1px solid var(--undula-figure-border);
-  border-radius: 0.4rem;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-  display: block;
-  height: auto;
-  margin: 0 auto;
-  max-width: 100%;
+  border-radius: .6rem;
+  box-shadow: var(--undula-card-shadow);
+  margin: 1.4rem 0 1.8rem;
+  overflow: hidden;
+  width: 100%;
 }
 
-.md-typeset figure.undula-fig figcaption {
-  color: var(--md-default-fg-color--light);
-  font-size: 0.78rem;
-  line-height: 1.55;
-  margin: 0.65rem auto 0;
-  max-width: 94%;
+.md-typeset .undula-fig > a {
+  background: #fff;
+  cursor: zoom-in;
+  display: block;
+  padding: clamp(.3rem, 1vw, .7rem);
+}
+
+.md-typeset .undula-fig > a:focus-visible { outline-offset: -3px; }
+.md-typeset .undula-fig img { display: block; height: auto; width: 100%; }
+.md-typeset .undula-fig figcaption {
+  border-top: 1px solid var(--undula-hairline);
+  color: var(--undula-muted);
+  font-size: .73rem;
+  font-style: normal;
+  line-height: 1.6;
+  margin: 0;
+  max-width: none;
+  padding: .8rem 1rem;
   text-align: left;
 }
 
-/* Accent emphasis helper */
-.undula-accent {
-  color: var(--md-typeset-a-color);
+.md-typeset .undula-fig figcaption strong { color: var(--undula-accent); }
+
+/* Small overviews and entry points */
+.undula-kicker {
+  color: var(--undula-accent);
+  font-size: .63rem;
   font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
 }
 
-/* Contact card styling */
-.undula-contact-card {
+.undula-metrics,
+.undula-paths {
+  display: grid;
+  gap: .65rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 1.25rem 0;
+}
+
+.undula-metrics > div,
+.undula-contact-card,
+.undula-paths > p {
   background: var(--undula-card-bg);
-  border-left: 3px solid var(--md-primary-fg-color);
-  border-radius: 0.35rem;
+  border: 1px solid var(--undula-hairline);
+  border-radius: .48rem;
   box-shadow: var(--undula-card-shadow);
-  margin: 1rem 0;
-  padding: 1rem 1.25rem;
+  margin: 0;
 }
 
-.undula-contact-card p {
-  margin: 0.25rem 0;
+.undula-metrics > div {
+  color: var(--undula-muted);
+  font-size: .72rem;
+  line-height: 1.45;
+  padding: .85rem 1rem;
+}
+
+.undula-metrics strong {
+  color: var(--undula-accent);
+  display: block;
+  font-size: 1.35rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.025em;
+  margin-bottom: .1rem;
+}
+
+.md-typeset .undula-paths > p { margin: 0; }
+.md-typeset .undula-paths a {
+  border-radius: inherit;
+  display: block;
+  height: 100%;
+  padding: .8rem .95rem;
+}
+
+.md-typeset .undula-paths a:hover { background-color: var(--undula-surface); }
+.md-typeset .undula-paths a strong { display: block; }
+.md-typeset .undula-paths a span { color: var(--undula-muted); font-size: .74rem; }
+
+.md-typeset .undula-launch {
+  align-items: center;
+  background: linear-gradient(110deg, #361a25, #161724 78%);
+  border-radius: .55rem;
+  box-shadow: var(--undula-card-shadow);
+  color: #fff9f4;
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  margin: 1.25rem 0;
+  padding: 1rem 1.1rem;
+}
+
+.md-typeset .undula-launch p { margin: 0; }
+.md-typeset .undula-launch strong { display: block; font-size: .95rem; }
+.md-typeset .undula-launch .undula-kicker { color: #ffaf80; }
+.md-typeset .undula-launch a {
+  background: #ffbf98;
+  border-radius: .28rem;
+  color: #391520;
+  display: inline-block;
+  font-size: .74rem;
+  font-weight: 700;
+  padding: .48rem .72rem;
+  white-space: nowrap;
+}
+
+.md-content__inner.md-typeset .undula-launch a:is(:hover, :focus-visible) {
+  background: #fff9f4;
+  color: #6d2128;
+  outline-color: #ffaf80;
+  text-decoration: none;
+}
+
+.undula-contact-card {
+  border-left: 3px solid var(--undula-accent);
+  margin: 1rem 0;
+  padding: .8rem 1.15rem;
+}
+
+.md-typeset .undula-contact-card p { margin: .38rem 0; }
+.md-typeset .undula-contact-card p:first-child { color: var(--undula-heading); font-size: .95rem; }
+
+@media screen and (max-width: 48em) {
+  .md-typeset table:not([class]) :is(td, th) { padding: .5rem; }
+  .md-typeset table:not([class]) td code { overflow-wrap: normal; }
+  .md-content__inner.md-typeset > h2 { margin-top: 1.8rem; }
+  .md-typeset .undula-fig figcaption { padding: .7rem; }
+  .md-content__inner.md-typeset > .highlight { margin-inline: 0; }
+  .md-typeset .highlight > pre > code { padding: .68rem; }
+  .md-typeset .undula-launch { flex-wrap: wrap; gap: .6rem; }
+}
+
+@media screen and (max-width: 30em) {
+  .undula-paths { grid-template-columns: 1fr; }
+  .undula-metrics { gap: .4rem; }
+  .undula-metrics > div { padding: .6rem; font-size: .68rem; }
+  .undula-metrics strong { font-size: 1.1rem; }
+  .md-content__inner.md-typeset > h2 { font-size: 1.12rem; }
+  .md-content__inner.md-typeset > h1 + p { font-size: .83rem; }
+  .md-typeset .undula-launch { padding: .85rem; }
+}
+
+/* --------------------------------------------------------------------------
+   Visual Math. The frame scales its own artwork to the smaller dimension.
+   -------------------------------------------------------------------------- */
+.undula-cinema {
+  margin: 1rem 1.2rem 2.5rem;
+}
+
+.undula-stage {
+  background: #070910;
+  border: 1px solid #353846;
+  border-radius: .68rem;
+  box-shadow: 0 10px 32px rgba(38, 16, 23, .16);
+  color: #fff9f4;
+  overflow: hidden;
+  scroll-margin-top: 3rem;
+}
+
+[data-md-color-scheme="slate"] .undula-stage {
+  border-color: #545565;
+  box-shadow: 0 10px 36px rgba(0, 0, 0, .34);
+}
+
+.undula-stage__bar,
+.undula-stage__heading,
+.undula-stage__actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.undula-stage__bar {
+  background: #151722;
+  border-bottom: 1px solid #30323e;
+  flex: none;
+  gap: .42rem 1rem;
+  justify-content: space-between;
+  padding: .52rem .95rem;
+}
+
+.undula-stage__heading { gap: .1rem .95rem; }
+.md-typeset .undula-stage__heading h1 {
+  color: #fff9f4;
+  font-size: .9rem;
+  font-weight: 700;
+  letter-spacing: -.01em;
+  line-height: 1.45;
+  margin: 0;
+}
+
+.undula-stage__heading h1 span { color: #ffaf80; }
+.undula-stage__meta {
+  border-left: 1px solid #494b56;
+  color: #c5c9d6;
+  font-size: .69rem;
+  font-variant-numeric: tabular-nums;
+  padding-left: .95rem;
+}
+
+.undula-stage__actions { gap: .5rem .9rem; }
+.md-typeset .undula-stage__actions :is(a, button) {
+  align-items: center;
+  border-radius: .28rem;
+  color: #ffe1d0;
+  cursor: pointer;
+  display: inline-flex;
+  font-size: .72rem;
+  font-weight: 700;
+  gap: .3rem;
+  line-height: 1.3;
+  min-height: 1.85rem;
+  white-space: nowrap;
+}
+
+.md-typeset .undula-stage__actions button {
+  background: #ffbc92;
+  color: #34141a;
+  padding: .4rem .65rem;
+}
+
+.md-typeset .undula-stage__actions button[hidden] { display: none; }
+.undula-stage__actions svg { height: 1.1em; width: 1.1em; }
+.md-typeset .undula-stage__actions button:hover { background: #ffe1cc; }
+.md-typeset .undula-stage__actions a:hover { color: #fff; text-decoration: underline; }
+.md-typeset .undula-stage__actions :focus-visible { outline: 2px solid #fff9f4; }
+
+.undula-stage__screen {
+  aspect-ratio: 1440 / 940;
+  max-height: min(calc(100vh - 9.5rem), 900px);
+  max-height: min(calc(100dvh - 9.5rem), 900px);
+  min-height: 12rem;
+  position: relative;
+  width: 100%;
+}
+
+.undula-stage__screen iframe {
+  background: #070910;
+  border: 0;
+  display: block;
+  height: 100%;
+  inset: 0;
+  position: absolute;
+  width: 100%;
+}
+
+.undula-stage__screen iframe:focus-visible {
+  outline: 2px solid #ffaf80;
+  outline-offset: -2px;
+}
+
+.undula-controls {
+  align-items: center;
+  color: var(--undula-muted);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: .7rem;
+  gap: .55rem 1.1rem;
+  justify-content: center;
+  line-height: 1.6;
+  padding: 1rem 0;
+}
+
+.undula-controls strong { color: var(--undula-heading); }
+.undula-controls span:not(:last-child) { white-space: nowrap; }
+.md-typeset .undula-controls :is(kbd, b) {
+  background: var(--undula-surface);
+  border: 1px solid var(--undula-hairline);
+  border-radius: .2rem;
+  box-shadow: 0 1px 0 var(--undula-hairline);
+  color: var(--undula-heading);
+  display: inline-block;
+  font-size: .66rem;
+  font-weight: 700;
+  line-height: 1.5;
+  min-width: 1.1rem;
+  padding: 0 .24rem;
+  text-align: center;
+}
+
+.undula-guide { margin: auto; max-width: 60rem; }
+.md-typeset .undula-guide h2 { margin-top: .85rem; }
+.undula-guide > p { color: var(--undula-muted); max-width: 78ch; }
+.undula-parts {
+  display: grid;
+  gap: .85rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 1.25rem 0;
+}
+
+.undula-parts section {
+  background: var(--undula-card-bg);
+  border: 1px solid var(--undula-hairline);
+  border-radius: .5rem;
+  box-shadow: var(--undula-card-shadow);
+  display: flex;
+  flex-direction: column;
+  padding: 1.05rem;
+}
+
+.md-typeset .undula-parts h3 { font-size: .99rem; margin: .45rem 0; }
+.md-typeset .undula-parts p {
+  color: var(--undula-muted);
+  font-size: .76rem;
+  line-height: 1.65;
+  margin: 0;
+}
+
+.md-typeset .undula-parts p:last-child { margin-top: auto; }
+.undula-parts button {
+  color: var(--undula-accent);
+  cursor: pointer;
+  font-size: .72rem;
+  font-weight: 700;
+  padding-top: .8rem;
+}
+
+.undula-parts button:hover { color: var(--undula-hover); text-decoration: underline; }
+.undula-upcoming {
+  align-items: baseline;
+  border-top: 1px solid var(--undula-hairline);
+  color: var(--undula-muted);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: .74rem;
+  gap: .35rem .9rem;
+  margin-top: 1.75rem;
+  padding-top: .9rem;
+}
+
+.undula-upcoming strong { color: var(--undula-heading); }
+.undula-upcoming span { flex: 1 1 14rem; }
+.undula-upcoming a { font-weight: 700; }
+
+@media screen and (max-width: 60em) {
+  .undula-stage__heading { align-items: flex-start; flex-direction: column; }
+  .undula-stage__meta { border: 0; padding: 0; }
+  .undula-cinema { margin: .75rem .8rem 2rem; }
+  .undula-controls { justify-content: flex-start; }
+}
+
+@media screen and (max-width: 47.984375em) {
+  .undula-cinema { margin: .6rem .5rem 1.5rem; }
+  .undula-stage__bar { padding: .6rem .7rem; }
+  .undula-stage__screen {
+    /* Keep the iframe's width / height below its 0.98 portrait threshold. */
+    aspect-ratio: 900 / 1490;
+    max-height: none;
+    max-height: max(108vw, 100dvh - 8.5rem);
+  }
+  .undula-controls { gap: .5rem .8rem; margin-inline: .25rem; }
+  .undula-controls strong, .undula-controls span:last-child { width: 100%; }
+  .undula-guide { margin-inline: .25rem; }
+  .undula-parts { grid-template-columns: 1fr; }
+  .undula-parts section { padding: .85rem; }
+}
+
+@media screen and (max-width: 30em) {
+  .undula-stage__bar { padding: .5rem .55rem; }
+  .md-typeset .undula-stage__heading h1 { font-size: .81rem; }
+  .undula-stage__actions { gap: .4rem; justify-content: space-between; width: 100%; }
+  .md-typeset .undula-stage__actions :is(button, a) { font-size: .67rem; min-height: 2rem; }
+  .md-typeset .undula-stage__actions button { padding-inline: .45rem; }
+  .undula-upcoming > * { flex-basis: 100%; }
+}
+
+/* Use one layout for the Fullscreen API and its in-page fallback. */
+html.undula-focus,
+html.undula-focus body { overflow: hidden; }
+.undula-stage.is-focused {
+  border: 0;
+  border-radius: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  inset: 0;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  position: fixed;
+  width: 100%;
+  z-index: 20;
+}
+
+.undula-stage.is-focused .undula-stage__screen {
+  aspect-ratio: auto;
+  flex: 1;
+  max-height: none;
+  min-height: 0;
+}
+
+@media screen and (max-height: 32em), screen and (max-width: 35em) {
+  .undula-stage.is-focused .undula-stage__heading { display: none; }
+  .undula-stage.is-focused .undula-stage__bar { justify-content: flex-end; padding-block: .2rem; }
 }

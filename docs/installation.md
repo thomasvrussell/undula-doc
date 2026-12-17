@@ -1,98 +1,94 @@
 # Installation
 
+Start with the CPU backend for the [four example notebooks](tutorials.md#four-example-notebooks). Their default 128 × 128 tiles need about 2–4 GB of RAM. Add GPU support for the 512 × 512 paper examples.
+
 ## Requirements
 
-UNDULA requires **Python 3.10 or newer** (`3.10` through `3.13` are tested in CI) and runs in double precision on both **laptops / multi-core CPUs** and **NVIDIA GPUs (CUDA 12)**. Both backends run the exact same solver and deliver identical scientific outputs: on a laptop or 8-core CPU, `128 × 128` tiles around a target run smoothly in ~3–4 GB of RAM (`256 × 256` tiles in ~4–6 GB), while an NVIDIA GPU accelerates wide `512 × 512` tiles and larger survey batches.
+UNDULA v0.7.8 requires **Python 3.10 or newer**. CI tests Python 3.10 through 3.13. The core dependencies are `numpy>=1.24`, `scipy>=1.10` and `galsim>=2.4`. Importing `undula` loads only NumPy among these libraries. Astropy, GalSim and GPU libraries load when needed.
 
 ## Install from GitHub
 
-Clone the [UNDULA repository](https://github.com/thomasvrussell/undula) and install into a virtual environment:
+Check out the [v0.7.8 release](https://github.com/thomasvrussell/undula/tree/v0.7.8) and create a virtual environment. The commands below use a POSIX shell.
 
-=== "Laptop / CPU (No GPU Required)"
+```bash
+git clone --branch v0.7.8 https://github.com/thomasvrussell/undula.git
+cd undula
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+```
 
-    Installs the full `FINUFFT` CPU backend together with the Level-2 FITS and STPSF helpers used by the examples (~3–4 GB RAM at `128 × 128`):
+Choose the extras for your machine. Both paths include FINUFFT and the astronomy helpers used by the examples.
+
+=== "Laptop or CPU"
 
     ```bash
-    git clone https://github.com/thomasvrussell/undula.git
-    cd undula
-    python -m venv .venv
-    source .venv/bin/activate
-    python -m pip install --upgrade pip
     python -m pip install -e '.[fast,stpsf]'
     ```
 
-=== "NVIDIA GPU + CPU (CUDA 12)"
-
-    Adds `CuPy` and `cuFINUFFT` for wide `512 × 512` tiles and high-throughput GPU runs alongside the CPU backend (requires compatible system CUDA 12 runtime libraries such as `libcudart.so.12`, `libcufft.so.11`, and `libcusolver.so.11`):
+=== "NVIDIA GPU and CPU"
 
     ```bash
-    git clone https://github.com/thomasvrussell/undula.git
-    cd undula
-    python -m venv .venv
-    source .venv/bin/activate
-    python -m pip install --upgrade pip
     python -m pip install -e '.[fast,gpu,stpsf]'
     ```
 
-=== "With Level-2 FITS and PSF Helpers"
+    The GPU backend requires CUDA 12 runtime libraries on the system, including `libcudart.so.12`, `libcufft.so.11` and `libcusolver.so.11`.
 
-    Include optional astronomy packages for reading calibrated Level-2 FITS files, preparing STPSF grids, and fitting native source positions:
+=== "FITS and position fitting"
+
+    To add source position fitting on a CPU installation, include the `position` extra.
 
     ```bash
-    python -m pip install -e '.[fast,gpu,fits,stpsf,position]'
+    python -m pip install -e '.[fast,fits,stpsf,position]'
     ```
 
-!!! note "Lightweight import"
-
-    The core package requires only `numpy>=1.24`, `scipy>=1.10`, and `galsim>=2.4`. Importing `undula` loads NumPy alone; `astropy`, `galsim`, and GPU libraries are loaded only when called.
-
-## Optional Dependencies
+## Optional dependencies
 
 | Extra | Packages | Purpose |
 | --- | --- | --- |
-| `fast` | `finufft>=2.2` | Fast CPU NUFFT transforms (recommended for every install) |
-| `gpu` | `cupy-cuda12x`, `cufinufft>=2.5.0` | Double-precision GPU backend for CUDA 12 (requires system CUDA 12 runtime libraries) |
-| `fits` | `astropy>=5.3` | Reading and writing calibrated Level-2 FITS files (`undula.workflow`, `undula.io.level2`) |
-| `stpsf` | `astropy>=5.3`, `pysiaf` | Preparing effective-PSF grids from STPSF outputs (`undula.io.stpsf`) |
-| `position` | `astropy>=5.3`, `photutils>=2.0` | Native-frame source centroiding and position fitting (`undula.io.position`) |
-| `dev` | `finufft>=2.2`, `pytest>=7.0`, `pytest-cov`, `ruff`, `PyYAML>=6` | Running tests and linting |
+| `fast` | `finufft>=2.2` | Fast CPU nonuniform FFTs |
+| `gpu` | `cupy-cuda12x`, `cufinufft>=2.5.0` | GPU backend for CUDA 12 |
+| `fits` | `astropy>=5.3` | Level-2 FITS I/O |
+| `stpsf` | `astropy>=5.3`, `pysiaf` | Prepare ePSF grids from STPSF outputs |
+| `position` | `astropy>=5.3`, `photutils>=2.0` | Native-frame source position fitting |
+| `dev` | `finufft>=2.2`, `pytest>=7.0`, `pytest-cov`, `ruff`, `PyYAML>=6` | Tests and linting |
 
-!!! warning "PSF grids are supplied as inputs"
+!!! note "Preparing PSF inputs"
 
-    UNDULA does not run a PSF simulator internally during differencing; you pass precomputed effective-PSF grids (or constant stamps) as inputs. When generating Roman WFI or JWST/NIRCam grids with `stpsf`, use the same `stpsf` version for simulated images and differencing kernels (see [Issues](issue.md#stpsf-version-consistency)).
+    The `stpsf` extra provides dependencies for the preparation helpers. Supply precomputed stamps or ePSF grids to the solver. For Roman WFI, [match the STPSF versions](issue.md#stpsf-version-consistency) used for the simulated exposures and kernels.
 
-## Quick Check
+## Quick check
 
-Confirm that `undula` imports cleanly and check the installed version:
+The installed version should print `0.7.8`.
 
 ```bash
 python -c "import undula; print(undula.__version__)"
 ```
 
-On a GPU machine, check that CuPy and `cuFINUFFT` detect your device:
+For a GPU installation, also check that the CUDA libraries load and that CuPy sees a device.
 
 ```bash
-python -c "import cupy, cufinufft; print('GPUs:', cupy.cuda.runtime.getDeviceCount())"
+python -c "import cupy, cufinufft; print(cupy.cuda.runtime.getDeviceCount())"
 ```
 
-## Environment Variables on Clusters
+## Environment variables on clusters
 
-Two environment variables are helpful on shared GPU nodes and multi-core CPUs:
+Set the thread limits before starting Python. These are the CPU example settings for an eight-core allocation.
 
 ```bash
-# Keep batched cuFINUFFT plans within 40 GB VRAM (e.g., on one A100 at 512 x 512)
-export UNDULA_GPU_MAX_TRANS=2
-
-# Confine OpenBLAS and OpenMP while running parallel CPU builds and operator actions
 export OPENBLAS_NUM_THREADS=1
-export UNDULA_CPU_THREADS=8
 export OMP_NUM_THREADS=1
+export UNDULA_CPU_THREADS=8
 ```
 
-!!! tip "Running the test suite"
+For GPU examples, cap concurrent cuFINUFFT transforms. Keep OpenBLAS at one thread for parallel JWST loading. GPU host work uses up to eight workers unless `WorkflowConfig.load_workers` is lower.
 
-    With `.[dev]` installed, you can run the CPU regression tests directly:
+```bash
+export UNDULA_GPU_MAX_TRANS=2
+```
 
-    ```bash
-    pytest -q tests
-    ```
+See [runtime controls](api.md#runtime-controls) for backend-specific behavior.
+
+!!! tip "Test the installation"
+
+    With `.[dev]` installed, run `pytest -q tests` from the software repository. For an end-to-end science check, follow the [CPU quickstart](tutorials.md#cpu-quickstart).

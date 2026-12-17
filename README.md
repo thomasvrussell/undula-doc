@@ -1,11 +1,24 @@
-# UNDULA Documentation
+# UNDULA documentation
 
-Source repository for the official documentation site of **UNDULA** (*Undersampled Native-pixel Differencing Using a Linear Algorithm*), published with GitHub Pages at:
+This repository contains the [UNDULA v0.7.8 documentation](https://thomasvrussell.github.io/undula-doc/). The [software](https://github.com/thomasvrussell/undula/tree/v0.7.8) and [example data](https://github.com/thomasvrussell/undula-data/releases/tag/v1.0.0) live in separate repositories.
 
-- **Documentation:** <https://thomasvrussell.github.io/undula-doc/>
-- **Software Repository:** <https://github.com/thomasvrussell/undula>
+## Site map
 
-## Preview locally
+| Tab | Source |
+| --- | --- |
+| Home | [Landing page](docs/index.md) and [hero template](overrides/home.html) |
+| Overview | [Method, paper figures and benchmarks](docs/overview.md) |
+| Visual Math | [Chapter guide](docs/visual-math.md), [theater template](overrides/visual_math.html) and [self-contained Figure 1](docs/interactive/figure1_animated.html) |
+| Installation | [Environments, extras and checks](docs/installation.md) |
+| Tutorials | [CPU quickstart and four notebooks](docs/tutorials.md) |
+| API Reference | [FITS workflow, arrays and diagnostics](docs/api.md) |
+| Support | [Q & A](docs/QA.md) and [Troubleshooting](docs/issue.md) |
+| Citing | [Paper and software citation](docs/citing.md) |
+| Project | [What's New](docs/new.md), [Roadmap](docs/todo.md), [Acknowledgements](docs/acknowledgements.md) and [Contact](docs/contact.md) |
+
+Navigation and extensions are configured in [`mkdocs.yml`](mkdocs.yml). The [shared stylesheet](docs/stylesheets/extra.css) defines the light and dark palettes, landing page, reading pages and theater.
+
+## Preview and verify
 
 ```bash
 python -m venv .venv
@@ -14,20 +27,15 @@ python -m pip install -r requirements.txt
 mkdocs serve
 ```
 
-Then open <http://127.0.0.1:8000/> in your browser.
-
-## Build strictly
+Open the [local preview](http://127.0.0.1:8000/). Check both color schemes and the Visual Math controls on desktop and mobile.
 
 ```bash
 mkdocs build --strict
+MKDOCS_OFFLINE=true mkdocs build --strict --site-dir .cache/offline
 ```
 
-## Deploy to GitHub Pages
+The second command activates Material's `offline` plugin to build a file-based preview with inlined search support. Open `.cache/offline/index.html` and test both the embedded and standalone figure. The figure contains its own assets. The surrounding site loads web fonts and MathJax from the network. When packaging offline files, include the entire file-based build and any locally bundled dependencies.
 
-Pushes to `main` (or `master`) trigger `.github/workflows/ci.yml`, which verifies the build with `mkdocs build --strict` and publishes the static site to the `gh-pages` branch using `mkdocs gh-deploy --force`.
+## Publishing
 
-To enable hosting the first time on GitHub:
-
-1. Create a public repository `thomasvrussell/undula-doc` and push this repository to `main`.
-2. Wait for the `Deploy Documentation` GitHub Action to create the `gh-pages` branch.
-3. Under **Settings -> Pages -> Build and deployment**, choose **Deploy from a branch**, select `gh-pages` / `/ (root)`, and save.
+The [deployment workflow](.github/workflows/ci.yml) verifies the site on pushes to `main` or `master` and publishes the result to the `gh-pages` branch. GitHub Pages serves the site at [`/undula-doc/`](https://thomasvrussell.github.io/undula-doc/).
