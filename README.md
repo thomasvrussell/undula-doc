@@ -10,8 +10,8 @@ This repository contains the [UNDULA v0.7.8 documentation](https://thomasvrussel
 | Overview | [Method, paper figures and benchmarks](docs/overview.md) |
 | How It Works | [Chapter guide](docs/how-it-works.md), [theater template](overrides/how_it_works.html) and [self-contained interactive walkthrough](docs/interactive/figure1_animated.html) |
 | Installation | [Environments, extras and checks](docs/installation.md) |
-| Tutorials | [CPU quickstart and four notebooks](docs/tutorials.md) |
-| API Reference | [FITS workflow, arrays and diagnostics](docs/api.md) |
+| Tutorials | [Quickstart and four paper notebooks](docs/tutorials.md) |
+| API Reference | [Level-2 workflow, modular Python API, and diagnostics](docs/api.md) |
 | Support | [Q & A](docs/QA.md) and [Troubleshooting](docs/issue.md) |
 | Citing | [Paper and software citation](docs/citing.md) |
 | Project | [What's New](docs/new.md), [Roadmap](docs/todo.md), [Acknowledgements](docs/acknowledgements.md) and [Contact](docs/contact.md) |

@@ -91,4 +91,4 @@ See [runtime controls](api.md#runtime-controls) for backend-specific behavior.
 
 !!! tip "Test the installation"
 
-    With `.[dev]` installed, run `pytest -q tests` from the software repository. For an end-to-end science check, follow the [CPU quickstart](tutorials.md#cpu-quickstart).
+    With `.[dev]` installed, run `pytest -q tests` from the software repository. For an end-to-end science check, follow the [quickstart](tutorials.md#cpu-quickstart).

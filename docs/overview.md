@@ -4,9 +4,9 @@
 
 <div class="undula-paths" markdown="1">
 
-[**Run the CPU example →** <span>Install UNDULA and measure a simulated Roman supernova.</span>](tutorials.md#cpu-quickstart)
+[**Run the quickstart →** <span>Install UNDULA and measure a simulated Roman supernova.</span>](tutorials.md#cpu-quickstart)
 
-[**Choose an interface →** <span>Start from Level-2 FITS files or arrays in memory.</span>](api.md)
+[**Choose a workflow →** <span>Run directly on calibrated Level-2 exposures or call the modular Python API in memory.</span>](api.md)
 
 </div>
 
@@ -14,7 +14,7 @@
 
 A compact galaxy observed with an undersampled camera can look different after a shift of just a fraction of a pixel. A single convolution kernel on registered images may then leave a residual at the galaxy core, precisely where a faint supernova needs to be measured.
 
-**Undersampled Native-pixel Differencing Using a Linear Algorithm** ([Hu et al. 2026](citing.md)) describes the static sky with Fourier modes on a shared tangent plane. Each exposure samples that same sky through its own world coordinate system (WCS), pixel mask, and spatially varying effective point-spread function (ePSF). The tangent plane provides coordinates. The detector data stay on their native grids.
+**Undersampled Native-pixel Differencing Using a Linear Algorithm** ([Hu et al. 2026](citing.md); from Latin *undula*, "little wave") describes the static sky with Fourier modes on a shared tangent plane. Each exposure samples that same sky through its own world coordinate system (WCS), pixel mask, and spatially varying effective point-spread function (ePSF). The tangent plane provides coordinates. The detector data stay on their native grids.
 
 <div class="undula-launch" markdown="1">
 
@@ -54,8 +54,8 @@ Choose the fit according to the available references and what you know about the
 | Is a position needed for the fit? | No. Search or localize after subtraction. | Yes. Adopt a coordinate before fitting. |
 | How is the transient protected? | Science data stay out of the fit. | Project out the point-source template and its two spatial derivatives on each science visit. |
 | When is it useful? | Good dither or roll coverage, or an unknown position | Scarce references and a known position |
-| Array interface | `fit_reference` | `fit_joint` |
-| FITS workflow | `run_reference_only` | `run_joint` |
+| Modular Python API | `fit_reference` | `fit_joint` |
+| Level-2 workflow | `run_reference_only` | `run_joint` |
 
 The differencing operator depends on the responses and noise model, so it can be specified independently of the unknown scene. Let $A$ map sky coefficients to the fitted data and $B$ map them to the science pixels. In the exact unregularized limit, subtraction is unbiased for every admissible static sky if
 
@@ -149,7 +149,7 @@ Two separate checks on **eight AMD EPYC 7763 cores** provide context for setup a
 | v0.7.4 · 128 × 128 | PSF response builds only | 58–111 s and 3.2–4.1 GB peak RAM |
 | JWST · 256 × 256 | Reference-only, 13 references | 73 s to the whitened difference and 194 s through photometry |
 
-For the larger JWST tile, the measured magnitude was 28.089 ± 0.109 AB mag. The [FITS workflow](api.md#level-2-fits-workflow) defaults to `L=256`. For forced photometry alone, the [identity transform](api.md#local-whitening) skips whitening.
+For the larger JWST tile, the measured magnitude was 28.089 ± 0.109 AB mag. The [Level-2 workflow](api.md#level-2-fits-workflow) defaults to `L=256`. For forced photometry alone, the [identity transform](api.md#local-whitening) skips whitening.
 
 !!! tip "Working across a wide field"
 

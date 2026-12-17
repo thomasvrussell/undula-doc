@@ -4,9 +4,9 @@
 
 <div class="undula-paths" markdown="1">
 
-[**Level-2 FITS workflow →** <span>Configure a tile, supply exposures and select products.</span>](#level-2-fits-workflow)
+[**Level-2 workflow →** <span>Configure a tile, supply calibrated exposures, and select output products.</span>](#level-2-fits-workflow)
 
-[**Core array interface →** <span>Assemble a scene fit and choose the delivered frame.</span>](#core-array-interface)
+[**Modular Python API →** <span>Fit the static scene, apply local whitening, and measure fluxes in memory.</span>](#core-array-interface)
 
 </div>
 
@@ -24,7 +24,7 @@ Follow a target exposure through five stages. The middle stages use public names
 
 The [four notebooks](tutorials.md#four-example-notebooks) supply complete inputs. Code fragments below assume the named exposures, grids and coordinates have already been prepared. For the exact release source, see [v0.7.8 at commit `39a2726`](https://github.com/thomasvrussell/undula/tree/v0.7.8/src/undula).
 
-## Level-2 FITS workflow
+## Level-2 workflow {#level-2-fits-workflow}
 
 ### Describe each exposure
 
@@ -151,7 +151,7 @@ Include the desired names from `OPTIONAL_PRODUCTS` in `WorkflowConfig.products`.
 
 Each workflow writes `summary.json` to `out_dir` alongside the selected images. Use this checkpoint to review convergence and solve residuals before quoting a flux uncertainty. When selected, `whitened_background_std` appears here. The example runner also writes its own `example_result.json`. See [Troubleshooting](issue.md#conjugate-gradient-convergenceerror) for a failed solve.
 
-## Core array interface
+## Modular Python API {#core-array-interface}
 
 ### Build the exposures
 
@@ -194,7 +194,7 @@ diff = undula.subtract(model, sci_exposure)
 | `"scene-independent-whitening"` | `WhiteningTransform` | Reduce local background correlations for inspection and detection |
 | `"identity"` | `IdentityTransform` | Keep the native difference for covariance-aware forced photometry |
 
-`window_tiling` describes local windows with `WindowTiling`. `sample_window_kernels` probes the propagated covariance and returns `WindowKernels`. The following sampling settings illustrate the [Roman array example](tutorials.md#two-ways-to-call-undula).
+`window_tiling` describes local windows with `WindowTiling`. `sample_window_kernels` probes the propagated covariance and returns `WindowKernels`. The following sampling settings illustrate the [Roman simulation example](tutorials.md#two-ways-to-call-undula).
 
 ```python
 kernels = undula.sample_window_kernels(diff, xi_c=16, window=128, n_probe=5)

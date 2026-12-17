@@ -2,7 +2,7 @@
 
 Run a Roman supernova measurement on a CPU, compare your result with the paper, then adapt the same procedure to a JWST exposure. All four examples use the full set of visits for the chosen case.
 
-## CPU quickstart
+## Quickstart {#cpu-quickstart}
 
 From the root of the [UNDULA v0.7.8 checkout](installation.md#install-from-github), activate the environment and run the eight-reference Roman WFI F106 example.
 
@@ -27,10 +27,10 @@ The [release examples](https://github.com/thomasvrussell/undula/tree/v0.7.8/exam
 
 | Notebook | Data and construction | Interface | Paper |
 | --- | --- | --- | --- |
-| [`roman_reference_only.ipynb`](https://github.com/thomasvrussell/undula/blob/v0.7.8/examples/roman_reference_only.ipynb) | Roman F106, reference epochs 1–8 and science epoch 13 | Arrays | Figure 3a |
-| [`roman_joint.ipynb`](https://github.com/thomasvrussell/undula/blob/v0.7.8/examples/roman_joint.ipynb) | Roman F106, reference epoch 2 and science epochs 12–17 | Arrays | Figure 3b |
-| [`jwst_reference_only.ipynb`](https://github.com/thomasvrussell/undula/blob/v0.7.8/examples/jwst_reference_only.ipynb) | NIRCam F090W, AT 2022aewf with 13 references | Level-2 FITS | Figure 5a |
-| [`jwst_joint.ipynb`](https://github.com/thomasvrussell/undula/blob/v0.7.8/examples/jwst_joint.ipynb) | NIRCam F090W, SN 2023adto with 1 reference and 12 science visits | Level-2 FITS | Figure 5a |
+| [`roman_reference_only.ipynb`](https://github.com/thomasvrussell/undula/blob/v0.7.8/examples/roman_reference_only.ipynb) | Roman F106, reference epochs 1–8 and science epoch 13 | Python API | Figure 3a |
+| [`roman_joint.ipynb`](https://github.com/thomasvrussell/undula/blob/v0.7.8/examples/roman_joint.ipynb) | Roman F106, reference epoch 2 and science epochs 12–17 | Python API | Figure 3b |
+| [`jwst_reference_only.ipynb`](https://github.com/thomasvrussell/undula/blob/v0.7.8/examples/jwst_reference_only.ipynb) | NIRCam F090W, AT 2022aewf with 13 references | Level-2 workflow | Figure 5a |
+| [`jwst_joint.ipynb`](https://github.com/thomasvrussell/undula/blob/v0.7.8/examples/jwst_joint.ipynb) | NIRCam F090W, SN 2023adto with 1 reference and 12 science visits | Level-2 workflow | Figure 5a |
 
 Since v0.7.7 the notebooks and runner default to the CPU. In each notebook's `Settings` cell, keep `BACKEND = "cpu"` for 128 × 128 or choose `BACKEND = "gpu"` for the paper's 512 × 512 tile. You can enable optional Monte Carlo diagnostics separately.
 
@@ -113,7 +113,7 @@ These are **saved v0.7.7 CPU outputs** for the v0.7.7–0.7.8 examples, using 12
 
 Choose the input format first. The snippets use the path, grid, exposure and coordinate variables prepared in the corresponding notebooks.
 
-=== "Level-2 FITS workflow"
+=== "Level-2 workflow"
 
     For a JWST visit, give each `ExposureSpec` its ePSF grid. Supply the WCS grid and position convention used by your astrometric solution. This example illustrates a Gaussian-window centroid convention.
 
@@ -137,7 +137,7 @@ Choose the input format first. The snippets use the path, grid, exposure and coo
 
     Inspect `out_ref/summary.json` and the [selected FITS products](api.md#default-products). For a joint fit, [supply the protected coordinate and science visits](api.md#run-a-construction).
 
-=== "Array interface"
+=== "Modular Python API"
 
     For a Roman simulation, build the modes, reference exposures and science exposure in memory. Fit the scene and keep the difference object for later noise propagation.
 
