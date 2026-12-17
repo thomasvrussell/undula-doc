@@ -1,0 +1,2321 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="UNDULA v0.8.0 for bias-controlled difference imaging and covariance-aware photometry on native detector pixels in Roman WFI and JWST/NIRCam exposures.">
+      
+      
+        <meta name="author" content="Lei Hu">
+      
+      
+        <link rel="canonical" href="https://thomasvrussell.github.io/undula-doc/api/">
+      
+      
+        <link rel="prev" href="../tutorials/">
+      
+      
+        <link rel="next" href="../QA/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>API Reference - UNDULA</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+  
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+
+    
+      <link rel="stylesheet" href="../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#api-reference" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="UNDULA" class="md-header__button md-logo" aria-label="UNDULA" data-md-component="logo">
+      
+  <img src="../assets/images/logo.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            UNDULA
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              API Reference
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+          <a href="javascript:void(0)" class="md-search__icon md-icon" title="Share" aria-label="Share" data-clipboard data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"/></svg>
+          </a>
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/thomasvrussell/undula" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    thomasvrussell/undula
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href=".." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../overview/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Overview
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../how-it-works/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  How It Works
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../installation/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Installation
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../tutorials/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Tutorials
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    <li class="md-tabs__item md-tabs__item--active">
+      <a href="./" class="md-tabs__link">
+        
+  
+  
+    
+  
+  API Reference
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../QA/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Support
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../citing/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Citing
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../new/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Project
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="UNDULA" class="md-nav__button md-logo" aria-label="UNDULA" data-md-component="logo">
+      
+  <img src="../assets/images/logo.svg" alt="logo">
+
+    </a>
+    UNDULA
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/thomasvrussell/undula" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    thomasvrussell/undula
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../overview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../how-it-works/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How It Works
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorials/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorials
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API Reference
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#architecture-and-module-map" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Architecture and module map
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#level-2-fits-workflow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Level-2 workflow
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Level-2 workflow">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#describe-each-exposure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Describe each exposure
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#configure-the-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Configure the run
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#run-a-construction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Run a construction
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#default-products" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Default products
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#optional-products" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Optional products
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#read-the-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Read the summary
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-array-interface" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Modular Python API
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Modular Python API">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#build-the-exposures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Build the exposures
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fit-and-subtract" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fit and subtract
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#local-whitening" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Local whitening
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#covariance-aware-photometry" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Covariance-aware photometry
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#detection-and-monte-carlo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Detection and Monte Carlo
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#io-and-preparation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        I/O and preparation
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="I/O and preparation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#level-2-data-and-geometry" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Level-2 data and geometry
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#stpsf-inputs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        STPSF inputs
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#response-preparation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Response preparation
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#runtime-controls" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Runtime controls
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#api-migration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        API migration
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Support
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Support
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../QA/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Q & A
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../issue/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../citing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Citing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Project
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Project
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../new/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    What's New
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../todo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Roadmap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../acknowledgements/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Acknowledgements
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../contact/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contact
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#architecture-and-module-map" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Architecture and module map
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#level-2-fits-workflow" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Level-2 workflow
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Level-2 workflow">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#describe-each-exposure" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Describe each exposure
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#configure-the-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Configure the run
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#run-a-construction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Run a construction
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#default-products" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Default products
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#optional-products" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Optional products
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#read-the-summary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Read the summary
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-array-interface" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Modular Python API
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Modular Python API">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#build-the-exposures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Build the exposures
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fit-and-subtract" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fit and subtract
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#local-whitening" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Local whitening
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#covariance-aware-photometry" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Covariance-aware photometry
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#detection-and-monte-carlo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Detection and Monte Carlo
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#io-and-preparation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        I/O and preparation
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="I/O and preparation">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#level-2-data-and-geometry" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Level-2 data and geometry
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#stpsf-inputs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        STPSF inputs
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#response-preparation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Response preparation
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#runtime-controls" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Runtime controls
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#api-migration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        API migration
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="api-reference">API Reference<a class="headerlink" href="#api-reference" title="Permanent link">&para;</a></h1>
+<p><strong>UNDULA v0.8.0</strong> exposes two ways to run the same native-pixel model. Use <code>undula.workflow</code> to work from calibrated FITS files. Import <code>undula</code> directly to build the fit, transform and photometric weights in memory.</p>
+<div class="undula-paths">
+<p><a href="#level-2-fits-workflow"><strong>Level-2 workflow →</strong> <span>Configure a tile, supply calibrated exposures, and select output products.</span></a></p>
+<p><a href="#core-array-interface"><strong>Modular Python API →</strong> <span>Fit the static scene, apply local whitening, and measure fluxes in memory.</span></a></p>
+</div>
+<h2 id="architecture-and-module-map">Architecture and module map<a class="headerlink" href="#architecture-and-module-map" title="Permanent link">&para;</a></h2>
+<p>Follow a target exposure through five stages. The middle stages use public names from <code>undula</code>. The workflow coordinates them and the I/O modules supply instrument-specific inputs.</p>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Module or public interface</th>
+<th>What passes to the next stage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 · Model the exposures</td>
+<td><code>modes</code>, <code>geometry</code>, <code>response</code>, <code>noise</code></td>
+<td>Sky modes, detector coordinates, a response for each pixel and a noise model</td>
+</tr>
+<tr>
+<td>2 · Fit the static sky</td>
+<td><code>fit_reference</code>, <code>fit_joint</code></td>
+<td>A <code>SceneModel</code> or <code>JointSceneModel</code></td>
+</tr>
+<tr>
+<td>3 · Subtract and transform</td>
+<td><code>subtract</code>, <code>WhiteningTransform</code>, <code>IdentityTransform</code></td>
+<td>The native <code>DifferenceResult</code> and a choice of delivered frame</td>
+</tr>
+<tr>
+<td>4 · Measure and check</td>
+<td><code>measure_flux</code>, <code>score_positions</code>, <code>score_map</code>, <code>draw_ensemble</code></td>
+<td>Photometry, detection scores and optional noise diagnostics</td>
+</tr>
+<tr>
+<td>5 · Run and record</td>
+<td><code>undula.workflow</code>, <code>undula.io</code></td>
+<td>Selected FITS products and a checkpointed <code>summary.json</code></td>
+</tr>
+</tbody>
+</table>
+<p>The <a href="../tutorials/#four-example-notebooks">four notebooks</a> supply complete inputs. Code fragments below assume the named exposures, grids and coordinates have already been prepared. For the exact release source, see <a href="https://github.com/thomasvrussell/undula/tree/v0.8.0/src/undula">v0.8.0 at commit <code>b90776e</code></a>.</p>
+<h2 id="level-2-fits-workflow">Level-2 workflow<a class="headerlink" href="#level-2-fits-workflow" title="Permanent link">&para;</a></h2>
+<h3 id="describe-each-exposure">Describe each exposure<a class="headerlink" href="#describe-each-exposure" title="Permanent link">&para;</a></h3>
+<p>Import <code>ExposureSpec</code> and <code>WorkflowConfig</code> from <code>undula.workflow</code>. An <code>ExposureSpec</code> pairs the path to one calibrated exposure with its response inputs. The JWST examples use <code>SCI</code>, <code>ERR</code>, <code>DQ</code>, <code>AREA</code> and <code>VAR_*</code> extensions.</p>
+<table>
+<thead>
+<tr>
+<th><code>ExposureSpec</code> field</th>
+<th>Default</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>path</code></td>
+<td>Required</td>
+<td>Input Level-2 FITS file</td>
+</tr>
+<tr>
+<td><code>stamp</code>, <code>transient_stamp</code></td>
+<td><code>None</code></td>
+<td>Static-scene and transient PSF stamps</td>
+</tr>
+<tr>
+<td><code>epsf_grid</code>, <code>transient_epsf_grid</code></td>
+<td><code>None</code></td>
+<td>Spatially varying ePSFs for the scene and the transient</td>
+</tr>
+<tr>
+<td><code>wcs_epsf_grid</code></td>
+<td><code>None</code></td>
+<td>Grid for the WCS position convention</td>
+</tr>
+<tr>
+<td><code>psf_constant</code></td>
+<td><code>False</code></td>
+<td>Select a constant PSF</td>
+</tr>
+<tr>
+<td><code>wcs_position_type</code></td>
+<td><code>None</code></td>
+<td>Exposure-specific position convention</td>
+</tr>
+<tr>
+<td><code>extra_mask</code></td>
+<td><code>None</code></td>
+<td>Additional pixels to exclude</td>
+</tr>
+<tr>
+<td><code>label</code></td>
+<td><code>''</code></td>
+<td>Exposure label</td>
+</tr>
+</tbody>
+</table>
+<h3 id="configure-the-run">Configure the run<a class="headerlink" href="#configure-the-run" title="Permanent link">&para;</a></h3>
+<p>Set the tile center with <code>ra</code> and <code>dec</code>. In a joint fit, also specify the transient coordinate to protect. These are separate choices even when the transient happens to lie at the center.</p>
+<table>
+<thead>
+<tr>
+<th><code>WorkflowConfig</code> field</th>
+<th>Default</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ra</code>, <code>dec</code></td>
+<td>Required</td>
+<td>Sky coordinates of the tile center</td>
+</tr>
+<tr>
+<td><code>L</code></td>
+<td><code>256</code></td>
+<td>Tile side length. The CPU examples explicitly use 128.</td>
+</tr>
+<tr>
+<td><code>cutoff</code></td>
+<td><code>1.25</code></td>
+<td>Fourier cutoff</td>
+</tr>
+<tr>
+<td><code>ridge</code></td>
+<td><code>0.004</code></td>
+<td>Relative ridge regularization</td>
+</tr>
+<tr>
+<td><code>refine</code></td>
+<td><code>1</code></td>
+<td>Iterative refinement count</td>
+</tr>
+<tr>
+<td><code>maxiter</code></td>
+<td><code>3000</code></td>
+<td>Iteration limit for the workflow</td>
+</tr>
+<tr>
+<td><code>gpu</code></td>
+<td><code>False</code></td>
+<td>Select the GPU backend</td>
+</tr>
+<tr>
+<td><code>load_workers</code></td>
+<td><code>8</code></td>
+<td>Host worker setting for exposure loading</td>
+</tr>
+<tr>
+<td><code>dq_flags</code></td>
+<td><code>('DO_NOT_USE', 'OUTLIER')</code></td>
+<td>Data-quality flags to mask</td>
+</tr>
+<tr>
+<td><code>noise_policy</code></td>
+<td><code>'components'</code></td>
+<td>Input noise policy</td>
+</tr>
+<tr>
+<td><code>bunit</code></td>
+<td><code>'MJy/sr'</code></td>
+<td>Expected brightness unit, with case-sensitive SI prefixes</td>
+</tr>
+<tr>
+<td><code>wcs_position_type</code></td>
+<td><code>None</code> (required on Level-2 route)</td>
+<td>WCS star-position convention: <code>'gaussian-window-centroid'</code>, <code>'first-moment-centroid'</code>, or <code>'chief-ray'</code></td>
+</tr>
+<tr>
+<td><code>x0_plane</code>, <code>x0_sky</code></td>
+<td><code>None</code></td>
+<td>Adopted transient position on the shared plane or on the sky</td>
+</tr>
+<tr>
+<td><code>science_side_transformation</code></td>
+<td><code>'scene-independent-whitening'</code></td>
+<td>Transform for the delivered difference image</td>
+</tr>
+<tr>
+<td><code>photometry_route</code></td>
+<td><code>'support-cg'</code></td>
+<td>Photometry with a conjugate gradient solve on the support</td>
+</tr>
+<tr>
+<td><code>support_iterations</code></td>
+<td><code>3</code></td>
+<td>Iterations for that route</td>
+</tr>
+<tr>
+<td><code>n_mc</code></td>
+<td><code>24</code></td>
+<td>Draws for Monte Carlo variance estimation</td>
+</tr>
+<tr>
+<td><code>leverage_n_mc</code></td>
+<td><code>16</code></td>
+<td>Draws for joint leverage diagnostics</td>
+</tr>
+<tr>
+<td><code>products</code></td>
+<td><code>ALL_PRODUCTS</code></td>
+<td>Selection of output products</td>
+</tr>
+</tbody>
+</table>
+<h3 id="run-a-construction">Run a construction<a class="headerlink" href="#run-a-construction" title="Permanent link">&para;</a></h3>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">undula.workflow</span><span class="w"> </span><span class="kn">import</span> <span class="n">ExposureSpec</span><span class="p">,</span> <span class="n">WorkflowConfig</span><span class="p">,</span> <span class="n">run_joint</span><span class="p">,</span> <span class="n">run_reference_only</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">references</span> <span class="o">=</span> <span class="p">[</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">ExposureSpec</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">epsf_grid</span><span class="o">=</span><span class="n">grid</span><span class="p">,</span> <span class="n">wcs_epsf_grid</span><span class="o">=</span><span class="n">wcs_grid</span><span class="p">)</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="k">for</span> <span class="n">path</span><span class="p">,</span> <span class="n">grid</span><span class="p">,</span> <span class="n">wcs_grid</span> <span class="ow">in</span> <span class="n">reference_inputs</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="p">]</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">target</span> <span class="o">=</span> <span class="n">ExposureSpec</span><span class="p">(</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="n">science_path</span><span class="p">,</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="n">epsf_grid</span><span class="o">=</span><span class="n">scene_grid</span><span class="p">,</span>
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>    <span class="n">transient_epsf_grid</span><span class="o">=</span><span class="n">sn_grid</span><span class="p">,</span>
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>    <span class="n">wcs_epsf_grid</span><span class="o">=</span><span class="n">science_wcs_grid</span><span class="p">,</span>
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="p">)</span>
+</span></code></pre></div>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="run-a-construction-reference-only" name="__tabbed_1" type="radio" /><input id="run-a-construction-joint" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="run-a-construction-reference-only">Reference-only</label><label for="run-a-construction-joint">Joint</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<p><code>run_reference_only(cfg, references, target, out_dir, x0_plane=None)</code> fits transient-free references. The target stays outside the fit. A position is optional for subtraction and needed to measure a specified source.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">cfg</span> <span class="o">=</span> <span class="n">WorkflowConfig</span><span class="p">(</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    <span class="n">ra</span><span class="o">=</span><span class="n">ra_center</span><span class="p">,</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    <span class="n">dec</span><span class="o">=</span><span class="n">dec_center</span><span class="p">,</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>    <span class="n">wcs_position_type</span><span class="o">=</span><span class="s2">"gaussian-window-centroid"</span><span class="p">,</span>
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="p">)</span>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">summary</span> <span class="o">=</span> <span class="n">run_reference_only</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">references</span><span class="p">,</span> <span class="n">target</span><span class="p">,</span> <span class="n">out_dir</span><span class="o">=</span><span class="s2">"out_ref"</span><span class="p">)</span>
+</span></code></pre></div>
+</div>
+<div class="tabbed-block">
+<p><code>run_joint(cfg, references, sciences, target, out_dir)</code> includes science visits in the fit. Here <code>other_science</code> contains the other science <code>ExposureSpec</code> objects. The example adopts the ridge used for the single-reference joint tests.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">cfg</span> <span class="o">=</span> <span class="n">WorkflowConfig</span><span class="p">(</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>    <span class="n">ra</span><span class="o">=</span><span class="n">ra_center</span><span class="p">,</span>
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="n">dec</span><span class="o">=</span><span class="n">dec_center</span><span class="p">,</span>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    <span class="n">x0_sky</span><span class="o">=</span><span class="p">(</span><span class="n">ra_sn</span><span class="p">,</span> <span class="n">dec_sn</span><span class="p">),</span>
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>    <span class="n">ridge</span><span class="o">=</span><span class="mf">0.0063</span><span class="p">,</span>
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="n">wcs_position_type</span><span class="o">=</span><span class="s2">"gaussian-window-centroid"</span><span class="p">,</span>
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="p">)</span>
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="n">summary</span> <span class="o">=</span> <span class="n">run_joint</span><span class="p">(</span>
+</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>    <span class="n">cfg</span><span class="p">,</span> <span class="n">references</span><span class="p">,</span> <span class="p">[</span><span class="n">target</span><span class="p">,</span> <span class="o">*</span><span class="n">other_science</span><span class="p">],</span> <span class="n">target</span><span class="p">,</span> <span class="n">out_dir</span><span class="o">=</span><span class="s2">"out_joint"</span>
+</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="p">)</span>
+</span></code></pre></div>
+</div>
+</div>
+</div>
+<h3 id="default-products">Default products<a class="headerlink" href="#default-products" title="Permanent link">&para;</a></h3>
+<p><code>ALL_PRODUCTS</code> selects the eleven default products below: ten FITS images plus <code>whitening_kernels.npz</code>. The workflow omits <code>whitening_kernels.npz</code> in identity mode.</p>
+<table>
+<thead>
+<tr>
+<th>Product</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>science</code></td>
+<td>Target science pixels (<code>.fits</code>)</td>
+</tr>
+<tr>
+<td><code>scene_model</code></td>
+<td>Fitted static scene rendered on the target detector (<code>.fits</code>)</td>
+</tr>
+<tr>
+<td><code>native_difference</code></td>
+<td>Science minus the rendered model on the native grid (<code>.fits</code>)</td>
+</tr>
+<tr>
+<td><code>delivered_difference</code></td>
+<td>Difference in the selected science-side frame (<code>.fits</code>)</td>
+</tr>
+<tr>
+<td><code>difference_bias</code></td>
+<td>Estimated difference bias (<code>.fits</code>)</td>
+</tr>
+<tr>
+<td><code>photometric_weight</code></td>
+<td>Linear weights for flux measurement (<code>.fits</code>)</td>
+</tr>
+<tr>
+<td><code>whitening_kernels</code></td>
+<td>Frozen local whitening filters (<code>whitening_kernels.npz</code>)</td>
+</tr>
+<tr>
+<td><code>mask</code></td>
+<td>Pixel mask (<code>.fits</code>)</td>
+</tr>
+<tr>
+<td><code>science_variance_scene_independent</code></td>
+<td>Scene-independent science variance (<code>.fits</code>)</td>
+</tr>
+<tr>
+<td><code>science_variance_physical</code></td>
+<td>Physical science variance (<code>.fits</code>)</td>
+</tr>
+<tr>
+<td><code>reference_example</code></td>
+<td>Example reference image (<code>.fits</code>)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="optional-products">Optional products<a class="headerlink" href="#optional-products" title="Permanent link">&para;</a></h3>
+<p>Include the desired names from <code>OPTIONAL_PRODUCTS</code> in <code>WorkflowConfig.products</code>. For example, use <code>products=(*ALL_PRODUCTS, "delivered_difference_variance_mc")</code> to add a variance map to the defaults. The draw counts alone do not select an output.</p>
+<table>
+<thead>
+<tr>
+<th>Product</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>whitened_science</code></td>
+<td>Science image after whitening</td>
+</tr>
+<tr>
+<td><code>whitened_scene_model</code></td>
+<td>Rendered static scene after whitening</td>
+</tr>
+<tr>
+<td><code>covariance_residual</code></td>
+<td>Residual covariance diagnostic</td>
+</tr>
+<tr>
+<td><code>whitened_background_std</code></td>
+<td>Background scatter after whitening, recorded <strong>only in the summary</strong></td>
+</tr>
+<tr>
+<td><code>delivered_transient_model</code></td>
+<td>Transient model in the delivered frame</td>
+</tr>
+<tr>
+<td><code>delivered_transient_residual</code></td>
+<td>Residual after subtracting the transient model</td>
+</tr>
+<tr>
+<td><code>delivered_difference_variance_mc</code></td>
+<td>Monte Carlo pixel variances for the delivered difference</td>
+</tr>
+<tr>
+<td><code>detection_map</code></td>
+<td>Detection scores across the image</td>
+</tr>
+</tbody>
+</table>
+<h3 id="read-the-summary">Read the summary<a class="headerlink" href="#read-the-summary" title="Permanent link">&para;</a></h3>
+<p>Each workflow writes <code>summary.json</code> to <code>out_dir</code> alongside the selected images. Use this checkpoint to review convergence and solve residuals before quoting a flux uncertainty. When selected, <code>whitened_background_std</code> appears here. The example runner also writes its own <code>example_result.json</code>. See <a href="../issue/#conjugate-gradient-convergenceerror">Troubleshooting</a> for a failed solve.</p>
+<h2 id="core-array-interface">Modular Python API<a class="headerlink" href="#core-array-interface" title="Permanent link">&para;</a></h2>
+<h3 id="build-the-exposures">Build the exposures<a class="headerlink" href="#build-the-exposures" title="Permanent link">&para;</a></h3>
+<ol>
+<li>Use <code>ModeSet</code> to specify the retained Fourier modes on the shared tangent plane.</li>
+<li>Describe detector coordinates with <code>ExposureGeometry</code> and the appropriate <code>AffineMapping</code>, <code>DistortedMapping</code> or <code>WCSMapping</code>.</li>
+<li>Supply the response using <code>ConstantTransfer</code>, <code>VaryingTransfer</code>, <code>EPSFTransfer</code> or <code>GriddedEPSFTransfer</code>. For repeated fits, see <a href="#response-preparation">response preparation</a>.</li>
+<li>Combine the arrays, geometry, response and <code>DiagonalNoise</code> in <code>ReferenceExposure</code> and <code>ScienceExposure</code> objects. <code>WeightedScienceExposure</code> is also exported.</li>
+</ol>
+<h3 id="fit-and-subtract">Fit and subtract<a class="headerlink" href="#fit-and-subtract" title="Permanent link">&para;</a></h3>
+<p><code>SceneFitConfig</code> controls the array-level fit. Its iteration limit differs from the higher-level workflow.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ridge</code></td>
+<td><code>0.004</code></td>
+<td>Relative ridge regularization</td>
+</tr>
+<tr>
+<td><code>refine</code></td>
+<td><code>1</code></td>
+<td>Refinement count</td>
+</tr>
+<tr>
+<td><code>tol</code></td>
+<td><code>1e-9</code></td>
+<td>Solver tolerance</td>
+</tr>
+<tr>
+<td><code>maxiter</code></td>
+<td><code>1000</code></td>
+<td>Maximum iterations</td>
+</tr>
+<tr>
+<td><code>nufft_backend</code></td>
+<td><code>'auto'</code></td>
+<td>Nonuniform FFT backend selection</td>
+</tr>
+<tr>
+<td><code>precision</code></td>
+<td><code>'double'</code></td>
+<td>Arithmetic precision</td>
+</tr>
+</tbody>
+</table>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">undula</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">fit_cfg</span> <span class="o">=</span> <span class="n">undula</span><span class="o">.</span><span class="n">SceneFitConfig</span><span class="p">()</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="n">model</span> <span class="o">=</span> <span class="n">undula</span><span class="o">.</span><span class="n">fit_reference</span><span class="p">(</span><span class="n">modes</span><span class="p">,</span> <span class="n">ref_exposures</span><span class="p">,</span> <span class="n">fit_cfg</span><span class="p">)</span>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="n">diff</span> <span class="o">=</span> <span class="n">undula</span><span class="o">.</span><span class="n">subtract</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">sci_exposure</span><span class="p">)</span>
+</span></code></pre></div>
+<p><code>fit_reference</code> returns a <code>SceneModel</code>. For scarce references and a known position, <code>fit_joint</code> builds a <code>JointSceneModel</code> with the transient template triplet projected out of the science visits. See the <a href="https://github.com/thomasvrussell/undula/blob/v0.8.0/examples/roman_joint.ipynb">Roman joint notebook</a> for the science inputs.</p>
+<p><code>subtract</code> renders the scene onto a science exposure. Keep the resulting <code>DifferenceResult</code> for the transform and covariance calculations. <code>DifferenceResult.x_adopted</code> identifies the adopted position. A failed solve can raise <code>ConvergenceError</code>.</p>
+<h3 id="local-whitening">Local whitening<a class="headerlink" href="#local-whitening" title="Permanent link">&para;</a></h3>
+<p><code>SCIENCE_SIDE_TRANSFORMATIONS</code> contains two choices. Use the same transform for the image, source response, weights and propagated variance.</p>
+<table>
+<thead>
+<tr>
+<th>Workflow value</th>
+<th>Array transform</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>"scene-independent-whitening"</code></td>
+<td><code>WhiteningTransform</code></td>
+<td>Reduce local background correlations for inspection and detection</td>
+</tr>
+<tr>
+<td><code>"identity"</code></td>
+<td><code>IdentityTransform</code></td>
+<td>Keep the native difference for covariance-aware forced photometry</td>
+</tr>
+</tbody>
+</table>
+<p><code>window_tiling</code> describes local windows with <code>WindowTiling</code>. <code>sample_window_kernels</code> probes the propagated covariance and returns <code>WindowKernels</code>. The following sampling settings illustrate the <a href="../tutorials/#two-ways-to-call-undula">Roman simulation example</a>.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">kernels</span> <span class="o">=</span> <span class="n">undula</span><span class="o">.</span><span class="n">sample_window_kernels</span><span class="p">(</span><span class="n">diff</span><span class="p">,</span> <span class="n">xi_c</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span> <span class="n">window</span><span class="o">=</span><span class="mi">128</span><span class="p">,</span> <span class="n">n_probe</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">V</span> <span class="o">=</span> <span class="n">undula</span><span class="o">.</span><span class="n">WhiteningTransform</span><span class="p">(</span><span class="n">kernels</span><span class="p">)</span>
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">delivered</span> <span class="o">=</span> <span class="n">undula</span><span class="o">.</span><span class="n">delivered_difference</span><span class="p">(</span><span class="n">diff</span><span class="p">,</span> <span class="n">kernels</span><span class="p">)</span>
+</span></code></pre></div>
+<p>Inspect <code>kernel_spectrum</code> for the filter spectrum. Use <code>whitening_residual</code> to examine remaining covariance, <code>whitening_check</code> to assess whitening and <code>background_whitening_check</code> to check the background. Since v0.7.8, <code>whitening_residual</code> and <code>whitening_check</code> respect an explicit <code>transform.output_valid</code> mask as well as the native science validity mask.</p>
+<h2 id="covariance-aware-photometry">Covariance-aware photometry<a class="headerlink" href="#covariance-aware-photometry" title="Permanent link">&para;</a></h2>
+<p><code>SceneIndependentDifferenceCovariance</code> supplies the scene-independent covariance used for whitening. <code>PhysicalDifferenceCovariance</code> propagates the physical noise used to quantify flux uncertainty. Local whitening alone does not establish the uncertainty of a weighted flux.</p>
+<table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>support_weight</code></td>
+<td>Construct photometric weights on the source support</td>
+</tr>
+<tr>
+<td><code>transformed_weight</code></td>
+<td>Work with weights under a science-side transform</td>
+</tr>
+<tr>
+<td><code>covariance_solve</code></td>
+<td>Solve a covariance system</td>
+</tr>
+<tr>
+<td><code>measure_flux</code></td>
+<td>Perform the flux measurement with the <code>PhotometryResult</code> interface</td>
+</tr>
+<tr>
+<td><code>delivered_variance</code></td>
+<td>Evaluate variance in the delivered frame</td>
+</tr>
+<tr>
+<td><code>physical_flux_variance</code></td>
+<td>Propagate physical noise for a chosen weight</td>
+</tr>
+<tr>
+<td><code>physical_retention</code></td>
+<td>Compare the resulting S/N with the ideal science-only limit</td>
+</tr>
+</tbody>
+</table>
+<p>For an explicit calculation, continue from the whitened image above. <code>x0_plane</code> is the source position on the shared plane.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
+</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="n">cov</span> <span class="o">=</span> <span class="n">undula</span><span class="o">.</span><span class="n">PhysicalDifferenceCovariance</span><span class="p">(</span><span class="n">diff</span><span class="p">)</span>
+</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="n">weight</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">undula</span><span class="o">.</span><span class="n">support_weight</span><span class="p">(</span><span class="n">diff</span><span class="p">,</span> <span class="n">x0_plane</span><span class="p">,</span> <span class="n">cov</span><span class="p">,</span> <span class="n">transform</span><span class="o">=</span><span class="n">V</span><span class="p">)</span>
+</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="n">pixels</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">V</span><span class="o">.</span><span class="n">valid</span><span class="p">,</span> <span class="n">delivered</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span> <span class="mf">0.0</span><span class="p">)</span>
+</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="n">flux</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">weight</span> <span class="o">@</span> <span class="n">pixels</span><span class="p">)</span>
+</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="n">variance</span><span class="p">,</span> <span class="n">info</span> <span class="o">=</span> <span class="n">undula</span><span class="o">.</span><span class="n">physical_flux_variance</span><span class="p">(</span><span class="n">diff</span><span class="p">,</span> <span class="n">weight</span><span class="p">,</span> <span class="n">transform</span><span class="o">=</span><span class="n">V</span><span class="p">)</span>
+</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="n">retention</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">undula</span><span class="o">.</span><span class="n">physical_retention</span><span class="p">(</span>
+</span><span id="__span-5-9"><a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>    <span class="n">diff</span><span class="p">,</span> <span class="n">x0_plane</span><span class="p">,</span> <span class="n">weight</span><span class="p">,</span> <span class="n">transform</span><span class="o">=</span><span class="n">V</span><span class="p">,</span> <span class="n">variance</span><span class="o">=</span><span class="n">variance</span><span class="p">,</span> <span class="n">variance_info</span><span class="o">=</span><span class="n">info</span>
+</span><span id="__span-5-10"><a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="p">)</span>
+</span></code></pre></div>
+<div class="admonition warning">
+<p class="admonition-title">Keep the joint position fixed</p>
+<p>On a member of a joint fit, use the position protected in that fit. Off-position photometry and <code>NoiseEnsemble.flux_variance</code> reject unprotected positions. To search for candidates first, start with the reference-only construction.</p>
+</div>
+<h2 id="detection-and-monte-carlo">Detection and Monte Carlo<a class="headerlink" href="#detection-and-monte-carlo" title="Permanent link">&para;</a></h2>
+<p>Use <code>score_positions</code> for a list of candidate coordinates or <code>score_map</code> for a field. <code>DetectionResult</code> is the public detection result type. The FITS workflow exposes the image through <code>detection_map</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Diagnostic</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>draw_ensemble</code>, <code>NoiseEnsemble</code></td>
+<td>Generate noise realizations and evaluate their statistics</td>
+</tr>
+<tr>
+<td><code>NoiseEnsemble.variance_map</code></td>
+<td>Estimate the variance at each delivered pixel</td>
+</tr>
+<tr>
+<td><code>NoiseEnsemble.covariance_disk</code>, <code>CovarianceDisk</code></td>
+<td>Inspect spatial covariance within a disk</td>
+</tr>
+<tr>
+<td><code>NoiseEnsemble.flux_variance</code></td>
+<td>Estimate variance for supplied photometric weights</td>
+</tr>
+<tr>
+<td><code>noise_absorption</code></td>
+<td>Assess how much noise the scene fit absorbs</td>
+</tr>
+<tr>
+<td><code>build_scene_fit_operators</code></td>
+<td>Construct the operators used in scene-fit diagnostics</td>
+</tr>
+<tr>
+<td><code>fitted_scene_bias</code>, <code>fitted_scene_bias_noise</code></td>
+<td>Assess fitted-scene bias and the noise in that diagnostic</td>
+</tr>
+</tbody>
+</table>
+<p>The variance map and covariance disk respect explicit output masks. For <strong>reloaded FITS weights</strong>, masked pixels in <code>photometric_weight.fits</code> contain <code>NaN</code>. Before calling <code>physical_retention</code> or <code>NoiseEnsemble.flux_variance</code>, zero non-finite entries in the loaded array.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="n">weight</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">weight</span><span class="p">),</span> <span class="n">weight</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">)</span>
+</span></code></pre></div>
+<h2 id="io-and-preparation">I/O and preparation<a class="headerlink" href="#io-and-preparation" title="Permanent link">&para;</a></h2>
+<h3 id="level-2-data-and-geometry">Level-2 data and geometry<a class="headerlink" href="#level-2-data-and-geometry" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Interfaces</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>undula.io.adapters</code></td>
+<td><code>TileDefinition</code> and <code>tile_definition</code> describe the tile. <code>wcs_geometry</code> and <code>wcs_rectangle_geometry</code> build WCS geometry. <code>effective_psf</code>, <code>epsf_transfer</code> and <code>gridded_epsf_transfer</code> adapt PSF inputs.</td>
+</tr>
+<tr>
+<td><code>undula.io.level2</code></td>
+<td><code>read_level2</code> checks FITS units, including case-sensitive <code>BUNIT</code> prefixes. <code>write_products</code> writes the selection of images.</td>
+</tr>
+<tr>
+<td><code>undula.io.position</code></td>
+<td><code>fit_source_response</code> and <code>NativeSourceResponse</code> support native-frame position fitting. <code>write_position_record</code> and <code>read_position_record</code> persist and reload the result.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="stpsf-inputs">STPSF inputs<a class="headerlink" href="#stpsf-inputs" title="Permanent link">&para;</a></h3>
+<p>Supply precomputed PSF stamps or grids to the fit. <code>STPSF_CHECKED_VERSIONS</code> lists <code>2.3.0</code> and <code>2.3.1</code>. Use <code>check_stpsf_version</code> and <a href="../issue/#stpsf-version-consistency">match the simulation and kernel versions</a> for Roman WFI.</p>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Helpers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>undula.io.stpsf</code></td>
+<td><code>request_nircam_psf_stamp</code>, <code>prepare_stpsf_overdist</code>, <code>prepare_stpsf_grid</code></td>
+</tr>
+<tr>
+<td><code>undula.io.stpsf_roman</code></td>
+<td><code>request_wfi_psf_stamp</code>, <code>prepare_stpsf_roman</code>, <code>prepare_stpsf_roman_grid</code></td>
+</tr>
+<tr>
+<td><code>undula.io.stpsf_grid</code></td>
+<td><code>request_psf_stamp_grid</code>, <code>write_epsf_grid</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="response-preparation">Response preparation<a class="headerlink" href="#response-preparation" title="Permanent link">&para;</a></h3>
+<p><code>prepare_response</code> compiles a <code>PreparedResponse</code> for reuse. In <code>undula.io.prepared</code>, use <code>write_prepared_response</code> to save it, <code>is_prepared_response</code> to identify a prepared input, and <code>read_prepared_response</code> and <code>validate_prepared_response</code> to reload and check it. Reuse requires the corresponding exposure and tile geometry.</p>
+<p>For centering and response checks, the public interface includes <code>first_moment</code>, <code>windowed_centroid</code>, <code>consistent_transfer</code> and <code>exact_centered_transfer</code>. <code>measure_wcs_offset_vector</code> and <code>WCSOffsetVector</code> describe offsets associated with the WCS position convention.</p>
+<h2 id="runtime-controls">Runtime controls<a class="headerlink" href="#runtime-controls" title="Permanent link">&para;</a></h2>
+<p>Set environment variables before starting Python. The values below describe the examples or a specific action.</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>OPENBLAS_NUM_THREADS=1</code></td>
+<td>Confine OpenBLAS. Other values cause JWST exposure loading to run serially.</td>
+</tr>
+<tr>
+<td><code>OMP_NUM_THREADS=1</code></td>
+<td>Avoid nested OpenMP teams during parallel work.</td>
+</tr>
+<tr>
+<td><code>UNDULA_CPU_THREADS=8</code></td>
+<td>Use eight CPU threads for the CPU examples.</td>
+</tr>
+<tr>
+<td><code>UNDULA_GPU_MAX_TRANS=2</code></td>
+<td>Cap concurrent cuFINUFFT transforms as in the examples. The library default at 512 × 512 is three.</td>
+</tr>
+<tr>
+<td><code>UNDULA_BANNER=0</code></td>
+<td>Disable the startup banner.</td>
+</tr>
+</tbody>
+</table>
+<p>On the GPU backend, host ePSF preparation and JWST loading can use up to eight workers. Reduce <code>WorkflowConfig.load_workers</code> to lower the limit. <code>UNDULA_CPU_THREADS</code> applies to CPU runs. In Python, use <code>undula.set_banner_enabled</code> to control the banner and <code>undula.__version__</code> to check the release.</p>
+<h2 id="api-migration">API migration<a class="headerlink" href="#api-migration" title="Permanent link">&para;</a></h2>
+<p>The following names changed in v0.6.0. Old public names such as <code>whitened_image</code> raise <code>AttributeError</code> with guidance on the replacement.</p>
+<table>
+<thead>
+<tr>
+<th>Earlier spelling</th>
+<th>Current interface in v0.8.0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>whitened_image</code></td>
+<td><code>delivered_difference</code></td>
+</tr>
+<tr>
+<td><code>LocalCovariance</code></td>
+<td><code>WindowKernels</code></td>
+</tr>
+<tr>
+<td><code>probe_local_covariance</code></td>
+<td><code>sample_window_kernels</code></td>
+</tr>
+<tr>
+<td><code>DifferenceResult.fitted_position</code></td>
+<td><code>DifferenceResult.x_adopted</code></td>
+</tr>
+<tr>
+<td><code>gram_apply</code>, <code>gram_diag</code></td>
+<td><code>normal_term_apply</code>, <code>normal_term_diag</code></td>
+</tr>
+<tr>
+<td><code>ConstantTransfer(kernel=...)</code></td>
+<td><code>ConstantTransfer(epsf=...)</code></td>
+</tr>
+<tr>
+<td><code>profile_factor</code>, <code>exact_profile_factor</code></td>
+<td><code>centered_transfer</code>, <code>exact_centered_transfer</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>v0.7.6 removed <code>undula.exact_whitening</code>.</strong> Access raises <code>AttributeError</code>. Use the <a href="#local-whitening">supported transforms</a>. The same release accepted <code>"identity"</code> wherever <code>None</code> selects the native frame in photometry and <code>NoiseEnsemble</code>. The <a href="../new/">release notes</a> cover the subsequent position and mask checks.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../tutorials/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Tutorials">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Tutorials
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../QA/" class="md-footer__link md-footer__link--next" aria-label="Next: Q &amp; A">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Q & A
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2026 Lei Hu
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+    <a href="https://github.com/thomasvrussell/undula" target="_blank" rel="noopener" title="UNDULA on GitHub" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+    
+    
+    
+    
+    <a href="mailto:leihu@sas.upenn.edu" target="_blank" rel="noopener" title="Email Lei Hu" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M48 64C21.5 64 0 85.5 0 112c0 15.1 7.1 29.3 19.2 38.4l208 156a48 48 0 0 0 57.6 0l208-156c12.1-9.1 19.2-23.3 19.2-38.4 0-26.5-21.5-48-48-48zM0 196v188c0 35.3 28.7 64 64 64h384c35.3 0 64-28.7 64-64V196L313.6 344.8c-34.1 25.6-81.1 25.6-115.2 0z"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["content.code.annotate", "content.code.copy", "content.tabs.link", "content.tooltips", "navigation.footer", "navigation.indexes", "navigation.sections", "navigation.tabs", "navigation.top", "navigation.tracking", "search.highlight", "search.share", "search.suggest", "toc.follow"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../javascripts/mathjax.js"></script>
+      
+        <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>
