@@ -23,7 +23,7 @@ Every sky pattern that escapes the fitted exposures ($A$) must also leave no sig
 
 ## Does UNDULA resample exposures onto the shared plane?
 
-**No.** The shared tangent plane supplies coordinates for a continuous sky model. UNDULA evaluates each pixel through its own WCS and ePSF. In [Visual Math](visual-math.md), watch Steps 6–9 to see the pixel integral stay fixed as its coordinate system changes.
+**No.** The shared tangent plane supplies coordinates for a continuous sky model. UNDULA evaluates each pixel through its own WCS and ePSF. In [How It Works](how-it-works.md), watch Steps 6–9 to see the pixel integral stay fixed as its coordinate system changes.
 
 ## Can I skip whitening? {#do-i-always-need-local-whitening-or-can-i-skip-it}
 

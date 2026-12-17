@@ -8,7 +8,7 @@ This repository contains the [UNDULA v0.7.8 documentation](https://thomasvrussel
 | --- | --- |
 | Home | [Landing page](docs/index.md) and [hero template](overrides/home.html) |
 | Overview | [Method, paper figures and benchmarks](docs/overview.md) |
-| Visual Math | [Chapter guide](docs/visual-math.md), [theater template](overrides/visual_math.html) and [self-contained Figure 1](docs/interactive/figure1_animated.html) |
+| How It Works | [Chapter guide](docs/how-it-works.md), [theater template](overrides/how_it_works.html) and [self-contained interactive walkthrough](docs/interactive/figure1_animated.html) |
 | Installation | [Environments, extras and checks](docs/installation.md) |
 | Tutorials | [CPU quickstart and four notebooks](docs/tutorials.md) |
 | API Reference | [FITS workflow, arrays and diagnostics](docs/api.md) |
@@ -27,7 +27,7 @@ python -m pip install -r requirements.txt
 mkdocs serve
 ```
 
-Open the [local preview](http://127.0.0.1:8000/). Check both color schemes and the Visual Math controls on desktop and mobile.
+Open the [local preview](http://127.0.0.1:8000/). Check both color schemes and the How It Works controls on desktop and mobile.
 
 ```bash
 mkdocs build --strict

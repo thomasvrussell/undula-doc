@@ -18,10 +18,10 @@ A compact galaxy observed with an undersampled camera can look different after a
 
 <div class="undula-launch" markdown="1">
 
-<span class="undula-kicker">Visual Math · Chapter 1</span>
-**From one Roman F106 pixel to Figure 1**
+<span class="undula-kicker">How It Works · Chapter 1</span>
+**The native-pixel forward model**
 
-[Explore all 14 steps →](visual-math.md)
+[Explore all 14 steps →](how-it-works.md)
 
 </div>
 
@@ -42,7 +42,7 @@ $$
 \tag{1}
 $$
 
-Each term pairs a sky coefficient $f^\alpha$ with the response $A_{i\alpha}$ of this particular pixel to that mode. In Steps 12–13 of [Visual Math](visual-math.md), select a mode to see its contribution.
+Each term pairs a sky coefficient $f^\alpha$ with the response $A_{i\alpha}$ of this particular pixel to that mode. In Steps 12–13 of [How It Works](how-it-works.md), select a mode to see its contribution.
 
 ## Reference-only and joint constructions
 

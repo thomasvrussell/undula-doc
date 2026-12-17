@@ -1,7 +1,7 @@
 ---
-template: visual_math.html
-title: Visual Math
-description: Follow a Roman WFI F106 pixel from its detector response to the finite Fourier sum in Figure 1 of Hu et al. (2026).
+template: how_it_works.html
+title: How It Works
+description: Follow a simulated Roman WFI F106 pixel from its native detector response to the shared-plane Fourier model in UNDULA.
 hide:
   - navigation
   - toc
@@ -9,7 +9,7 @@ hide:
 
 <div class="undula-guide" markdown="1">
 
-## From one native pixel to Figure 1
+## How one native pixel measures the sky
 
 Choose one of five Roman WFI F106 pixels near (590, 100). Follow its response across the three parts, then switch pixels to see which features of the sky contribute to each measurement.
 
@@ -54,9 +54,9 @@ Apply the optical band limit and extend the tile periodically. Select a mode in 
 </div>
 
 <div class="undula-upcoming" markdown="span">
-**Upcoming Chapters**
-<span>Future chapters will appear here.</span>
-[View the paper figures →](overview.md#what-undula-does)
+**More Chapters**
+<span>Upcoming interactive chapters will cover the science exposure, reference-only and joint constructions, local whitening, and matrix-free solves.</span>
+[Read the overview →](overview.md#what-undula-does)
 </div>
 
 </div>

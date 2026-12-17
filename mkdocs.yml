@@ -121,7 +121,7 @@ markdown_extensions:
 nav:
   - Home: index.md
   - Overview: overview.md
-  - Visual Math: visual-math.md
+  - How It Works: how-it-works.md
   - Installation: installation.md
   - Tutorials: tutorials.md
   - API Reference: api.md
