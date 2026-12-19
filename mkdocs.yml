@@ -2,7 +2,7 @@ site_name: UNDULA
 site_url: https://thomasvrussell.github.io/undula-doc/
 site_author: Lei Hu
 site_description: >-
-  UNDULA v0.7.8 for bias-controlled difference imaging and covariance-aware
+  UNDULA v0.8.0 for bias-controlled difference imaging and covariance-aware
   photometry on native detector pixels in Roman WFI and JWST/NIRCam exposures.
 
 copyright: Copyright &copy; 2026 Lei Hu

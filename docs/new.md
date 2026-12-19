@@ -1,8 +1,14 @@
 # What's New
 
-**UNDULA v0.7.8** was released on 17 December 2026 at commit [`39a2726`](https://github.com/thomasvrussell/undula/commit/39a2726). This release tightens mask checks and makes threaded preparation more robust. See the [software changelog](https://github.com/thomasvrussell/undula/blob/v0.7.8/CHANGELOG.md) for the complete history.
+**UNDULA v0.8.0** was released on 17 December 2026 at commit [`0616c4f`](https://github.com/thomasvrussell/undula/commit/0616c4f). This release simplifies default installation and moves comprehensive guides to this dedicated documentation site. Tagged releases are listed on [GitHub Releases](https://github.com/thomasvrussell/undula/releases).
 
 ## 2026
+
+### v0.8.0 (2026-12-17)
+
+- **Simplified default CPU installation.** Promoted `finufft>=2.2`, `astropy>=5.3`, and `pysiaf` into default core dependencies so `pip install -e .` provides the complete CPU backend and Level-2 / STPSF preparation helpers out of the box, while keeping `import undula` lightweight (loading NumPy alone until other modules are called).
+- **Cleaner optional extras.** Removed the redundant `fast`, `fits`, and `stpsf` extras; optional extras are now `gpu` (`pip install -e '.[gpu]'`), `position`, and `dev`.
+- **Dedicated documentation site.** Streamlined the repository `README.md` into a concise entry point directing users to this documentation site and added the `Documentation` link to `pyproject.toml`.
 
 ### v0.7.8 (2026-12-17)
 

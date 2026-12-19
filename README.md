@@ -1,6 +1,6 @@
 # UNDULA documentation
 
-This repository contains the [UNDULA v0.7.8 documentation](https://thomasvrussell.github.io/undula-doc/). The [software](https://github.com/thomasvrussell/undula/tree/v0.7.8) and [example data](https://github.com/thomasvrussell/undula-data/releases/tag/v1.0.0) live in separate repositories.
+This repository contains the [UNDULA v0.8.0 documentation](https://thomasvrussell.github.io/undula-doc/). The [software](https://github.com/thomasvrussell/undula/tree/v0.8.0) and [example data](https://github.com/thomasvrussell/undula-data/releases/tag/v1.0.0) live in separate repositories.
 
 ## Site map
 

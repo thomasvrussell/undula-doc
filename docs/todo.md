@@ -1,6 +1,6 @@
 # Roadmap {#todo-list}
 
-The items below describe proposed extensions. The [API Reference](api.md) documents the functionality available in v0.7.8.
+The items below describe proposed extensions. The [API Reference](api.md) documents the functionality available in v0.8.0.
 
 ## Method and pipeline extensions
 

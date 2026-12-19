@@ -45,6 +45,6 @@ A small position offset changes a point-source image to first order along its tw
 
 ## Can I use a laptop without a GPU? {#can-i-use-undula-on-a-laptop-or-cpu-without-a-gpu}
 
-**Yes.** The [CPU installation](installation.md) uses FINUFFT. The v0.7.7–0.7.8 examples default to 128 × 128 with all visits and about 2–4 GB of RAM. Saved eight-thread notebook runs took **19–42 s** for the core and **39–75 s** including setup, excluding optional diagnostics.
+**Yes.** The [CPU installation](installation.md) uses FINUFFT by default. The v0.7.7–0.8.0 examples default to 128 × 128 with all visits and about 2–4 GB of RAM. Saved eight-thread notebook runs took **19–42 s** for the core and **39–75 s** including setup, excluding optional diagnostics.
 
 For a larger 256 × 256 JWST reference-only tile, a separate eight-core AMD EPYC 7763 run took 73 s to produce the whitened difference and 194 s through photometry. See the [CPU notebook timings](tutorials.md#cpu-timings) and [512 × 512 A100 benchmark](overview.md#runtime-on-gpu) for the measurements behind these choices.

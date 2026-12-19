@@ -1,6 +1,6 @@
 # API Reference
 
-**UNDULA v0.7.8** exposes two ways to run the same native-pixel model. Use `undula.workflow` to work from calibrated FITS files. Import `undula` directly to build the fit, transform and photometric weights in memory.
+**UNDULA v0.8.0** exposes two ways to run the same native-pixel model. Use `undula.workflow` to work from calibrated FITS files. Import `undula` directly to build the fit, transform and photometric weights in memory.
 
 <div class="undula-paths" markdown="1">
 
@@ -22,7 +22,7 @@ Follow a target exposure through five stages. The middle stages use public names
 | 4 · Measure and check | `measure_flux`, `score_positions`, `score_map`, `draw_ensemble` | Photometry, detection scores and optional noise diagnostics |
 | 5 · Run and record | `undula.workflow`, `undula.io` | Selected FITS products and a checkpointed `summary.json` |
 
-The [four notebooks](tutorials.md#four-example-notebooks) supply complete inputs. Code fragments below assume the named exposures, grids and coordinates have already been prepared. For the exact release source, see [v0.7.8 at commit `39a2726`](https://github.com/thomasvrussell/undula/tree/v0.7.8/src/undula).
+The [four notebooks](tutorials.md#four-example-notebooks) supply complete inputs. Code fragments below assume the named exposures, grids and coordinates have already been prepared. For the exact release source, see [v0.8.0 at commit `0616c4f`](https://github.com/thomasvrussell/undula/tree/v0.8.0/src/undula).
 
 ## Level-2 workflow {#level-2-fits-workflow}
 
@@ -181,7 +181,7 @@ model = undula.fit_reference(modes, ref_exposures, fit_cfg)
 diff = undula.subtract(model, sci_exposure)
 ```
 
-`fit_reference` returns a `SceneModel`. For scarce references and a known position, `fit_joint` builds a `JointSceneModel` with the transient template triplet projected out of the science visits. See the [Roman joint notebook](https://github.com/thomasvrussell/undula/blob/v0.7.8/examples/roman_joint.ipynb) for the science inputs.
+`fit_reference` returns a `SceneModel`. For scarce references and a known position, `fit_joint` builds a `JointSceneModel` with the transient template triplet projected out of the science visits. See the [Roman joint notebook](https://github.com/thomasvrussell/undula/blob/v0.8.0/examples/roman_joint.ipynb) for the science inputs.
 
 `subtract` renders the scene onto a science exposure. Keep the resulting `DifferenceResult` for the transform and covariance calculations. `DifferenceResult.x_adopted` identifies the adopted position. A failed solve can raise `ConvergenceError`.
 
@@ -202,7 +202,7 @@ V = undula.WhiteningTransform(kernels)
 delivered = undula.delivered_difference(diff, kernels)
 ```
 
-Inspect `kernel_spectrum` for the filter spectrum. Use `whitening_residual` to examine remaining covariance, `whitening_check` to assess whitening and `background_whitening_check` to check the background. In v0.7.8, `whitening_residual` and `whitening_check` respect an explicit `transform.output_valid` mask as well as the native science validity mask.
+Inspect `kernel_spectrum` for the filter spectrum. Use `whitening_residual` to examine remaining covariance, `whitening_check` to assess whitening and `background_whitening_check` to check the background. Since v0.7.8, `whitening_residual` and `whitening_check` respect an explicit `transform.output_valid` mask as well as the native science validity mask.
 
 ## Covariance-aware photometry
 
@@ -301,7 +301,7 @@ On the GPU backend, host ePSF preparation and JWST loading can use up to eight w
 
 The following names changed in v0.6.0. Old public names such as `whitened_image` raise `AttributeError` with guidance on the replacement.
 
-| Earlier spelling | Current interface in v0.7.8 |
+| Earlier spelling | Current interface in v0.8.0 |
 | --- | --- |
 | `whitened_image` | `delivered_difference` |
 | `LocalCovariance` | `WindowKernels` |

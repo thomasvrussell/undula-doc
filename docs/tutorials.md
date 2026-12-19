@@ -4,10 +4,10 @@ Run a Roman supernova measurement on a CPU, compare your result with the paper, 
 
 ## Quickstart {#cpu-quickstart}
 
-From the root of the [UNDULA v0.7.8 checkout](installation.md#install-from-github), activate the environment and run the eight-reference Roman WFI F106 example.
+From the root of the [UNDULA v0.8.0 checkout](installation.md#install-from-github), activate the environment and run the eight-reference Roman WFI F106 example.
 
 ```bash
-python -m pip install -e '.[fast,stpsf]'
+python -m pip install -e .
 export OPENBLAS_NUM_THREADS=1
 export OMP_NUM_THREADS=1
 export UNDULA_CPU_THREADS=8
@@ -23,14 +23,14 @@ The runner saves FITS products and `example_result.json` in `example_output/<cas
 
 ## Four example notebooks
 
-The [release examples](https://github.com/thomasvrussell/undula/tree/v0.7.8/examples) walk through the scene fit, subtraction, local whitening, photometry and diagnostics. Open the notebook corresponding to the instrument and fit you want to inspect.
+The [release examples](https://github.com/thomasvrussell/undula/tree/v0.8.0/examples) walk through the scene fit, subtraction, local whitening, photometry and diagnostics. Open the notebook corresponding to the instrument and fit you want to inspect.
 
 | Notebook | Data and construction | Interface | Paper |
 | --- | --- | --- | --- |
-| [`roman_reference_only.ipynb`](https://github.com/thomasvrussell/undula/blob/v0.7.8/examples/roman_reference_only.ipynb) | Roman F106, reference epochs 1–8 and science epoch 13 | Python API | Figure 3a |
-| [`roman_joint.ipynb`](https://github.com/thomasvrussell/undula/blob/v0.7.8/examples/roman_joint.ipynb) | Roman F106, reference epoch 2 and science epochs 12–17 | Python API | Figure 3b |
-| [`jwst_reference_only.ipynb`](https://github.com/thomasvrussell/undula/blob/v0.7.8/examples/jwst_reference_only.ipynb) | NIRCam F090W, AT 2022aewf with 13 references | Level-2 workflow | Figure 5a |
-| [`jwst_joint.ipynb`](https://github.com/thomasvrussell/undula/blob/v0.7.8/examples/jwst_joint.ipynb) | NIRCam F090W, SN 2023adto with 1 reference and 12 science visits | Level-2 workflow | Figure 5a |
+| [`roman_reference_only.ipynb`](https://github.com/thomasvrussell/undula/blob/v0.8.0/examples/roman_reference_only.ipynb) | Roman F106, reference epochs 1–8 and science epoch 13 | Python API | Figure 3a |
+| [`roman_joint.ipynb`](https://github.com/thomasvrussell/undula/blob/v0.8.0/examples/roman_joint.ipynb) | Roman F106, reference epoch 2 and science epochs 12–17 | Python API | Figure 3b |
+| [`jwst_reference_only.ipynb`](https://github.com/thomasvrussell/undula/blob/v0.8.0/examples/jwst_reference_only.ipynb) | NIRCam F090W, AT 2022aewf with 13 references | Level-2 workflow | Figure 5a |
+| [`jwst_joint.ipynb`](https://github.com/thomasvrussell/undula/blob/v0.8.0/examples/jwst_joint.ipynb) | NIRCam F090W, SN 2023adto with 1 reference and 12 science visits | Level-2 workflow | Figure 5a |
 
 Since v0.7.7 the notebooks and runner default to the CPU. In each notebook's `Settings` cell, keep `BACKEND = "cpu"` for 128 × 128 or choose `BACKEND = "gpu"` for the paper's 512 × 512 tile. You can enable optional Monte Carlo diagnostics separately.
 
@@ -87,7 +87,7 @@ Compare the **same noise realization** across tile sizes. Both magnitude columns
 
 ### CPU timings
 
-These are **saved v0.7.7 CPU outputs** for the v0.7.7–0.7.8 examples, using 128 × 128 tiles and `UNDULA_CPU_THREADS=8`. Allow about 2–4 GB of RAM and roughly 1–3 minutes on an eight-core laptop or workstation. Local timings will vary.
+These are **saved v0.7.7 CPU outputs** for the v0.7.7–0.8.0 examples, using 128 × 128 tiles and `UNDULA_CPU_THREADS=8`. Allow about 2–4 GB of RAM and roughly 1–3 minutes on an eight-core laptop or workstation. Local timings will vary.
 
 | Case | Load and ePSF prep | Responses | Ready | Core | Total |
 | --- | ---: | ---: | ---: | ---: | ---: |

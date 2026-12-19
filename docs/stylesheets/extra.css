@@ -658,7 +658,96 @@
    How It Works. The frame scales its own artwork to the smaller dimension.
    -------------------------------------------------------------------------- */
 .undula-cinema {
-  margin: 1rem 1.2rem 2.5rem;
+  margin: .85rem 1.2rem 2.5rem;
+}
+
+.undula-series {
+  background: var(--undula-card-bg);
+  border: 1px solid var(--undula-hairline);
+  border-radius: .6rem;
+  box-shadow: var(--undula-card-shadow);
+  margin-bottom: .6rem;
+  padding: .52rem .9rem .56rem;
+}
+
+.undula-series__head {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .3rem .8rem;
+  margin-bottom: .42rem;
+}
+
+.undula-series__badge {
+  background: var(--undula-tint);
+  border: 1px solid var(--undula-hairline);
+  border-radius: 999px;
+  color: var(--undula-accent);
+  font-size: .62rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  padding: .16rem .58rem;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.md-typeset .undula-series__head p {
+  color: var(--undula-muted);
+  font-size: .72rem;
+  line-height: 1.45;
+  margin: 0;
+}
+
+.md-typeset ol.undula-series__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .38rem .5rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.md-typeset ol.undula-series__list li {
+  align-items: center;
+  background: var(--undula-surface);
+  border: 1px solid var(--undula-hairline);
+  border-radius: .36rem;
+  color: var(--undula-muted);
+  display: inline-flex;
+  font-size: .68rem;
+  gap: .35rem;
+  line-height: 1.3;
+  margin: 0;
+  opacity: .74;
+  padding: .26rem .55rem;
+}
+
+.md-typeset ol.undula-series__list li strong {
+  color: var(--undula-heading);
+  font-size: .64rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.md-typeset ol.undula-series__list li span {
+  border-left: 1px solid var(--undula-hairline);
+  font-size: .58rem;
+  letter-spacing: .06em;
+  padding-left: .35rem;
+  text-transform: uppercase;
+}
+
+.md-typeset ol.undula-series__list li.is-live {
+  background: var(--undula-tint);
+  border-color: var(--undula-accent);
+  color: var(--undula-heading);
+  font-weight: 600;
+  opacity: 1;
+}
+
+.md-typeset ol.undula-series__list li.is-live span {
+  border-left-color: var(--undula-accent);
+  color: var(--undula-accent);
+  font-weight: 700;
 }
 
 .undula-stage {
@@ -741,8 +830,8 @@
 
 .undula-stage__screen {
   aspect-ratio: 1440 / 940;
-  max-height: min(calc(100vh - 9.5rem), 900px);
-  max-height: min(calc(100dvh - 9.5rem), 900px);
+  max-height: min(calc(100vh - 14.5rem), 840px);
+  max-height: min(calc(100dvh - 14.5rem), 840px);
   min-height: 12rem;
   position: relative;
   width: 100%;

@@ -1,6 +1,6 @@
 # Overview
 
-**UNDULA v0.7.8** measures transient flux on native detector pixels. It predicts how the static sky would look in the science exposure, subtracts that prediction, and propagates the noise into the flux uncertainty.
+**UNDULA v0.8.0** measures transient flux on native detector pixels. It predicts how the static sky would look in the science exposure, subtracts that prediction, and propagates the noise into the flux uncertainty.
 
 <div class="undula-paths" markdown="1">
 
@@ -100,7 +100,7 @@ For SN 2023adto, the change in variance medians from using spatial cutouts shift
 
 ## Runtime on GPU
 
-Figure 6 uses **one NVIDIA A100 40 GB**, double precision and **512 × 512** tiles with UNDULA **v0.7.5–0.7.8**. The matrix-free solver combines compressed pixel responses, nonuniform fast Fourier transforms and conjugate gradient solves.
+Figure 6 uses **one NVIDIA A100 40 GB**, double precision and **512 × 512** tiles with UNDULA **v0.7.5–0.8.0**. The matrix-free solver combines compressed pixel responses, nonuniform fast Fourier transforms and conjugate gradient solves.
 
 <div class="undula-metrics">
   <div><strong>18–81 s</strong>Compile responses once and cache them</div>
@@ -140,7 +140,7 @@ The joint counts give references followed by science visits. MC includes a 24-dr
 
 ## Running on a laptop or CPU {#running-on-a-laptop-or-cpu-no-gpu-required}
 
-The four **v0.7.7–0.7.8** examples default to **128 × 128** tiles with all exposures, eight CPU threads and about **2–4 GB RAM**. Saved notebook results span **19–42 s** for the core and **39–75 s** including loading, ePSF preparation and response builds. Optional diagnostics are separate. See the [per-notebook timings](tutorials.md#cpu-timings).
+The four **v0.7.7–0.8.0** examples default to **128 × 128** tiles with all exposures, eight CPU threads and about **2–4 GB RAM**. Saved notebook results span **19–42 s** for the core and **39–75 s** including loading, ePSF preparation and response builds. Optional diagnostics are separate. See the [per-notebook timings](tutorials.md#cpu-timings).
 
 Two separate checks on **eight AMD EPYC 7763 cores** provide context for setup and tile size.
 

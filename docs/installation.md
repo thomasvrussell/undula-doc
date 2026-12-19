@@ -4,62 +4,59 @@ Start with the CPU backend for the [four example notebooks](tutorials.md#four-ex
 
 ## Requirements
 
-UNDULA v0.7.8 requires **Python 3.10 or newer**. CI tests Python 3.10 through 3.13. The core dependencies are `numpy>=1.24`, `scipy>=1.10` and `galsim>=2.4`. Importing `undula` loads only NumPy among these libraries. Astropy, GalSim and GPU libraries load when needed.
+UNDULA v0.8.0 requires **Python 3.10 or newer**. CI tests Python 3.10 through 3.13. The default installation includes `numpy>=1.24`, `scipy>=1.10`, `galsim>=2.4`, `finufft>=2.2`, `astropy>=5.3`, and `pysiaf`. Importing `undula` loads NumPy alone; all other libraries load lazily when called.
 
 ## Install from GitHub
 
-Check out the [v0.7.8 release](https://github.com/thomasvrussell/undula/tree/v0.7.8) and create a virtual environment. The commands below use a POSIX shell.
+Check out the [v0.8.0 release](https://github.com/thomasvrussell/undula/tree/v0.8.0) and create a virtual environment. The commands below use a POSIX shell.
 
 ```bash
-git clone --branch v0.7.8 https://github.com/thomasvrussell/undula.git
+git clone --branch v0.8.0 https://github.com/thomasvrussell/undula.git
 cd undula
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
 ```
 
-Choose the extras for your machine. Both paths include FINUFFT and the astronomy helpers used by the examples.
+Install the default CPU package, or add optional extras for GPU acceleration or source position fitting.
 
 === "Laptop or CPU"
 
     ```bash
-    python -m pip install -e '.[fast,stpsf]'
+    python -m pip install -e .
     ```
 
 === "NVIDIA GPU and CPU"
 
     ```bash
-    python -m pip install -e '.[fast,gpu,stpsf]'
+    python -m pip install -e '.[gpu]'
     ```
 
     The GPU backend requires CUDA 12 runtime libraries on the system, including `libcudart.so.12`, `libcufft.so.11` and `libcusolver.so.11`.
 
-=== "FITS and position fitting"
+=== "With position fitting"
 
-    To add source position fitting on a CPU installation, include the `position` extra.
+    To add native-frame source position fitting, include the `position` extra.
 
     ```bash
-    python -m pip install -e '.[fast,fits,stpsf,position]'
+    python -m pip install -e '.[position]'
     ```
 
 ## Optional dependencies
 
 | Extra | Packages | Purpose |
 | --- | --- | --- |
-| `fast` | `finufft>=2.2` | Fast CPU nonuniform FFTs |
 | `gpu` | `cupy-cuda12x`, `cufinufft>=2.5.0` | GPU backend for CUDA 12 |
-| `fits` | `astropy>=5.3` | Level-2 FITS I/O |
-| `stpsf` | `astropy>=5.3`, `pysiaf` | Prepare ePSF grids from STPSF outputs |
-| `position` | `astropy>=5.3`, `photutils>=2.0` | Native-frame source position fitting |
-| `dev` | `finufft>=2.2`, `pytest>=7.0`, `pytest-cov`, `ruff`, `PyYAML>=6` | Tests and linting |
+| `position` | `photutils>=2.0` | Native-frame source position fitting |
+| `dev` | `pytest>=7.0`, `pytest-cov`, `ruff`, `PyYAML>=6` | Tests and linting |
 
 !!! note "Preparing PSF inputs"
 
-    The `stpsf` extra provides dependencies for the preparation helpers. Supply precomputed stamps or ePSF grids to the solver. For Roman WFI, [match the STPSF versions](issue.md#stpsf-version-consistency) used for the simulated exposures and kernels.
+    The default installation includes `astropy` and `pysiaf` for the PSF preparation helpers. Supply precomputed stamps or ePSF grids to the solver. For Roman WFI, [match the STPSF versions](issue.md#stpsf-version-consistency) used for the simulated exposures and kernels.
 
 ## Quick check
 
-The installed version should print `0.7.8`.
+The installed version should print `0.8.0`.
 
 ```bash
 python -c "import undula; print(undula.__version__)"

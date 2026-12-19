@@ -22,8 +22,8 @@ Lei Hu, Xiangchong Li, Masao Sako, W. M. Wood-Vasey, Lauren Aldoroty, Daniel Sco
             and {NASA Roman Supernova Project Infrastructure Team}},
   title  = {{Bias-Controlled Difference Imaging for Undersampled Space-Based Observations}},
   year   = {2026},
-  note   = {{UNDULA} v0.7.8},
-  url    = {https://github.com/thomasvrussell/undula/tree/v0.7.8}
+  note   = {{UNDULA} v0.8.0},
+  url    = {https://github.com/thomasvrussell/undula/tree/v0.8.0}
 }
 ```
 
@@ -31,7 +31,7 @@ Lei Hu, Xiangchong Li, Masao Sako, W. M. Wood-Vasey, Lauren Aldoroty, Daniel Sco
 
 | Resource | Version or record |
 | --- | --- |
-| Software | [UNDULA v0.7.8](https://github.com/thomasvrussell/undula/tree/v0.7.8) · commit [`39a2726`](https://github.com/thomasvrussell/undula/commit/39a2726) |
-| Citation metadata | [`CITATION.cff`](https://github.com/thomasvrussell/undula/blob/v0.7.8/CITATION.cff) |
+| Software | [UNDULA v0.8.0](https://github.com/thomasvrussell/undula/tree/v0.8.0) · commit [`0616c4f`](https://github.com/thomasvrussell/undula/commit/0616c4f) |
+| Citation metadata | [`CITATION.cff`](https://github.com/thomasvrussell/undula/blob/v0.8.0/CITATION.cff) |
 | Demonstration archives | [`undula-data` v1.0.0](https://github.com/thomasvrussell/undula-data/releases/tag/v1.0.0) |
-| License | [BSD-3-Clause](https://github.com/thomasvrussell/undula/blob/v0.7.8/LICENSE) · Copyright 2026 Lei Hu |
+| License | [BSD-3-Clause](https://github.com/thomasvrussell/undula/blob/v0.8.0/LICENSE) · Copyright 2026 Lei Hu |
