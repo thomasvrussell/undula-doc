@@ -7,9 +7,13 @@ hide:
 
 ## Quickstart {#cpu-quickstart}
 
-After [Installation](installation.md#install-from-github), run these commands from the root of your activated v0.8.0 checkout.
+In an active Python 3.10+ environment, clone the v0.8.0 release, install the default CPU package, and run the Roman WFI F106 reference-only example (for virtual environments, CUDA 12 GPU extras, and cluster settings, see [Installation](installation.md)):
 
 ```bash
+git clone --branch v0.8.0 https://github.com/thomasvrussell/undula.git
+cd undula
+python -m pip install -e .
+
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 UNDULA_CPU_THREADS=8
 mkdir -p examples/data
 release=https://github.com/thomasvrussell/undula-data/releases/download/v1.0.0

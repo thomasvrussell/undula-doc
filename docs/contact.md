@@ -12,9 +12,11 @@ For any questions, feedback, or discussion about UNDULA or the companion paper, 
 
 **Dr. Lei Hu**
 
-Department of Physics and Astronomy, University of Pennsylvania, Philadelphia, PA, USA
+Research Associate
 
-McWilliams Center for Cosmology and Astrophysics, Carnegie Mellon University, Pittsburgh, PA, USA
+Department of Physics and Astronomy
+
+University of Pennsylvania, Philadelphia, PA, USA
 
 [leihu@sas.upenn.edu](mailto:leihu@sas.upenn.edu) · [astroleihu@gmail.com](mailto:astroleihu@gmail.com) · [@thomasvrussell](https://github.com/thomasvrussell)
 
