@@ -313,4 +313,4 @@ The following names changed in v0.6.0. Old public names such as `whitened_image`
 | `ConstantTransfer(kernel=...)` | `ConstantTransfer(epsf=...)` |
 | `profile_factor`, `exact_profile_factor` | `centered_transfer`, `exact_centered_transfer` |
 
-**v0.7.6 removed `undula.exact_whitening`.** Access raises `AttributeError`. Use the [supported transforms](#local-whitening). The same release accepted `"identity"` wherever `None` selects the native frame in photometry and `NoiseEnsemble`. The [release notes](new.md) cover the subsequent position and mask checks.
+**v0.7.6 removed `undula.exact_whitening`.** Access raises `AttributeError`. Use the [supported transforms](#local-whitening). The same release accepted `"identity"` wherever `None` selects the native frame in photometry and `NoiseEnsemble`. Subsequent updates added explicit output-mask propagation and joint-fit position checks.

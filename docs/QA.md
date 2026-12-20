@@ -17,11 +17,13 @@ $$
 \tag{1}
 $$
 
-meaning that any sky mode invisible to the reference exposures also leaves no signal in the science exposure (in the joint construction, the analogous condition $\operatorname{Null}(H_J) \subseteq \operatorname{Null}(B)$ holds on the joint normal matrix $H_J$ formed after projecting out each visit's transient template triplet). In practice, ridge regularization with iterative refinement suppresses noise amplification from weakly constrained sky modes while keeping well-observed modes close to this zero-bias limit, making the practical estimator **bias-controlled** (achieving flux biases within 0.1% for the multiple-reference and single-reference joint Roman tests).
+meaning that any sky mode invisible to the reference exposures also leaves no signal in the science exposure. In the joint construction, the analogous condition $\operatorname{Null}(H_J) \subseteq \operatorname{Null}(B)$ holds on the joint normal matrix $H_J$ formed after projecting out each visit's transient template triplet.
+
+In practice, ridge regularization with iterative refinement suppresses noise amplification from weakly constrained sky modes while keeping well-observed modes close to this zero-bias limit, making the practical estimator **bias-controlled** and keeping flux biases within 0.1% across the multiple-reference and single-reference joint Roman tests.
 
 ## Does UNDULA resample exposures onto the shared plane?
 
-**No.** The shared tangent plane supplies coordinates for the latent static scene rather than a pixel grid: no exposure is resampled or interpolated onto it. UNDULA models each native detector pixel directly through its transformed linear response on that plane, accommodating arbitrary pointings, roll angles, nonlinear field distortion, and spatially varying ePSFs. Steps 6–9 of [How It Works](how-it-works.md) illustrate how the integrated pixel signal remains invariant under this exact change of coordinates.
+**No.** The shared tangent plane supplies coordinates for the latent static scene rather than a pixel grid: no exposure is resampled or interpolated onto it. UNDULA models each native detector pixel directly through its transformed linear response on that plane, accommodating arbitrary pointings, roll angles, nonlinear field distortion, and spatially varying ePSFs.
 
 ## Can I skip whitening? {#do-i-always-need-local-whitening-or-can-i-skip-it}
 
@@ -29,15 +31,17 @@ meaning that any sky mode invisible to the reference exposures also leaves no si
 
 ## How does UNDULA handle small errors in the transient position?
 
-Augmenting the point-source template at the adopted sky position with its two first-order spatial derivatives forms a **template triplet** that absorbs small centering offsets to first order, protecting both the joint static-scene fit and subsequent covariance-aware photometry against leading-order localization errors. Larger position offsets require refitting at an updated coordinate, and on joint-fit science exposures the [position guard](api.md#covariance-aware-photometry) prevents unintended flux queries away from the protected position.
+Augmenting the point-source template at the adopted sky position with its two first-order spatial derivatives forms a **template triplet** that absorbs small centering offsets to first order, protecting both the joint static-scene fit and subsequent covariance-aware photometry against leading-order localization errors.
 
-## Does UNDULA call STPSF automatically?
+Substantially larger position offsets may not be well captured by this first-order expansion and can go beyond the regime targeted by the current mathematical formulation. Because this first paper formulates difference imaging and photometry for a single science exposure given an externally supplied position, more optimal supernova localization for photometry, such as jointly determining the position across multiple science exposures, will be addressed in a companion paper.
 
-**No.** UNDULA takes precomputed effective PSF grids or constant stamps as inputs, and provides [STPSF preparation helpers](api.md#stpsf-inputs) to build oversampled effective PSF stamps on a detector-position grid for Roman WFI and JWST/NIRCam prior to fitting.
+## How does UNDULA interact with STPSF and other PSF models? {#does-undula-call-stpsf-automatically}
+
+UNDULA isolates its core differencing and photometry framework from any specific PSF simulator: it does not directly depend on STPSF or rely on STPSF internals, taking precomputed effective PSF models as inputs instead. Because Roman WFI and JWST users commonly work with STPSF, UNDULA provides dedicated preparation helpers to build effective PSF inputs from STPSF, while remaining equally compatible with empirical PSFs or other externally supplied PSF models.
 
 ## How does UNDULA relate to SFFT?
 
-Compared with GPU-accelerated differencing codes on registered images such as [SFFT](https://thomasvrussell.github.io/sfft-doc/), the current UNDULA implementation carries a higher computational cost per unit area because it models native pixels across exposures without resampling. For wide-field surveys requiring rapid turnaround, a practical two-stage workflow uses a fast conventional differencing code such as SFFT for initial wide-area candidate discovery, then applies UNDULA locally around high-priority or host-contaminated targets for low-artifact subtraction, accurate localization, and high-precision photometry.
+Compared with GPU-accelerated differencing codes on registered images such as [SFFT](https://thomasvrussell.github.io/sfft-doc/), the current UNDULA implementation carries a higher computational cost per unit area because it models native pixels across exposures without resampling. For wide-field surveys requiring rapid turnaround, one practical option is to use a fast conventional differencing code such as SFFT for initial wide-area candidate discovery, and then apply UNDULA locally around high-priority or host-contaminated targets for low-artifact subtraction and high-precision photometry.
 
 ## Can I run UNDULA on a CPU without a GPU? {#can-i-use-undula-on-a-laptop-or-cpu-without-a-gpu}
 

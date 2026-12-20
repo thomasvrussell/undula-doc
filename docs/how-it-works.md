@@ -41,7 +41,7 @@ Composing the exposure WCS with a gnomonic projection maps both the sky and the 
 
 <section markdown="1">
 
-<span class="undula-kicker">Part III · Steps 10–14</span>
+<span class="undula-kicker">Part III · Steps 10–16</span>
 
 ### Finite Fourier representation
 
