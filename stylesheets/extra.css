@@ -645,7 +645,7 @@
 
 /* Overview and quickstart open directly with a section heading. */
 .md-content:has(#overview),
-.md-content:has(#contact) {
+.md-content:has(#about) {
   margin-inline: auto;
   max-width: 45rem;
   width: 100%;
