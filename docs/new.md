@@ -1,6 +1,6 @@
 # What's New
 
-**UNDULA v0.8.0** was released on 17 December 2026 at commit [`0616c4f`](https://github.com/thomasvrussell/undula/commit/0616c4f). This release simplifies default installation and moves comprehensive guides to this dedicated documentation site. Tagged releases are listed on [GitHub Releases](https://github.com/thomasvrussell/undula/releases).
+**UNDULA v0.8.0** was released on 17 December 2026 at commit [`6e5da5d`](https://github.com/thomasvrussell/undula/commit/6e5da5d). This release simplifies default installation and moves comprehensive guides to this dedicated documentation site. Tagged releases are listed on [GitHub Releases](https://github.com/thomasvrussell/undula/releases).
 
 ## 2026
 

@@ -22,7 +22,7 @@ Follow a target exposure through five stages. The middle stages use public names
 | 4 · Measure and check | `measure_flux`, `score_positions`, `score_map`, `draw_ensemble` | Photometry, detection scores and optional noise diagnostics |
 | 5 · Run and record | `undula.workflow`, `undula.io` | Selected FITS products and a checkpointed `summary.json` |
 
-The [four notebooks](tutorials.md#four-example-notebooks) supply complete inputs. Code fragments below assume the named exposures, grids and coordinates have already been prepared. For the exact release source, see [v0.8.0 at commit `0616c4f`](https://github.com/thomasvrussell/undula/tree/v0.8.0/src/undula).
+The [four notebooks](tutorials.md#four-example-notebooks) supply complete inputs. Code fragments below assume the named exposures, grids and coordinates have already been prepared. For the exact release source, see [v0.8.0 at commit `6e5da5d`](https://github.com/thomasvrussell/undula/tree/v0.8.0/src/undula).
 
 ## Level-2 workflow {#level-2-fits-workflow}
 

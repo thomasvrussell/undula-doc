@@ -13,8 +13,8 @@ This repository contains the [UNDULA v0.8.0 documentation](https://thomasvrussel
 | Tutorials | [Quickstart and four paper notebooks](docs/tutorials.md) |
 | API Reference | [Level-2 workflow, modular Python API, and diagnostics](docs/api.md) |
 | Support | [Q & A](docs/QA.md) and [Troubleshooting](docs/issue.md) |
-| Citing | [Paper and software citation](docs/citing.md) |
-| Project | [What's New](docs/new.md), [Roadmap](docs/todo.md), [Acknowledgements](docs/acknowledgements.md) and [Contact](docs/contact.md) |
+| Citing | [Paper and software citation, funding and development](docs/citing.md) |
+| Project | [What's New](docs/new.md), [Roadmap](docs/todo.md) and [Contact](docs/contact.md) |
 
 Navigation and extensions are configured in [`mkdocs.yml`](mkdocs.yml). The [shared stylesheet](docs/stylesheets/extra.css) defines the light and dark palettes, landing page, reading pages and theater.
 

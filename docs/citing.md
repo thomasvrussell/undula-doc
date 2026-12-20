@@ -31,7 +31,15 @@ Lei Hu, Xiangchong Li, Masao Sako, W. M. Wood-Vasey, Lauren Aldoroty, Daniel Sco
 
 | Resource | Version or record |
 | --- | --- |
-| Software | [UNDULA v0.8.0](https://github.com/thomasvrussell/undula/tree/v0.8.0) · commit [`0616c4f`](https://github.com/thomasvrussell/undula/commit/0616c4f) |
+| Software | [UNDULA v0.8.0](https://github.com/thomasvrussell/undula/tree/v0.8.0) · commit [`6e5da5d`](https://github.com/thomasvrussell/undula/commit/6e5da5d) |
 | Citation metadata | [`CITATION.cff`](https://github.com/thomasvrussell/undula/blob/v0.8.0/CITATION.cff) |
 | Demonstration archives | [`undula-data` v1.0.0](https://github.com/thomasvrussell/undula-data/releases/tag/v1.0.0) |
 | License | [BSD-3-Clause](https://github.com/thomasvrussell/undula/blob/v0.8.0/LICENSE) · Copyright 2026 Lei Hu |
+
+## Funding support
+
+This work was supported by NASA under the award *A Roman PIT to Support Cosmological Measurements with Type Ia Supernovae* as part of the [NASA Roman Supernova Project Infrastructure Team](https://www.romansnpit.com/), and partially through the JWST archival program *An Archival Study of Cosmic Transients in Existing JWST Observations*.
+
+## Development
+
+Code implementation, performance optimization, and documentation benefited from the significant assistance of Claude Code, GPT, and Gemini. This project primarily used computing resources at the National Energy Research Scientific Computing Center (NERSC).
