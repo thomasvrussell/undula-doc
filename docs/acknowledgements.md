@@ -1,6 +1,6 @@
 # Acknowledgements
 
-We thank Antonella Palmese for helpful discussions and acknowledge the teams who provided the observations, computing resources and software used in this work.
+We thank Michael Troxel, David Rubin, and Antonella Palmese for useful discussions, and acknowledge the teams and facilities providing the observations, computing resources, and open-source software used in this work.
 
 ## Research support
 

@@ -504,6 +504,12 @@
 .md-typeset table:not([class]) td[align="right"] { white-space: nowrap; }
 
 /* Overview and quickstart open directly with a section heading. */
+.md-content:has(#overview) {
+  margin-inline: auto;
+  max-width: 55rem;
+  width: 100%;
+}
+
 .md-typeset #overview {
   color: var(--undula-accent);
   font-size: .75rem;
@@ -519,26 +525,25 @@
 }
 
 .md-typeset :is(#overview, #tutorials) + h2::before { display: none; }
-.md-typeset #overview + h2 { font-size: 1.6rem; margin-bottom: .45rem; }
-.md-typeset #overview ~ p:not(.undula-fig) { margin-block: .5rem; }
+.md-typeset #overview + h2 { font-size: 1.65rem; margin-bottom: .55rem; }
+.md-typeset #overview ~ p:not(.undula-fig) { line-height: 1.68; margin-block: .6rem; }
 .md-typeset #overview ~ h2:not(:first-of-type) {
-  margin: 1rem 0 .45rem;
-  padding-top: .55rem;
+  margin: 1.55rem 0 .55rem;
+  padding-top: .8rem;
 }
 
 /* Keep the tab contents in Markdown so Material can rewrite each image link. */
 .md-typeset #visual-highlights + .tabbed-set { margin: 0; }
-#visual-highlights + .tabbed-set .tabbed-labels > label { font-size: .73rem; }
+#visual-highlights + .tabbed-set .tabbed-labels > label { font-size: .76rem; }
 .js #visual-highlights + .tabbed-set .tabbed-labels::before { background: var(--undula-accent); }
 .md-typeset .undula-fig {
-  align-items: center;
   background: var(--undula-panel);
   border: 1px solid var(--undula-figure-border);
   border-radius: .6rem;
   box-shadow: var(--undula-card-shadow);
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin: .5rem 0 0;
+  grid-template-columns: 1fr;
+  margin: .6rem 0 0;
   overflow: hidden;
 }
 
@@ -549,31 +554,50 @@
 }
 
 .md-typeset .undula-fig > a {
-  align-self: stretch;
-  display: grid;
-  padding: .5rem;
-  place-items: center;
+  display: block;
+  padding: clamp(.45rem, 1.1vw, .85rem);
 }
 
 .md-typeset .undula-fig > a:focus-visible { outline-offset: -3px; }
 .md-typeset .undula-fig img {
   display: block;
   height: auto;
-  max-height: 18rem;
-  object-fit: contain;
+  max-height: none;
   width: 100%;
 }
 
 .md-typeset .undula-fig > span {
+  border-top: 1px solid var(--undula-hairline);
   color: var(--undula-muted);
-  font-size: .78rem;
-  padding: 1rem 1.2rem;
+  font-size: .8rem;
+  line-height: 1.65;
+  padding: .95rem 1.25rem 1.05rem;
 }
 
 .undula-fig strong { color: var(--undula-heading); }
-.undula-fig .undula-kicker { display: block; margin-bottom: .4rem; }
-.undula-fig > span > a:last-child { display: block; font-weight: 700; margin-top: .65rem; }
+.undula-fig .undula-kicker { display: block; margin-bottom: .35rem; }
+.undula-fig > span > a:last-child { display: inline-block; font-weight: 700; margin-left: .25rem; }
 .undula-fig > span > span:last-child { display: block; margin-top: .55rem; }
+
+.md-typeset .undula-soon-panel {
+  background: var(--undula-card-bg);
+  border: 1px dashed var(--undula-hairline);
+  border-radius: .6rem;
+  margin: .6rem 0 0;
+  padding: 1.5rem 1.4rem;
+}
+
+.md-typeset .undula-soon-panel .undula-kicker {
+  display: block;
+  margin-bottom: .3rem;
+}
+
+.md-typeset .undula-soon-panel p {
+  color: var(--undula-muted);
+  font-size: .82rem;
+  line-height: 1.65;
+  margin: .35rem 0 0;
+}
 
 /* Tutorial commands and saved notebook outputs */
 .md-typeset #tutorials ~ .highlight pre code {
@@ -744,50 +768,19 @@
    How It Works. The frame scales its own artwork to the smaller dimension.
    -------------------------------------------------------------------------- */
 .undula-cinema {
-  margin: .85rem 1.2rem 2.5rem;
+  margin: .55rem 1.2rem 2.5rem;
 }
 
 .undula-series {
-  background: var(--undula-card-bg);
-  border: 1px solid var(--undula-hairline);
-  border-radius: .6rem;
-  box-shadow: var(--undula-card-shadow);
-  margin-bottom: .6rem;
-  padding: .52rem .9rem .56rem;
-}
-
-.undula-series__head {
-  align-items: baseline;
-  display: flex;
-  flex-wrap: wrap;
-  gap: .3rem .8rem;
-  margin-bottom: .42rem;
-}
-
-.undula-series__badge {
-  background: var(--undula-tint);
-  border: 1px solid var(--undula-hairline);
-  border-radius: 999px;
-  color: var(--undula-accent);
-  font-size: .62rem;
-  font-weight: 700;
-  letter-spacing: .08em;
-  padding: .16rem .58rem;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.md-typeset .undula-series__head p {
-  color: var(--undula-muted);
-  font-size: .72rem;
-  line-height: 1.45;
-  margin: 0;
+  margin-bottom: .45rem;
+  padding: 0;
 }
 
 .md-typeset ol.undula-series__list {
+  align-items: center;
   display: flex;
   flex-wrap: wrap;
-  gap: .38rem .5rem;
+  gap: .35rem .45rem;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -797,15 +790,15 @@
   align-items: center;
   background: var(--undula-surface);
   border: 1px solid var(--undula-hairline);
-  border-radius: .36rem;
+  border-radius: .34rem;
   color: var(--undula-muted);
   display: inline-flex;
-  font-size: .68rem;
-  gap: .35rem;
-  line-height: 1.3;
+  font-size: .66rem;
+  gap: .32rem;
+  line-height: 1.25;
   margin: 0;
-  opacity: .74;
-  padding: .26rem .55rem;
+  opacity: .76;
+  padding: .2rem .5rem;
 }
 
 .md-typeset ol.undula-series__list li strong {
@@ -916,8 +909,8 @@
 
 .undula-stage__screen {
   aspect-ratio: 1440 / 940;
-  max-height: min(calc(100vh - 14.5rem), 840px);
-  max-height: min(calc(100dvh - 14.5rem), 840px);
+  max-height: min(calc(100vh - 11.4rem), 860px);
+  max-height: min(calc(100dvh - 11.4rem), 860px);
   min-height: 12rem;
   position: relative;
   width: 100%;

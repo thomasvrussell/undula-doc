@@ -11,7 +11,7 @@ hide:
 
 ## How one native pixel measures the sky
 
-Choose one of five Roman WFI F106 pixels near (590, 100). Follow its response across the three parts, then switch pixels to see which features of the sky contribute to each measurement.
+Select any of the five simulated Roman WFI F106 pixels near `(590, 100)` to trace its linear response from the detector grid to the shared-plane Fourier representation.
 
 <div class="undula-parts" markdown="1">
 
@@ -19,9 +19,9 @@ Choose one of five Roman WFI F106 pixels near (590, 100). Follow its response ac
 
 <span class="undula-kicker">Part I · Steps 1–5</span>
 
-### The native detector pixel
+### Native detector sampling
 
-Multiply the projected sky by the pixel response. The volume under this product gives the expected pixel value. Noise accounts for the difference between that expectation and the measured value.
+Each native pixel records the integral of the projected static sky weighted by its effective response kernel (combining the optical PSF, pixel integration, and charge diffusion), plus pixel noise.
 
 <button type="button" data-step="1" hidden>Go to step 1 &uarr;</button>
 
@@ -31,9 +31,9 @@ Multiply the projected sky by the pixel response. The volume under this product 
 
 <span class="undula-kicker">Part II · Steps 6–9</span>
 
-### The shared tangent plane
+### Exact transport to the shared plane
 
-Watch the sky and the response move to a common plane. The shapes change, but the integrated signal stays the same. This change of coordinates is exact and leaves the detector samples in place.
+Composing the exposure WCS with a gnomonic projection maps both the sky and the pixel response onto a common tangent plane by an exact change of coordinates, preserving the integrated signal without resampling.
 
 <button type="button" data-step="6" hidden>Go to step 6 &uarr;</button>
 
@@ -43,9 +43,9 @@ Watch the sky and the response move to a common plane. The shapes change, but th
 
 <span class="undula-kicker">Part III · Steps 10–14</span>
 
-### The finite Fourier sum
+### Finite Fourier representation
 
-Apply the optical band limit and extend the tile periodically. Select a mode in the frequency disk to see how its sky coefficient and pixel response contribute to the sum over 10,845 retained modes.
+Because telescope optics impose a spatial-frequency cutoff, restricting the band-limited scene to a padded periodic tile replaces the continuous pixel response with a finite response vector over the 10,845 retained Fourier modes.
 
 <button type="button" data-step="10" hidden>Go to step 10 &uarr;</button>
 
@@ -54,8 +54,8 @@ Apply the optical band limit and extend the tile periodically. Select a mode in 
 </div>
 
 <div class="undula-upcoming" markdown="span">
-**More Chapters**
-<span>Upcoming interactive chapters will cover the science exposure, reference-only and joint constructions, local whitening, and matrix-free solves.</span>
+**Upcoming Chapters**
+<span>Subsequent interactive chapters will cover the science exposure and template triplet, the reference-only and joint constructions, local-stationary whitening, and matrix-free computation.</span>
 [Run the quickstart →](tutorials.md#cpu-quickstart)
 </div>
 

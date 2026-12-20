@@ -163,6 +163,6 @@ python examples/run_example.py roman_reference_only --backend gpu
 
 ## Practical tips
 
-- [Reuse compiled responses](api.md#response-preparation) for repeated fits on the same tile and exposure set.
+- [Save prepared ePSF grids](api.md#response-preparation) with `write_prepared_response` and reuse compiled `transfer.expansion()` responses across repeated fits on the same tile and exposure set.
 - For forced photometry at a known position, [skip whitening](api.md#local-whitening) with `science_side_transformation="identity"`. Keep the covariance and weights in the same frame.
 - Replace masked `NaN` values in `photometric_weight.fits` with zero before calculating [retention or ensemble flux variance](api.md#detection-and-monte-carlo).

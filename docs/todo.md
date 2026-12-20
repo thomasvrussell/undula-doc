@@ -1,22 +1,16 @@
 # Roadmap {#todo-list}
 
-The items below describe proposed extensions. The [API Reference](api.md) documents the functionality available in v0.8.0.
+The items below outline planned methodological and software extensions beyond UNDULA v0.8.0; see the [API Reference](api.md) for current functionality.
 
-## Method and pipeline extensions
+## Planned extensions
 
-- [ ] **Multi-epoch light curves and joint localization.** Refine the transient position across science visits. Combine native-pixel measurements within and across epochs, accounting for cross-exposure and cross-epoch covariance.
-- [ ] **Correlated Level-2 noise.** Extend the input noise model beyond `DiagonalNoise` to account for short-range background correlations in calibrated inputs. Propagate those correlations through fitting, whitening and photometry.
-- [ ] **Chromatic PSFs.** Model how source colors change the effective response across a broadband scene.
-- [ ] **Roman WFI Level-2 calibration.** Account for jitter, cross-roll astrometric trends, foreground proper motion and spatial ePSF variation on corner detectors. Standardize H4RG data-quality masks.
+- [ ] **Multi-epoch light curves and joint localization.** Jointly determine the transient position and combine native-pixel flux measurements within each epoch and across an entire light curve, accounting for cross-exposure and cross-epoch covariances.
+- [ ] **Correlated input pixel noise.** Extend the input noise model beyond diagonal pixel variances (`DiagonalNoise`) to propagate interpixel capacitance and short-range Level-2 background correlations through scene fitting, whitening, and photometry.
+- [ ] **Chromatic PSFs.** Relax the single fiducial static-scene spectrum assumption to account for spatially varying source colors across broadband observations.
+- [ ] **Standalone linear coaddition helpers.** Expose convenience wrappers for rendering a reference-only static-scene fit directly onto a prescribed output grid and target ePSF without pixel resampling.
 
-## Software and diagnostics
+## Completed in v0.8.0
 
-- [ ] **Unsampled sky modes.** Show which Fourier modes a reference set leaves unconstrained and how a rotation or shift can expose those modes on the science detector.
-
-## Completed milestones
-
-- [x] **Matrix-free solver.** Double-precision CPU and GPU scene fits, local whitening, covariance-aware photometry and Monte Carlo diagnostics.
-- [x] **Public interfaces.** [FITS and array workflows](api.md#architecture-and-module-map) with paper-aligned names and defaults.
-- [x] **Roman and JWST examples.** [Four notebooks and a command-line runner](tutorials.md) with data archives, CPU defaults and GPU settings for the paper tiles.
-- [x] **Parallel preparation.** Threaded PSF response compilation, reduced working memory and reuse of compiled responses.
-- [x] **Mask and position checks.** [Recent releases](new.md) propagate explicit output masks into diagnostics and enforce joint-fit position protection.
+- [x] **Matrix-free native-pixel solver.** Double-precision GPU and multi-threaded CPU scene fitting, sliding-window local-stationary whitening, covariance-aware linear photometry, and Monte Carlo diagnostics.
+- [x] **Level-2 workflow and modular Python API.** End-to-end [calibrated FITS workflow and in-memory array API](api.md) with paper-aligned public interfaces, explicit output-mask propagation, and joint-fit position protection.
+- [x] **Simulated Roman WFI and real JWST/NIRCam benchmarks.** [Four reproducible notebooks and CLI runner](tutorials.md) with `undula-data` release archives, out-of-the-box CPU installation, and parallel PSF response compilation.

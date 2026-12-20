@@ -6,7 +6,7 @@ If your research uses UNDULA or its native-pixel differencing method, please cit
 
 **Bias-Controlled Difference Imaging for Undersampled Space-Based Observations**
 
-Lei Hu, Xiangchong Li, Masao Sako, W. M. Wood-Vasey, Lauren Aldoroty, Daniel Scolnic, Tianqing Zhang, Alan Junzhe Zhou, Lifan Wang, Ming-Yang Zhuang, and the NASA Roman Supernova Project Infrastructure Team (2026).
+Lei Hu, Xiangchong Li, Masao Sako, W. M. Wood-Vasey, Lauren Aldoroty, Daniel Scolnic, Tianqing Zhang, Alan Junzhe Zhou, Cole Meldorf, Lifan Wang, Ming-Yang Zhuang, and the NASA Roman Supernova Project Infrastructure Team (2026).
 
 </div>
 
@@ -17,8 +17,8 @@ Lei Hu, Xiangchong Li, Masao Sako, W. M. Wood-Vasey, Lauren Aldoroty, Daniel Sco
   author = {{Hu}, Lei and {Li}, Xiangchong and {Sako}, Masao
             and {Wood-Vasey}, W. M. and {Aldoroty}, Lauren
             and {Scolnic}, Daniel and {Zhang}, Tianqing
-            and {Zhou}, Alan Junzhe and {Wang}, Lifan
-            and {Zhuang}, Ming-Yang
+            and {Zhou}, Alan Junzhe and {Meldorf}, Cole
+            and {Wang}, Lifan and {Zhuang}, Ming-Yang
             and {NASA Roman Supernova Project Infrastructure Team}},
   title  = {{Bias-Controlled Difference Imaging for Undersampled Space-Based Observations}},
   year   = {2026},

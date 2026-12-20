@@ -1,50 +1,44 @@
 # Q & A
 
-Use these questions to choose a fit and interpret the result. For installation errors, unexpected runtime or a failed solve, see [Troubleshooting](issue.md).
+These notes summarize key methodological choices in UNDULA. For installation errors, runtime tuning, or solver convergence issues, see [Troubleshooting](issue.md).
 
 ## Which construction should I use? {#when-should-i-use-the-reference-only-construction-vs-the-joint-construction}
 
-**Start with reference-only when no prior transient position is needed or available.** The fit uses only transient-free reference exposures, supporting both detection and photometry when dither or roll coverage constrains the static sky.
+**Use the reference-only construction when no prior transient position is needed or available.** Fitting the static scene solely from transient-free reference exposures supports both transient detection and photometry whenever dither or roll diversity constrains the sky.
 
-**Use the joint construction when references are scarce and a transient position is given.** Incorporating science exposures helps constrain the static scene while projecting out the point-source template and its first-order spatial derivatives on each visit to protect the transient. Even with a single reference exposure in the simulated Roman F106 test, the joint fit keeps systematic flux bias within 0.1% with little signal-to-noise loss, whereas PSF-matched drizzle baselines show several-percent biases. [Compare the Figure 3 fits](overview.md#simulated-roman-wfi-validation).
+**Use the joint construction when transient-free references are scarce and a transient position is available.** Incorporating science exposures helps constrain the static scene while projecting out the transient signal and its first-order spatial derivatives around the adopted position on each visit. Even under single-reference scarcity in simulated Roman WFI F106 observations, the joint construction achieves a flux bias within 0.1% with little signal-to-noise loss, compared with several-percent biases from PSF-matched drizzle baselines ([see Figure 3](overview.md#simulated-roman-wfi-validation)).
 
 ## What does bias-controlled mean? {#why-do-you-call-the-method-bias-controlled-rather-than-unbiased}
 
-The practical estimator uses ridge regularization and iterative refinement to limit noise from weakly constrained modes. In the selected Roman examples, the resulting flux biases were within 0.1%. That number describes those simulations.
-
-The exact unregularized estimator is unbiased for every admissible static sky when
+For the reference-only construction, let $A$ and $B$ denote the linear response operators mapping retained sky coefficients to the reference exposures and to a given science exposure, respectively. In the unregularized limit, static-scene subtraction is unbiased for every admissible static sky if and only if
 
 $$
-\operatorname{Null}(A) \subseteq \operatorname{Null}(B).
+\operatorname{Null}(A) \subseteq \operatorname{Null}(B),
 \tag{1}
 $$
 
-Every sky pattern that escapes the fitted exposures ($A$) must also leave no signal in the science exposure ($B$). Otherwise the references can look identical for two skies that predict different science pixels.
+meaning that any sky mode invisible to the reference exposures also leaves no signal in the science exposure (in the joint construction, the analogous condition $\operatorname{Null}(H_J) \subseteq \operatorname{Null}(B)$ holds on the joint normal matrix $H_J$ formed after projecting out each visit's transient template triplet). In practice, ridge regularization with iterative refinement suppresses noise amplification from weakly constrained sky modes while keeping well-observed modes close to this zero-bias limit, making the practical estimator **bias-controlled** (achieving flux biases within 0.1% for the multiple-reference and single-reference joint Roman tests).
 
 ## Does UNDULA resample exposures onto the shared plane?
 
-**No.** The shared tangent plane supplies coordinates for a continuous sky model. UNDULA evaluates each pixel through its own WCS and ePSF. In [How It Works](how-it-works.md), watch Steps 6–9 to see the pixel integral stay fixed as its coordinate system changes.
+**No.** The shared tangent plane supplies coordinates for the latent static scene rather than a pixel grid: no exposure is resampled or interpolated onto it. UNDULA models each native detector pixel directly through its transformed linear response on that plane, accommodating arbitrary pointings, roll angles, nonlinear field distortion, and spatially varying ePSFs. Steps 6–9 of [How It Works](how-it-works.md) illustrate how the integrated pixel signal remains invariant under this exact change of coordinates.
 
 ## Can I skip whitening? {#do-i-always-need-local-whitening-or-can-i-skip-it}
 
-**Yes, for forced photometry at a known position.** Set `science_side_transformation="identity"` to work with the native difference. Invertible whitening preserves the available photometric information when the weights and covariance use the corresponding transform.
-
-For visual inspection or detection, the default `"scene-independent-whitening"` uses local filters to reduce background correlations. Check the result with [whitening diagnostics](api.md#local-whitening). In either frame, propagate physical noise to estimate a flux uncertainty.
+**Yes, when only flux measurements are needed.** UNDULA applies sliding-window local-stationary whitening by default (`science_side_transformation="scene-independent-whitening"`) to remove background pixel correlations for visual inspection, transient detection, and standalone external use, while also saving the unwhitened native difference. Because invertible whitening leaves the theoretical photometric information unchanged, users requiring only forced photometry at a given position can set `science_side_transformation="identity"` to run covariance-aware photometry directly on the native difference at lower computational cost.
 
 ## How does UNDULA handle small errors in the transient position?
 
-A small position offset changes a point-source image to first order along its two spatial derivatives. Those derivatives and the source template form the **template triplet**. The joint fit projects out the triplet and the photometry accounts for it. Larger shifts may require a new fit at a revised coordinate. On a joint-fit member, the [position guard](api.md#covariance-aware-photometry) prevents measurements at unprotected positions.
+Augmenting the point-source template at the adopted sky position with its two first-order spatial derivatives forms a **template triplet** that absorbs small centering offsets to first order, protecting both the joint static-scene fit and subsequent covariance-aware photometry against leading-order localization errors. Larger position offsets require refitting at an updated coordinate, and on joint-fit science exposures the [position guard](api.md#covariance-aware-photometry) prevents unintended flux queries away from the protected position.
 
-## Does UNDULA call STPSF on its own?
+## Does UNDULA call STPSF automatically?
 
-**No.** Supply precomputed ePSF grids or constant stamps. The [STPSF helpers](api.md#stpsf-inputs) support preparation for Roman WFI and JWST/NIRCam before fitting.
+**No.** UNDULA takes precomputed effective PSF grids or constant stamps as inputs, and provides [STPSF preparation helpers](api.md#stpsf-inputs) to build oversampled effective PSF stamps on a detector-position grid for Roman WFI and JWST/NIRCam prior to fitting.
 
 ## How does UNDULA relate to SFFT?
 
-[SFFT](https://thomasvrussell.github.io/sfft-doc/) works on registered images and can search large fields quickly on a GPU. UNDULA models native pixels around selected candidates. A survey can use SFFT for initial discovery, then UNDULA for subtraction near compact host structure, localization and covariance-aware photometry.
+Compared with GPU-accelerated differencing codes on registered images such as [SFFT](https://thomasvrussell.github.io/sfft-doc/), the current UNDULA implementation carries a higher computational cost per unit area because it models native pixels across exposures without resampling. For wide-field surveys requiring rapid turnaround, a practical two-stage workflow uses a fast conventional differencing code such as SFFT for initial wide-area candidate discovery, then applies UNDULA locally around high-priority or host-contaminated targets for low-artifact subtraction, accurate localization, and high-precision photometry.
 
-## Can I use a laptop without a GPU? {#can-i-use-undula-on-a-laptop-or-cpu-without-a-gpu}
+## Can I run UNDULA on a CPU without a GPU? {#can-i-use-undula-on-a-laptop-or-cpu-without-a-gpu}
 
-**Yes.** The [CPU installation](installation.md) uses FINUFFT by default. The v0.7.7–0.8.0 examples default to 128 × 128 with all visits and about 2–4 GB of RAM. Saved eight-thread notebook runs took **19–42 s** for the core and **39–75 s** including setup, excluding optional diagnostics.
-
-For a larger 256 × 256 JWST reference-only tile, a separate eight-core AMD EPYC 7763 run took 73 s to produce the whitened difference and 194 s through photometry. See the [CPU notebook timings](tutorials.md#cpu-timings) and [512 × 512 A100 benchmark](overview.md#runtime-on-gpu) for the measurements behind these choices.
+**Yes.** While UNDULA is primarily designed for GPU execution, a multi-threaded [CPU backend](installation.md) powered by FINUFFT is included by default. The four [128 × 128 example notebooks](tutorials.md#cpu-timings) run on 8 CPU threads in **19–42 s** for the core stages (**39–75 s** end-to-end including loading and response compilation) using about 2–4 GB of RAM, and a larger 256 × 256 JWST reference-only tile completed on eight AMD EPYC 7763 cores in 73 s to the whitened difference and 194 s through photometry. See the [512 × 512 A100 GPU benchmark](overview.md#runtime-on-gpu) for full-tile timings.

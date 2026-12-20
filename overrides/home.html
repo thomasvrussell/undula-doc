@@ -39,13 +39,12 @@
           <img src="{{ 'assets/images/undula-hero.svg' | url }}" alt="UNDULA emblem and wordmark" draggable="false">
         </div>
         <div class="undula-hero__content">
-          <p class="undula-hero__eyebrow">Hu et al. (2026) &middot; v0.8.0</p>
           <h1>UNDULA</h1>
           <p class="undula-hero__tagline">
             <strong>Undersampled Native-pixel Differencing Using a Linear Algorithm</strong>
           </p>
           <p class="undula-hero__desc">
-            Bias-controlled difference imaging and covariance-aware photometry on native detector pixels, built for Roman WFI, JWST/NIRCam, and other undersampled space-based imaging. No input pixel is resampled.
+            Bias-controlled difference imaging and high-precision transient photometry on native detector pixels without resampling, built for Roman WFI, JWST/NIRCam, and other undersampled space-based observations in applications such as supernova cosmology.
           </p>
           <div class="undula-hero__actions">
             <a href="{{ ('tutorials/' if config.use_directory_urls else 'tutorials.html') | url }}#cpu-quickstart" class="md-button md-button--primary">
@@ -70,24 +69,24 @@
     <div class="md-grid">
       <div class="undula-pillars">
         <div class="undula-pillar">
-          <span class="undula-pillar__num">01 &middot; Forward Model</span>
-          <h3 class="undula-pillar__title">Native Pixels, No Resampling</h3>
+          <span class="undula-pillar__num">01 &middot; Native&#8209;Pixel Formulation</span>
+          <h3 class="undula-pillar__title">No Image Resampling</h3>
           <p class="undula-pillar__body">
-            Models the static sky in Fourier modes on a shared tangent plane, fitting each exposure through its own WCS, pixel mask, field distortion, and <span class="undula-nowrap">varying ePSF.</span>
+            Represents the static scene in a shared&#8209;plane Fourier basis, accommodating arbitrary pointings, roll angles, field distortion, and spatially <span class="undula-nowrap">varying ePSFs.</span>
           </p>
         </div>
         <div class="undula-pillar">
-          <span class="undula-pillar__num">02 &middot; Two Constructions</span>
+          <span class="undula-pillar__num">02 &middot; Two Linear Constructions</span>
           <h3 class="undula-pillar__title">Reference&#8209;Only &amp; Joint Fits</h3>
           <p class="undula-pillar__body">
-            Fits the static scene from <span class="undula-nowrap">transient&#8209;free</span> references without a prior position, or adds science visits by projecting out the local transient <span class="undula-nowrap">template triplet.</span>
+            Fits <span class="undula-nowrap">transient&#8209;free</span> references without a prior position, or adds science visits around a given position, yielding whitened differences and <span class="undula-nowrap">linear photometry.</span>
           </p>
         </div>
         <div class="undula-pillar">
-          <span class="undula-pillar__num">03 &middot; Matrix&#8209;Free Solver</span>
-          <h3 class="undula-pillar__title">GPU &amp; Laptop CPU Ready</h3>
+          <span class="undula-pillar__num">03 &middot; Validated Precision &amp; Speed</span>
+          <h3 class="undula-pillar__title">Flux Bias Within 0.1%</h3>
           <p class="undula-pillar__body">
-            Runs the double&#8209;precision core in <span class="undula-nowrap">50&ndash;96 s</span> on <span class="undula-nowrap">one A100</span> at <span class="undula-nowrap">512 &times; 512</span>. The four <span class="undula-nowrap">128 &times; 128</span> notebooks take <span class="undula-nowrap">19&ndash;42 s</span> for the same stages <span class="undula-nowrap">using 8 CPU threads.</span>
+            Achieves flux biases within 0.1% with little S/N loss in simulated Roman supernova tests, completing cached <span class="undula-nowrap">512 &times; 512</span> runs in <span class="undula-nowrap">50&ndash;96 s</span> on a <span class="undula-nowrap">single A100 GPU.</span>
           </p>
         </div>
       </div>

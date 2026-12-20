@@ -40,7 +40,7 @@ Compare like stages in the [saved notebook timings](tutorials.md#cpu-timings). A
 
 ## STPSF version consistency
 
-`STPSF_CHECKED_VERSIONS` includes `2.3.0` and `2.3.1`. Roman WFI wavefront preparation changed in STPSF 2.3.1. Generate simulated Roman exposures and their differencing kernels with the same release. Use `check_stpsf_version` during [PSF preparation](api.md#stpsf-inputs).
+`STPSF_CHECKED_VERSIONS` covers `2.1.0`, `2.3.0`, and `2.3.1` for NIRCam and `2.3.0` and `2.3.1` for Roman WFI. Because Roman WFI wavefront preparation changed in STPSF 2.3.1, generate simulated Roman exposures and their differencing kernels with the same release, and call `check_stpsf_version` during [PSF preparation](api.md#stpsf-inputs).
 
 ## Conjugate gradient convergence {#conjugate-gradient-convergenceerror}
 

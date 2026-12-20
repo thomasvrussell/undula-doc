@@ -271,7 +271,7 @@ weight = np.where(np.isfinite(weight), weight, 0.0)
 
 ### STPSF inputs
 
-Supply precomputed PSF stamps or grids to the fit. `STPSF_CHECKED_VERSIONS` lists `2.3.0` and `2.3.1`. Use `check_stpsf_version` and [match the simulation and kernel versions](issue.md#stpsf-version-consistency) for Roman WFI.
+Supply precomputed PSF stamps or grids to the fit. `STPSF_CHECKED_VERSIONS` lists `("2.1.0", "2.3.0", "2.3.1")` for NIRCam and `("2.3.0", "2.3.1")` for Roman WFI. Use `check_stpsf_version` and [match the simulation and kernel versions](issue.md#stpsf-version-consistency) for Roman WFI.
 
 | Module | Helpers |
 | --- | --- |
@@ -281,7 +281,7 @@ Supply precomputed PSF stamps or grids to the fit. `STPSF_CHECKED_VERSIONS` list
 
 ### Response preparation
 
-`prepare_response` compiles a `PreparedResponse` for reuse. In `undula.io.prepared`, use `write_prepared_response` to save it, `is_prepared_response` to identify a prepared input, and `read_prepared_response` and `validate_prepared_response` to reload and check it. Reuse requires the corresponding exposure and tile geometry.
+`prepare_response` packages oversampled effective PSF stamps and their detector positions into a `PreparedResponse` so PSF generation does not need to be repeated. In `undula.io.prepared`, use `write_prepared_response` to save it, `is_prepared_response` to identify a prepared input, and `read_prepared_response` and `validate_prepared_response` to reload and check it; tile-specific Fourier response compilation is then performed by `transfer.expansion()` and can be reused across runs sharing the same exposure and tile geometry.
 
 For centering and response checks, the public interface includes `first_moment`, `windowed_centroid`, `consistent_transfer` and `exact_centered_transfer`. `measure_wcs_offset_vector` and `WCSOffsetVector` describe offsets associated with the WCS position convention.
 
