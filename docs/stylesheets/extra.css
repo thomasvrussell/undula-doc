@@ -71,8 +71,8 @@
 /* Make the navbar logo crisp and balanced */
 .md-header__button.md-logo img,
 .md-header__button.md-logo svg {
-  height: 1.55rem;
-  width: 1.55rem;
+  height: 1.38rem;
+  width: 1.38rem;
 }
 
 .undula-nowrap {
@@ -81,14 +81,50 @@
 
 /* Material switches to its drawer below 76.25em. */
 @media screen and (min-width: 76.25em) {
-  .md-tabs__item { padding-inline: clamp(.55rem, 1.15vw, .95rem); }
-  .md-tabs__link { font-weight: 500; opacity: 1; }
+  :root {
+    --undula-tab-pad: clamp(.55rem, 1.15vw, .95rem);
+    --undula-header-h: 2.40rem;
+    --undula-tab-h: 2.08rem;
+  }
+
+  /* Plumb-align the visible wave emblem with the Home tab below it. */
+  .md-header__button.md-logo {
+    margin: 0;
+    margin-inline-start: calc(var(--undula-tab-pad) - .435rem);
+    padding-block: .39rem .41rem;
+    padding-inline: .4rem .42rem;
+  }
+
+  [dir=ltr] .md-header__title { margin-left: .25rem; }
+  [dir=rtl] .md-header__title { margin-right: .25rem; }
+
+  /* Align all-caps UNDULA cap-height center with the wave emblem center. */
+  .md-header__topic:first-child {
+    letter-spacing: .02em;
+    top: .06rem;
+  }
+
+  .md-tabs__item {
+    height: var(--undula-tab-h);
+    padding-inline: var(--undula-tab-pad);
+  }
+
+  .md-tabs__link {
+    font-weight: 500;
+    margin-top: .48rem;
+    opacity: 1;
+  }
+
   .md-tabs__item--active .md-tabs__link,
   .md-tabs__link:hover {
     text-decoration: underline;
     text-decoration-color: #ffcfaf;
     text-decoration-thickness: 2px;
-    text-underline-offset: .38rem;
+    text-underline-offset: .35rem;
+  }
+
+  .md-header a:is(.md-logo, .md-source):focus-visible {
+    outline-offset: -2px;
   }
 }
 
@@ -255,8 +291,8 @@
 
 @media screen and (min-width: 76.25em) {
   .undula-landing {
-    /* The logo raises the header to 2.75rem above Material's 2.4rem tab row. */
-    --undula-nav-height: calc(2.75rem + 2.4rem);
+    /* Match the 2.40rem header + 2.08rem tab row so the landing grid fills 100dvh. */
+    --undula-nav-height: calc(var(--undula-header-h, 2.40rem) + var(--undula-tab-h, 2.08rem));
   }
 }
 
@@ -881,6 +917,16 @@
 .undula-series {
   margin-bottom: .45rem;
   padding: 0;
+}
+
+@media screen and (min-width: 76.25em) {
+  .undula-cinema { margin-top: .42rem; }
+  .undula-series { margin-bottom: .40rem; }
+}
+
+@media screen and (min-width: 100em) {
+  .undula-cinema { margin-top: .53rem; }
+  .undula-series { margin-bottom: .52rem; }
 }
 
 .md-typeset ol.undula-series__list {
