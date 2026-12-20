@@ -1439,7 +1439,7 @@
 </div>
 <h2 id="practical-tips">Practical tips<a class="headerlink" href="#practical-tips" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../api/#response-preparation">Reuse compiled responses</a> for repeated fits on the same tile and exposure set.</li>
+<li><a href="../api/#response-preparation">Save prepared ePSF grids</a> with <code>write_prepared_response</code> and reuse compiled <code>transfer.expansion()</code> responses across repeated fits on the same tile and exposure set.</li>
 <li>For forced photometry at a known position, <a href="../api/#local-whitening">skip whitening</a> with <code>science_side_transformation="identity"</code>. Keep the covariance and weights in the same frame.</li>
 <li>Replace masked <code>NaN</code> values in <code>photometric_weight.fits</code> with zero before calculating <a href="../api/#detection-and-monte-carlo">retention or ensemble flux variance</a>.</li>
 </ul>

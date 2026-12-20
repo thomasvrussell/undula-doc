@@ -934,10 +934,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#method-and-pipeline-extensions" class="md-nav__link">
+  <a href="#planned-extensions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Method and pipeline extensions
+        Planned extensions
       
     </span>
   </a>
@@ -945,21 +945,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#software-and-diagnostics" class="md-nav__link">
+  <a href="#completed-in-v080" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Software and diagnostics
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#completed-milestones" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Completed milestones
+        Completed in v0.8.0
       
     </span>
   </a>
@@ -1065,10 +1054,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#method-and-pipeline-extensions" class="md-nav__link">
+  <a href="#planned-extensions" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Method and pipeline extensions
+        Planned extensions
       
     </span>
   </a>
@@ -1076,21 +1065,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#software-and-diagnostics" class="md-nav__link">
+  <a href="#completed-in-v080" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Software and diagnostics
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#completed-milestones" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Completed milestones
+        Completed in v0.8.0
       
     </span>
   </a>
@@ -1118,25 +1096,19 @@
 
 
 <h1 id="todo-list">Roadmap<a class="headerlink" href="#todo-list" title="Permanent link">&para;</a></h1>
-<p>The items below describe proposed extensions. The <a href="../api/">API Reference</a> documents the functionality available in v0.8.0.</p>
-<h2 id="method-and-pipeline-extensions">Method and pipeline extensions<a class="headerlink" href="#method-and-pipeline-extensions" title="Permanent link">&para;</a></h2>
+<p>The items below outline planned methodological and software extensions beyond UNDULA v0.8.0; see the <a href="../api/">API Reference</a> for current functionality.</p>
+<h2 id="planned-extensions">Planned extensions<a class="headerlink" href="#planned-extensions" title="Permanent link">&para;</a></h2>
 <ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Multi-epoch light curves and joint localization.</strong> Refine the transient position across science visits. Combine native-pixel measurements within and across epochs, accounting for cross-exposure and cross-epoch covariance.</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Correlated Level-2 noise.</strong> Extend the input noise model beyond <code>DiagonalNoise</code> to account for short-range background correlations in calibrated inputs. Propagate those correlations through fitting, whitening and photometry.</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Chromatic PSFs.</strong> Model how source colors change the effective response across a broadband scene.</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Roman WFI Level-2 calibration.</strong> Account for jitter, cross-roll astrometric trends, foreground proper motion and spatial ePSF variation on corner detectors. Standardize H4RG data-quality masks.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Multi-epoch light curves and joint localization.</strong> Jointly determine the transient position and combine native-pixel flux measurements within each epoch and across an entire light curve, accounting for cross-exposure and cross-epoch covariances.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Correlated input pixel noise.</strong> Extend the input noise model beyond diagonal pixel variances (<code>DiagonalNoise</code>) to propagate interpixel capacitance and short-range Level-2 background correlations through scene fitting, whitening, and photometry.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Chromatic PSFs.</strong> Relax the single fiducial static-scene spectrum assumption to account for spatially varying source colors across broadband observations.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Standalone linear coaddition helpers.</strong> Expose convenience wrappers for rendering a reference-only static-scene fit directly onto a prescribed output grid and target ePSF without pixel resampling.</li>
 </ul>
-<h2 id="software-and-diagnostics">Software and diagnostics<a class="headerlink" href="#software-and-diagnostics" title="Permanent link">&para;</a></h2>
+<h2 id="completed-in-v080">Completed in v0.8.0<a class="headerlink" href="#completed-in-v080" title="Permanent link">&para;</a></h2>
 <ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled/><span class="task-list-indicator"></span></label> <strong>Unsampled sky modes.</strong> Show which Fourier modes a reference set leaves unconstrained and how a rotation or shift can expose those modes on the science detector.</li>
-</ul>
-<h2 id="completed-milestones">Completed milestones<a class="headerlink" href="#completed-milestones" title="Permanent link">&para;</a></h2>
-<ul class="task-list">
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> <strong>Matrix-free solver.</strong> Double-precision CPU and GPU scene fits, local whitening, covariance-aware photometry and Monte Carlo diagnostics.</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> <strong>Public interfaces.</strong> <a href="../api/#architecture-and-module-map">FITS and array workflows</a> with paper-aligned names and defaults.</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> <strong>Roman and JWST examples.</strong> <a href="../tutorials/">Four notebooks and a command-line runner</a> with data archives, CPU defaults and GPU settings for the paper tiles.</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> <strong>Parallel preparation.</strong> Threaded PSF response compilation, reduced working memory and reuse of compiled responses.</li>
-<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> <strong>Mask and position checks.</strong> <a href="../new/">Recent releases</a> propagate explicit output masks into diagnostics and enforce joint-fit position protection.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> <strong>Matrix-free native-pixel solver.</strong> Double-precision GPU and multi-threaded CPU scene fitting, sliding-window local-stationary whitening, covariance-aware linear photometry, and Monte Carlo diagnostics.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> <strong>Level-2 workflow and modular Python API.</strong> End-to-end <a href="../api/">calibrated FITS workflow and in-memory array API</a> with paper-aligned public interfaces, explicit output-mask propagation, and joint-fit position protection.</li>
+<li class="task-list-item"><label class="task-list-control"><input type="checkbox" disabled checked/><span class="task-list-indicator"></span></label> <strong>Simulated Roman WFI and real JWST/NIRCam benchmarks.</strong> <a href="../tutorials/">Four reproducible notebooks and CLI runner</a> with <code>undula-data</code> release archives, out-of-the-box CPU installation, and parallel PSF response compilation.</li>
 </ul>
 
 

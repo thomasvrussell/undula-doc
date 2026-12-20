@@ -2087,7 +2087,7 @@
 </tbody>
 </table>
 <h3 id="stpsf-inputs">STPSF inputs<a class="headerlink" href="#stpsf-inputs" title="Permanent link">&para;</a></h3>
-<p>Supply precomputed PSF stamps or grids to the fit. <code>STPSF_CHECKED_VERSIONS</code> lists <code>2.3.0</code> and <code>2.3.1</code>. Use <code>check_stpsf_version</code> and <a href="../issue/#stpsf-version-consistency">match the simulation and kernel versions</a> for Roman WFI.</p>
+<p>Supply precomputed PSF stamps or grids to the fit. <code>STPSF_CHECKED_VERSIONS</code> lists <code>("2.1.0", "2.3.0", "2.3.1")</code> for NIRCam and <code>("2.3.0", "2.3.1")</code> for Roman WFI. Use <code>check_stpsf_version</code> and <a href="../issue/#stpsf-version-consistency">match the simulation and kernel versions</a> for Roman WFI.</p>
 <table>
 <thead>
 <tr>
@@ -2111,7 +2111,7 @@
 </tbody>
 </table>
 <h3 id="response-preparation">Response preparation<a class="headerlink" href="#response-preparation" title="Permanent link">&para;</a></h3>
-<p><code>prepare_response</code> compiles a <code>PreparedResponse</code> for reuse. In <code>undula.io.prepared</code>, use <code>write_prepared_response</code> to save it, <code>is_prepared_response</code> to identify a prepared input, and <code>read_prepared_response</code> and <code>validate_prepared_response</code> to reload and check it. Reuse requires the corresponding exposure and tile geometry.</p>
+<p><code>prepare_response</code> packages oversampled effective PSF stamps and their detector positions into a <code>PreparedResponse</code> so PSF generation does not need to be repeated. In <code>undula.io.prepared</code>, use <code>write_prepared_response</code> to save it, <code>is_prepared_response</code> to identify a prepared input, and <code>read_prepared_response</code> and <code>validate_prepared_response</code> to reload and check it; tile-specific Fourier response compilation is then performed by <code>transfer.expansion()</code> and can be reused across runs sharing the same exposure and tile geometry.</p>
 <p>For centering and response checks, the public interface includes <code>first_moment</code>, <code>windowed_centroid</code>, <code>consistent_transfer</code> and <code>exact_centered_transfer</code>. <code>measure_wcs_offset_vector</code> and <code>WCSOffsetVector</code> describe offsets associated with the WCS position convention.</p>
 <h2 id="runtime-controls">Runtime controls<a class="headerlink" href="#runtime-controls" title="Permanent link">&para;</a></h2>
 <p>Set environment variables before starting Python. The values below describe the examples or a specific action.</p>

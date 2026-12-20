@@ -605,10 +605,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#the-native-detector-pixel" class="md-nav__link">
+  <a href="#native-detector-sampling" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The native detector pixel
+        Native detector sampling
       
     </span>
   </a>
@@ -616,10 +616,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#the-shared-tangent-plane" class="md-nav__link">
+  <a href="#exact-transport-to-the-shared-plane" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The shared tangent plane
+        Exact transport to the shared plane
       
     </span>
   </a>
@@ -627,10 +627,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#the-finite-fourier-sum" class="md-nav__link">
+  <a href="#finite-fourier-representation" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The finite Fourier sum
+        Finite Fourier representation
       
     </span>
   </a>
@@ -1099,10 +1099,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#the-native-detector-pixel" class="md-nav__link">
+  <a href="#native-detector-sampling" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The native detector pixel
+        Native detector sampling
       
     </span>
   </a>
@@ -1110,10 +1110,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#the-shared-tangent-plane" class="md-nav__link">
+  <a href="#exact-transport-to-the-shared-plane" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The shared tangent plane
+        Exact transport to the shared plane
       
     </span>
   </a>
@@ -1121,10 +1121,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#the-finite-fourier-sum" class="md-nav__link">
+  <a href="#finite-fourier-representation" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The finite Fourier sum
+        Finite Fourier representation
       
     </span>
   </a>
@@ -1150,13 +1150,9 @@
               <article class="md-content__inner md-typeset">
                 
   <div class="undula-cinema">
-    <div class="undula-series" role="region" aria-label="Interactive guide series progress">
-      <div class="undula-series__head">
-        <span class="undula-series__badge">Interactive Series &middot; In Progress</span>
-        <p>This visual guide is being released chapter by chapter. Chapter 1 is live below; additional chapters are in development.</p>
-      </div>
+    <div class="undula-series" role="navigation" aria-label="How It Works chapters">
       <ol class="undula-series__list">
-        <li class="is-live"><strong>1</strong> Native-Pixel Forward Model <span>Live</span></li>
+        <li class="is-live"><strong>1</strong> Native-Pixel Forward Model</li>
         <li><strong>2</strong> Science &amp; Triplet <span>Soon</span></li>
         <li><strong>3</strong> Reference-Only &amp; Joint <span>Soon</span></li>
         <li><strong>4</strong> Whitening &amp; Photometry <span>Soon</span></li>
@@ -1213,30 +1209,30 @@
 
     <div class="undula-guide">
 <h2 id="how-one-native-pixel-measures-the-sky">How one native pixel measures the sky<a class="headerlink" href="#how-one-native-pixel-measures-the-sky" title="Permanent link">&para;</a></h2>
-<p>Choose one of five Roman WFI F106 pixels near (590, 100). Follow its response across the three parts, then switch pixels to see which features of the sky contribute to each measurement.</p>
+<p>Select any of the five simulated Roman WFI F106 pixels near <code>(590, 100)</code> to trace its linear response from the detector grid to the shared-plane Fourier representation.</p>
 <div class="undula-parts">
 <section>
 <p><span class="undula-kicker">Part I · Steps 1–5</span></p>
-<h3 id="the-native-detector-pixel">The native detector pixel<a class="headerlink" href="#the-native-detector-pixel" title="Permanent link">&para;</a></h3>
-<p>Multiply the projected sky by the pixel response. The volume under this product gives the expected pixel value. Noise accounts for the difference between that expectation and the measured value.</p>
+<h3 id="native-detector-sampling">Native detector sampling<a class="headerlink" href="#native-detector-sampling" title="Permanent link">&para;</a></h3>
+<p>Each native pixel records the integral of the projected static sky weighted by its effective response kernel (combining the optical PSF, pixel integration, and charge diffusion), plus pixel noise.</p>
 <p><button type="button" data-step="1" hidden>Go to step 1 &uarr;</button></p>
 </section>
 <section>
 <p><span class="undula-kicker">Part II · Steps 6–9</span></p>
-<h3 id="the-shared-tangent-plane">The shared tangent plane<a class="headerlink" href="#the-shared-tangent-plane" title="Permanent link">&para;</a></h3>
-<p>Watch the sky and the response move to a common plane. The shapes change, but the integrated signal stays the same. This change of coordinates is exact and leaves the detector samples in place.</p>
+<h3 id="exact-transport-to-the-shared-plane">Exact transport to the shared plane<a class="headerlink" href="#exact-transport-to-the-shared-plane" title="Permanent link">&para;</a></h3>
+<p>Composing the exposure WCS with a gnomonic projection maps both the sky and the pixel response onto a common tangent plane by an exact change of coordinates, preserving the integrated signal without resampling.</p>
 <p><button type="button" data-step="6" hidden>Go to step 6 &uarr;</button></p>
 </section>
 <section>
 <p><span class="undula-kicker">Part III · Steps 10–14</span></p>
-<h3 id="the-finite-fourier-sum">The finite Fourier sum<a class="headerlink" href="#the-finite-fourier-sum" title="Permanent link">&para;</a></h3>
-<p>Apply the optical band limit and extend the tile periodically. Select a mode in the frequency disk to see how its sky coefficient and pixel response contribute to the sum over 10,845 retained modes.</p>
+<h3 id="finite-fourier-representation">Finite Fourier representation<a class="headerlink" href="#finite-fourier-representation" title="Permanent link">&para;</a></h3>
+<p>Because telescope optics impose a spatial-frequency cutoff, restricting the band-limited scene to a padded periodic tile replaces the continuous pixel response with a finite response vector over the 10,845 retained Fourier modes.</p>
 <p><button type="button" data-step="10" hidden>Go to step 10 &uarr;</button></p>
 </section>
 </div>
 <div class="undula-upcoming">
-<strong>More Chapters</strong>
-<span>Upcoming interactive chapters will cover the science exposure, reference-only and joint constructions, local whitening, and matrix-free solves.</span>
+<strong>Upcoming Chapters</strong>
+<span>Subsequent interactive chapters will cover the science exposure and template triplet, the reference-only and joint constructions, local-stationary whitening, and matrix-free computation.</span>
 <a href="../tutorials/#cpu-quickstart">Run the quickstart →</a>
 </div>
 </div>
