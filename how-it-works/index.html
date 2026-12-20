@@ -1174,6 +1174,16 @@
 
       // Local file URLs can isolate the two documents. The native controls
       // and both viewing modes work independently of these chapter shortcuts.
+      let liveFigure = null;
+      const unlockEvents = ["pointerdown", "pointerup", "click", "touchend", "keydown"];
+      function forwardAudioUnlock() {
+        if (!liveFigure || typeof liveFigure.unlockAudio !== "function") return;
+        if (liveFigure.unlockAudio()) {
+          for (const ev of unlockEvents) window.removeEventListener(ev, forwardAudioUnlock, true);
+        }
+      }
+      for (const ev of unlockEvents) window.addEventListener(ev, forwardAudioUnlock, true);
+
       function connectGuide() {
         let doc = null;
         let figure = null;
@@ -1184,11 +1194,13 @@
           doc = null;
           figure = null;
         }
+        liveFigure = figure;
         if (doc) doc.addEventListener("keydown", escapeFocus);
         for (const part of parts) {
           part.hidden = !figure;
           if (!figure) continue;
           part.onclick = () => {
+            if (typeof figure.unlockAudio === "function") figure.unlockAudio();
             figure.setStep(Number(part.dataset.step));
             stage.scrollIntoView({ block: "start" });
             focusFigure();
