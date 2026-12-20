@@ -444,87 +444,87 @@
     }
   </style>
 
-  <section class="undula-hero-container">
-    <div class="md-grid md-typeset">
-      <div class="undula-hero">
-        <div class="undula-hero__image">
-          <img src="assets/images/undula-hero.svg" alt="UNDULA emblem and wordmark" draggable="false">
-        </div>
-        <div class="undula-hero__content">
-          <h1>UNDULA</h1>
-          <p class="undula-hero__tagline">
-            Undersampled Native&#8209;pixel Differencing Using a Linear Algorithm
-          </p>
-          <p class="undula-hero__desc">
-            Bias-controlled difference imaging and high&#8209;precision transient photometry
-            on native detector pixels without resampling, built for <span class="undula-nowrap">Roman WFI,</span>
-            JWST/NIRCam, and other undersampled space&#8209;based observations in applications
-            such as <span class="undula-nowrap">supernova cosmology.</span>
-          </p>
-          <div class="undula-hero__actions">
-            <a href="tutorials/#cpu-quickstart" class="md-button md-button--primary">
-              Quickstart
-            </a>
-            <a href="overview/" class="md-button">
-              Overview
-            </a>
-            <a href="how-it-works/" class="md-button">
-              How It Works
-            </a>
-            <a href="https://github.com/thomasvrussell/undula" title="GitHub Repository" class="md-button">
-              GitHub
-            </a>
+  <div class="undula-landing">
+    <section class="undula-hero-container">
+      <div class="md-grid md-typeset">
+        <div class="undula-hero">
+          <div class="undula-hero__image">
+            <img src="assets/images/undula-hero.svg" alt="UNDULA emblem and wordmark" draggable="false">
+          </div>
+          <div class="undula-hero__content">
+            <h1>UNDULA</h1>
+            <p class="undula-hero__tagline">
+              Undersampled Native&#8209;pixel Differencing Using a Linear Algorithm
+            </p>
+            <p class="undula-hero__desc">
+              Bias-controlled difference imaging and high&#8209;precision transient photometry
+              on native detector pixels without resampling, built for <span class="undula-nowrap">Roman WFI,</span>
+              JWST/NIRCam, and other undersampled space&#8209;based observations in applications
+              such as <span class="undula-nowrap">supernova cosmology.</span>
+            </p>
+            <div class="undula-hero__actions">
+              <a href="tutorials/#cpu-quickstart" class="md-button md-button--primary">
+                Quickstart
+              </a>
+              <a href="overview/" class="md-button">
+                Overview
+              </a>
+              <a href="how-it-works/" class="md-button">
+                How It Works
+              </a>
+              <a href="https://github.com/thomasvrussell/undula" title="GitHub Repository" class="md-button">
+                GitHub
+              </a>
+            </div>
           </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section class="undula-highlights">
-    <div class="md-grid">
-      <div class="undula-pillars">
-        <div class="undula-pillar">
-          <span class="undula-pillar__num">01 &middot; Native&#8209;Pixel Differencing</span>
-          <h3 class="undula-pillar__title">Subtract Without Resampling</h3>
-          <p class="undula-pillar__body">
-            Fits a shared&#8209;plane Fourier static scene across exposures and renders it onto
-            native <span class="undula-nowrap">science pixels</span> for subtraction, accommodating
-            distortion, rolls, and <span class="undula-nowrap">varying ePSFs.</span>
-          </p>
+    <section class="undula-highlights">
+      <div class="md-grid">
+        <div class="undula-pillars">
+          <div class="undula-pillar">
+            <span class="undula-pillar__num">01 &middot; Native&#8209;Pixel Differencing</span>
+            <h3 class="undula-pillar__title">Subtract Without Resampling</h3>
+            <p class="undula-pillar__body">
+              Fits a static scene in a Fourier basis on a shared plane and renders it onto
+              native science pixels for subtraction, handling arbitrary pointings,
+              roll angles, field distortion, varying ePSFs, and transient&#8209;position uncertainty.
+            </p>
+          </div>
+          <div class="undula-pillar">
+            <span class="undula-pillar__num">02 &middot; Two Scene&#8209;Fit Constructions</span>
+            <h3 class="undula-pillar__title">Reference&#8209;Only &amp; Joint Fits</h3>
+            <p class="undula-pillar__body">
+              Fits the static scene from transient&#8209;free references without a prior position,
+              or incorporates science visits by projecting out the transient at a given position.
+            </p>
+          </div>
+          <div class="undula-pillar">
+            <span class="undula-pillar__num">03 &middot; Validated Precision &amp; Speed</span>
+            <h3 class="undula-pillar__title">Flux Bias Within 0.1%</h3>
+            <p class="undula-pillar__body">
+              Keeps flux bias within 0.1% with little S/N loss in simulated Roman supernova
+              tests, processing each 512&nbsp;&times;&nbsp;512 science tile in
+              <span class="undula-nowrap">50&ndash;96 s</span> on one A100&nbsp;GPU, with
+              difference images ready in <span class="undula-nowrap">20&ndash;41 s.</span>
+            </p>
+          </div>
         </div>
-        <div class="undula-pillar">
-          <span class="undula-pillar__num">02 &middot; Two Scene&#8209;Fit Constructions</span>
-          <h3 class="undula-pillar__title">Reference&#8209;Only &amp; Joint Fits</h3>
-          <p class="undula-pillar__body">
-            Fits the static scene from transient&#8209;free references without a prior position,
-            or incorporates science visits <span class="undula-nowrap">by projecting out</span>
-            <span class="undula-nowrap">the transient</span> at a given position.
-          </p>
-        </div>
-        <div class="undula-pillar">
-          <span class="undula-pillar__num">03 &middot; Validated Precision &amp; Speed</span>
-          <h3 class="undula-pillar__title">Flux Bias Within 0.1%</h3>
-          <p class="undula-pillar__body">
-            Keeps flux bias within 0.1% with <span class="undula-nowrap">little S/N loss</span>
-            <span class="undula-nowrap">in simulated</span> Roman supernova tests, running
-            multi&#8209;visit <span class="undula-nowrap">512 &times; 512</span> tiles
-            (up to <span class="undula-nowrap">14 exposures</span>) in
-            <span class="undula-nowrap">50&ndash;96 s</span> on <span class="undula-nowrap">one A100.</span>
-          </p>
+
+        <div class="undula-paper-strip">
+          <span class="undula-paper-strip__label">Reference</span>
+          <span class="undula-paper-strip__text">
+            Hu et al. (2026), <em>Bias-Controlled Difference Imaging for Undersampled Space-Based Observations</em>
+          </span>
+          <a href="citing/" class="undula-paper-strip__link">
+            Citation &amp; BibTeX &rarr;
+          </a>
         </div>
       </div>
-
-      <div class="undula-paper-strip">
-        <span class="undula-paper-strip__label">Reference</span>
-        <span class="undula-paper-strip__text">
-          Hu et al. (2026), <em>Bias-Controlled Difference Imaging for Undersampled Space-Based Observations</em>
-        </span>
-        <a href="citing/" class="undula-paper-strip__link">
-          Citation &amp; BibTeX &rarr;
-        </a>
-      </div>
-    </div>
-  </section>
+    </section>
+  </div>
 
       <main class="md-main" data-md-component="main">
         <div class="md-main__inner md-grid">
