@@ -1,161 +1,168 @@
-# Tutorials
+---
+hide:
+  - navigation
+---
 
-Run a Roman supernova measurement on a CPU, compare your result with the paper, then adapt the same procedure to a JWST exposure. All four examples use the full set of visits for the chosen case.
+# Tutorials
 
 ## Quickstart {#cpu-quickstart}
 
-From the root of the [UNDULA v0.8.0 checkout](installation.md#install-from-github), activate the environment and run the eight-reference Roman WFI F106 example.
+After [Installation](installation.md#install-from-github), run these commands from the root of your activated v0.8.0 checkout.
 
 ```bash
-python -m pip install -e .
-export OPENBLAS_NUM_THREADS=1
-export OMP_NUM_THREADS=1
-export UNDULA_CPU_THREADS=8
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 UNDULA_CPU_THREADS=8
 mkdir -p examples/data
-curl -fL https://github.com/thomasvrussell/undula-data/releases/download/v1.0.0/undula-example-roman_reference_only.tar.gz \
-  | tar -xz -C examples/data
+release=https://github.com/thomasvrussell/undula-data/releases/download/v1.0.0
+curl -fL "$release/undula-example-roman_reference_only.tar.gz" | tar -xz -C examples/data
 python examples/run_example.py roman_reference_only
 ```
 
-Look for **23.453 ± 0.033 AB mag**, measured-flux S/N **33.12** and retention **0.9461**. The saved CPU notebook took **51 s** on a 128 × 128 tile. It spent 5 s loading data and preparing ePSFs, 26 s compiling responses and 19 s in the core. The whitened difference was ready 6 s into the core. Independently rounded stages may differ from the total.
+Check for `fit converged True` and find the FITS products and `example_result.json` in `example_output/roman_reference_only_cpu_128/`. For reruns, pass `--out DIR` with a new or empty directory.
 
-The runner saves FITS products and `example_result.json` in `example_output/<case>_<backend>_<size>/`. Use `--out DIR` to choose another location.
+??? example "Show expected output · Roman F106 reference-only (CPU, 128 × 128)"
+
+    **23.453 ± 0.033 AB mag** · measured-flux S/N **33.12** · retention **0.9461**
+
+    The saved CPU run completed in **51 s** (**19 s** in the core). The terminal reports this single noisy realization, whereas evaluating the deterministic estimator on the noise-free twin gives **23.417 AB mag** (**23.42 AB mag** in [Figure 3](overview.md#simulated-roman-wfi-validation)).
+
+    `run_example.py` writes the FITS products and `example_result.json`; the notebook renders the four-panel view below.
+
+    [![Roman F106 reference-only fit showing the reference, science exposure, scene model and delivered difference.](assets/images/examples/roman_reference_only_field.png){ loading=lazy width=2918 height=896 }](assets/images/examples/roman_reference_only_field.png)
+
+    [Zoomed stamps and photometry](assets/images/examples/roman_reference_only_strip.png) · [Full notebook on GitHub](https://github.com/thomasvrussell/undula/blob/v0.8.0/examples/roman_reference_only.ipynb)
 
 ## Four example notebooks
 
-The [release examples](https://github.com/thomasvrussell/undula/tree/v0.8.0/examples) walk through the scene fit, subtraction, local whitening, photometry and diagnostics. Open the notebook corresponding to the instrument and fit you want to inspect.
+[Download the datasets](#downloading-all-four-example-datasets) before running an additional case. Each notebook and command defaults to a 128 × 128 CPU tile using all exposures for that case; expand any block below to inspect the expected measurements and difference image.
 
-| Notebook | Data and construction | Interface | Paper |
-| --- | --- | --- | --- |
-| [`roman_reference_only.ipynb`](https://github.com/thomasvrussell/undula/blob/v0.8.0/examples/roman_reference_only.ipynb) | Roman F106, reference epochs 1–8 and science epoch 13 | Python API | Figure 3a |
-| [`roman_joint.ipynb`](https://github.com/thomasvrussell/undula/blob/v0.8.0/examples/roman_joint.ipynb) | Roman F106, reference epoch 2 and science epochs 12–17 | Python API | Figure 3b |
-| [`jwst_reference_only.ipynb`](https://github.com/thomasvrussell/undula/blob/v0.8.0/examples/jwst_reference_only.ipynb) | NIRCam F090W, AT 2022aewf with 13 references | Level-2 workflow | Figure 5a |
-| [`jwst_joint.ipynb`](https://github.com/thomasvrussell/undula/blob/v0.8.0/examples/jwst_joint.ipynb) | NIRCam F090W, SN 2023adto with 1 reference and 12 science visits | Level-2 workflow | Figure 5a |
+### Roman WFI F106
 
-Since v0.7.7 the notebooks and runner default to the CPU. In each notebook's `Settings` cell, keep `BACKEND = "cpu"` for 128 × 128 or choose `BACKEND = "gpu"` for the paper's 512 × 512 tile. You can enable optional Monte Carlo diagnostics separately.
+The simulations use the [Modular Python API](api.md#core-array-interface) to measure a Type Ia supernova at epoch 13.
+
+**Reference-only** · [`roman_reference_only.ipynb`](https://github.com/thomasvrussell/undula/blob/v0.8.0/examples/roman_reference_only.ipynb) fits reference epochs 1–8. See the [quickstart command and expected output ↑](#cpu-quickstart).
+
+<span id="roman-joint">**Joint**</span> · [`roman_joint.ipynb`](https://github.com/thomasvrussell/undula/blob/v0.8.0/examples/roman_joint.ipynb) fits reference epoch 2 together with science epochs 12–17.
+
+```bash
+python examples/run_example.py roman_joint
+```
+
+??? example "Show expected output · Roman F106 joint (CPU, 128 × 128)"
+
+    **23.430 ± 0.040 AB mag** · measured-flux S/N **27.30** · retention **0.7599**
+
+    The saved run took **68 s** including **29 s** in the core. The noise-free twin gives **23.416 AB mag**.
+
+    [![Roman F106 joint fit showing the reference, science exposure, scene model and delivered difference.](assets/images/examples/roman_joint_field.png){ loading=lazy width=2918 height=896 }](assets/images/examples/roman_joint_field.png)
+
+    [Zoomed stamps and photometry](assets/images/examples/roman_joint_strip.png) · [Full notebook on GitHub](https://github.com/thomasvrussell/undula/blob/v0.8.0/examples/roman_joint.ipynb)
+
+### JWST/NIRCam F090W
+
+Both JADES cases use the [Level-2 workflow](api.md#level-2-fits-workflow) to read calibrated FITS cutouts.
+
+**Reference-only** · [`jwst_reference_only.ipynb`](https://github.com/thomasvrussell/undula/blob/v0.8.0/examples/jwst_reference_only.ipynb) measures AT 2022aewf in one science exposure using 13 references.
+
+```bash
+python examples/run_example.py jwst_reference_only
+```
+
+??? example "Show expected output · JWST F090W reference-only (CPU, 128 × 128)"
+
+    **28.089 ± 0.109 AB mag** · S/N **9.97** · retention **0.9498**
+
+    The saved run took **39 s** including **19 s** in the core, excluding the optional Monte Carlo variance map.
+
+    [![AT 2022aewf field showing the JADES reference, science exposure, scene model and delivered difference.](assets/images/examples/jwst_reference_only_field.png){ loading=lazy width=2918 height=896 }](assets/images/examples/jwst_reference_only_field.png)
+
+    [Zoomed stamps and photometry](assets/images/examples/jwst_reference_only_strip.png) · [Full notebook on GitHub](https://github.com/thomasvrussell/undula/blob/v0.8.0/examples/jwst_reference_only.ipynb)
+
+**Joint** · [`jwst_joint.ipynb`](https://github.com/thomasvrussell/undula/blob/v0.8.0/examples/jwst_joint.ipynb) measures SN 2023adto using one reference and 12 science exposures.
+
+```bash
+python examples/run_example.py jwst_joint
+```
+
+??? example "Show expected output · JWST F090W joint (CPU, 128 × 128)"
+
+    **28.452 ± 0.185 AB mag** · S/N **5.87** · retention **0.8458**
+
+    The saved run took **75 s** including **42 s** in the core, excluding leverage and the optional Monte Carlo variance map.
+
+    [![SN 2023adto field showing the JADES reference, science exposure, scene model and delivered difference.](assets/images/examples/jwst_joint_field.png){ loading=lazy width=2918 height=896 }](assets/images/examples/jwst_joint_field.png)
+
+    [Zoomed stamps and photometry](assets/images/examples/jwst_joint_strip.png) · [Full notebook on GitHub](https://github.com/thomasvrussell/undula/blob/v0.8.0/examples/jwst_joint.ipynb)
 
 ### Downloading all four example datasets
 
-The [`undula-data` v1.0.0 release](https://github.com/thomasvrussell/undula-data/releases/tag/v1.0.0) supplies one archive per case. To populate a fresh `examples/data/` directory, run the loop below. Omit `roman_reference_only` if you already ran the quickstart.
+Unpack the [`undula-data` v1.0.0 archives](https://github.com/thomasvrussell/undula-data/releases/tag/v1.0.0) into `examples/data/`. Omit `roman_reference_only` from the loop if you already ran the quickstart.
 
 ```bash
 mkdir -p examples/data
+release=https://github.com/thomasvrussell/undula-data/releases/download/v1.0.0
 for case in roman_reference_only roman_joint jwst_reference_only jwst_joint; do
-  curl -fL "https://github.com/thomasvrussell/undula-data/releases/download/v1.0.0/undula-example-$case.tar.gz" \
-    | tar -xz -C examples/data
+  curl -fL "$release/undula-example-$case.tar.gz" | tar -xz -C examples/data
 done
 ```
 
-If the release requires authentication, use your signed-in browser to download the archives and unpack them into `examples/data/`.
+If authentication is required, use a signed-in browser to download the archives and unpack them into `examples/data/`.
 
-=== "CPU · 256 × 256"
+### Larger tiles and GPU runs
 
-    Try a larger target-centered tile for the JWST reference-only example.
+Pass `--size` to adjust the tile side in pixels on either backend; for example, to run a 256 × 256 CPU tile:
 
-    ```bash
-    python examples/run_example.py jwst_reference_only --size 256
-    ```
+```bash
+python examples/run_example.py roman_reference_only --size 256
+```
 
-    On eight AMD EPYC 7763 cores, the delivered difference image was ready in 73 s and the core took 194 s including photometry. The separately rounded fit and whitening times were 19 s and 55 s. The measured magnitude was 28.089 ± 0.109 AB mag.
+With [CUDA 12 and the GPU extra](installation.md#install-from-github), `--backend gpu` defaults to the paper's 512 × 512 tile. In the notebook, set `BACKEND = "gpu"` in **Settings**.
 
-=== "GPU · 512 × 512"
+```bash
+python examples/run_example.py roman_reference_only --backend gpu
+```
 
-    With [CUDA 12 and the GPU extra](installation.md#install-from-github), run the Roman joint fit.
+### <span id="expected-measurements-and-core-runtimes">Measurements and CPU timings</span> {#cpu-timings}
 
-    ```bash
-    export OPENBLAS_NUM_THREADS=1
-    export UNDULA_GPU_MAX_TRANS=2
-    python examples/run_example.py roman_joint --backend gpu
-    ```
+??? info "Compare 128 × 128 CPU and 512 × 512 GPU measurements"
 
-    In [Figure 6](overview.md#runtime-on-gpu), this case takes 81 s to compile once on an A100. With cached responses the difference is ready in 30 s and the core takes 70 s. Optional diagnostics take another 73 s.
+    Both runs use the same exposures and noise realization. The CPU and GPU columns give AB magnitudes. **S/N** is for the GPU run. **Shift** is the absolute flux difference in units of the GPU run's uncertainty, calculated before rounding.
 
-### Expected measurements and core runtimes
+    | Case | CPU | GPU | S/N | Shift |
+    | --- | ---: | ---: | ---: | ---: |
+    | Roman reference-only | 23.453 ± 0.033 | 23.454 ± 0.033 | 33.1 | 0.003 σ |
+    | Roman joint | 23.430 ± 0.040 | 23.431 ± 0.040 | 27.3 | 0.010 σ |
+    | JWST reference-only | 28.089 ± 0.109 | 28.088 ± 0.109 | 10.0 | 0.007 σ |
+    | JWST joint | 28.452 ± 0.185 | 28.451 ± 0.185 | 5.9 | 0.008 σ |
 
-Compare the **same noise realization** across tile sizes. Both magnitude columns are in AB mag. The final column gives the absolute flux shift in units of the quoted uncertainty, using the unrounded measurements.
+    [Figure 3](overview.md#simulated-roman-wfi-validation) evaluates the Roman estimators on noise-free twins. It reports **23.42 ± 0.03 AB mag** for eight references and **23.42 ± 0.04 AB mag** for the joint fit.
 
-| Case | GPU, 512 × 512 | S/N | CPU, 128 × 128 | Shift |
-| --- | ---: | ---: | ---: | ---: |
-| Roman reference-only | 23.454 ± 0.033 | 33.1 | 23.453 ± 0.033 | 0.003 σ |
-| Roman joint | 23.431 ± 0.040 | 27.3 | 23.430 ± 0.040 | 0.010 σ |
-| JWST reference-only | 28.088 ± 0.109 | 10.0 | 28.089 ± 0.109 | 0.007 σ |
-| JWST joint | 28.451 ± 0.185 | 5.9 | 28.452 ± 0.185 | 0.008 σ |
+??? info "Saved CPU stage timings"
 
-!!! note "Why Figure 3 reports a different Roman magnitude"
+    These saved CPU notebook runs (v0.7.7–0.8.0) used 128 × 128 tiles and `UNDULA_CPU_THREADS=8` with about 2–4 GB of RAM. Stage times are rounded independently.
 
-    The Roman notebooks also evaluate the deterministic estimator on the noise-free twin. Figure 3 reports those estimates, 23.42 ± 0.03 AB mag (S/N 34.3, bias −0.08%) and 23.42 ± 0.04 AB mag (S/N 27.7, bias +0.04%). Use `config.json` for the full-precision detector scale and Fourier cutoff. Table 3 rounds them to 0.108″ and 1.40 cycles per unit.
-
-### CPU timings
-
-These are **saved v0.7.7 CPU outputs** for the v0.7.7–0.8.0 examples, using 128 × 128 tiles and `UNDULA_CPU_THREADS=8`. Allow about 2–4 GB of RAM and roughly 1–3 minutes on an eight-core laptop or workstation. Local timings will vary.
-
-| Case | Load and ePSF prep | Responses | Ready | Core | Total |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Roman reference-only | 5 s | 26 s | 6 s | 19 s | 51 s |
-| Roman joint | 7 s | 32 s | 8 s | 29 s | 68 s |
-| JWST reference-only | 4 s | 16 s | 4 s | 19 s | 39 s |
-| JWST joint | 5 s | 28 s | 8 s | 42 s | 75 s |
-
-**Ready** measures time from core initialization through whitening. **Core** includes photometry (19–42 s overall). **Total** adds loading, ePSF preparation and response compilation (39–75 s overall). These timings exclude leverage and MC maps. The [A100 benchmark](overview.md#runtime-on-gpu) uses larger tiles and a separate compilation clock.
-
-??? info "Inspect the CPU stages and optional diagnostics"
-
-    | Case | Init and fit | Whitening | Photometry | CPU S/N | Retention |
+    | Case | Prep | Build | Ready | Core | Total |
     | --- | ---: | ---: | ---: | ---: | ---: |
-    | Roman reference-only | 3 s | 3 s | 13 s | 33.12 | 0.9461 |
-    | Roman joint | 3 s | 5 s | 21 s | 27.30 | 0.7599 |
-    | JWST reference-only | 1 s | 3 s | 14 s | 9.97 | 0.9498 |
-    | JWST joint | 2 s | 6 s | 33 s | 5.87 | 0.8458 |
+    | Roman reference-only | 5 s | 26 s | 6 s | 19 s | 51 s |
+    | Roman joint | 7 s | 32 s | 8 s | 29 s | 68 s |
+    | JWST reference-only | 4 s | 16 s | 4 s | 19 s | 39 s |
+    | JWST joint | 5 s | 28 s | 8 s | 42 s | 75 s |
 
-    The saved JWST runs took an additional 22 s for the reference-only MC map, and 27 s for leverage plus 29 s for the joint MC map.
+    **Ready** measures time from core initialization through whitening. **Core** includes photometry. **Total** adds **Prep** (loading and ePSF preparation) and **Build** (response compilation). The [A100 benchmark](overview.md#runtime-on-gpu) times compilation separately.
+
+    The totals exclude optional diagnostics. In the JWST notebooks, the Monte Carlo variance maps took another 22 s for reference-only and 29 s for joint, with an additional 27 s for joint leverage.
 
 ## Two ways to call UNDULA
 
-Choose the input format first. The snippets use the path, grid, exposure and coordinate variables prepared in the corresponding notebooks.
+<div class="undula-paths" markdown="1">
 
-=== "Level-2 workflow"
+[**Level-2 workflow →** <span>Run end-to-end subtraction and photometry directly from calibrated FITS exposures and ePSF grids.</span>](api.md#level-2-fits-workflow)
 
-    For a JWST visit, give each `ExposureSpec` its ePSF grid. Supply the WCS grid and position convention used by your astrometric solution. This example illustrates a Gaussian-window centroid convention.
+[**Modular Python API →** <span>Compose the scene fit, local whitening, and covariance-aware photometry directly on arrays in memory.</span>](api.md#core-array-interface)
 
-    ```python
-    from undula.workflow import ExposureSpec, WorkflowConfig, run_reference_only
-
-    refs = [
-        ExposureSpec(path, epsf_grid=grid, wcs_epsf_grid=wcs_grid)
-        for path, grid, wcs_grid in reference_inputs
-    ]
-    target = ExposureSpec(
-        sci_path, epsf_grid=static_grid, transient_epsf_grid=sn_grid,
-        wcs_epsf_grid=science_wcs_grid,
-    )
-    cfg = WorkflowConfig(
-        ra=ra_center, dec=dec_center, L=256,
-        wcs_position_type="gaussian-window-centroid",
-    )
-    summary = run_reference_only(cfg, refs, target, out_dir="out_ref")
-    ```
-
-    Inspect `out_ref/summary.json` and the [selected FITS products](api.md#default-products). For a joint fit, [supply the protected coordinate and science visits](api.md#run-a-construction).
-
-=== "Modular Python API"
-
-    For a Roman simulation, build the modes, reference exposures and science exposure in memory. Fit the scene and keep the difference object for later noise propagation.
-
-    ```python
-    import undula
-
-    cfg = undula.SceneFitConfig(ridge=0.004, refine=1)
-    model = undula.fit_reference(modes, ref_exposures, cfg)
-    diff = undula.subtract(model, sci_exposure)
-    kernels = undula.sample_window_kernels(diff, xi_c=16, window=128, n_probe=5)
-    V = undula.WhiteningTransform(kernels)
-    delivered = undula.delivered_difference(diff, kernels)
-    ```
-
-    Continue with the [flux, variance and retention calculation](api.md#covariance-aware-photometry) using `diff`, `V` and `delivered`.
+</div>
 
 ## Practical tips
 
-- **Reuse pixel responses.** For repeated fits on the same exposure set and tile, [save and validate the compiled responses](api.md#response-preparation).
-- **Choose the delivered frame.** For forced photometry at a known position, `science_side_transformation="identity"` skips local whitening. Keep the covariance calculation in the same frame as the weights.
-- **Check saved weights.** Zero masked `NaN` values in `photometric_weight.fits` before calculating [retention or ensemble flux variance](api.md#detection-and-monte-carlo).
+- [Reuse compiled responses](api.md#response-preparation) for repeated fits on the same tile and exposure set.
+- For forced photometry at a known position, [skip whitening](api.md#local-whitening) with `science_side_transformation="identity"`. Keep the covariance and weights in the same frame.
+- Replace masked `NaN` values in `photometric_weight.fits` with zero before calculating [retention or ensemble flux variance](api.md#detection-and-monte-carlo).

@@ -4,9 +4,9 @@ Use these questions to choose a fit and interpret the result. For installation e
 
 ## Which construction should I use? {#when-should-i-use-the-reference-only-construction-vs-the-joint-construction}
 
-**Start with reference-only if you need to find the source.** The fit uses transient-free references, so no prior transient position is needed. Good dither or roll coverage helps constrain the sky.
+**Start with reference-only when no prior transient position is needed or available.** The fit uses only transient-free reference exposures, supporting both detection and photometry when dither or roll coverage constrains the static sky.
 
-**Use a joint fit when references are scarce and the position is known.** Science visits help constrain the scene. UNDULA protects the transient by projecting out its point-source template and two spatial derivatives on each visit. In the single-reference Roman test, this reduced the flux bias from +1.86% to +0.04%. [Compare the Figure 3 fits](overview.md#simulated-roman-wfi-validation).
+**Use the joint construction when references are scarce and a transient position is given.** Incorporating science exposures helps constrain the static scene while projecting out the point-source template and its first-order spatial derivatives on each visit to protect the transient. Even with a single reference exposure in the simulated Roman F106 test, the joint fit keeps systematic flux bias within 0.1% with little signal-to-noise loss, whereas PSF-matched drizzle baselines show several-percent biases. [Compare the Figure 3 fits](overview.md#simulated-roman-wfi-validation).
 
 ## What does bias-controlled mean? {#why-do-you-call-the-method-bias-controlled-rather-than-unbiased}
 

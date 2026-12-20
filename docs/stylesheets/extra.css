@@ -503,38 +503,108 @@
 
 .md-typeset table:not([class]) td[align="right"] { white-space: nowrap; }
 
-.md-typeset figure.undula-fig {
+/* Overview and quickstart open directly with a section heading. */
+.md-typeset #overview {
+  color: var(--undula-accent);
+  font-size: .75rem;
+  letter-spacing: .1em;
+  margin-bottom: .4rem;
+  text-transform: uppercase;
+}
+
+.md-typeset :is(#overview, #tutorials) + h2 {
+  border: 0;
+  margin-top: 0;
+  padding-top: 0;
+}
+
+.md-typeset :is(#overview, #tutorials) + h2::before { display: none; }
+.md-typeset #overview + h2 { font-size: 1.6rem; margin-bottom: .45rem; }
+.md-typeset #overview ~ p:not(.undula-fig) { margin-block: .5rem; }
+.md-typeset #overview ~ h2:not(:first-of-type) {
+  margin: 1rem 0 .45rem;
+  padding-top: .55rem;
+}
+
+/* Keep the tab contents in Markdown so Material can rewrite each image link. */
+.md-typeset #visual-highlights + .tabbed-set { margin: 0; }
+#visual-highlights + .tabbed-set .tabbed-labels > label { font-size: .73rem; }
+.js #visual-highlights + .tabbed-set .tabbed-labels::before { background: var(--undula-accent); }
+.md-typeset .undula-fig {
+  align-items: center;
   background: var(--undula-panel);
   border: 1px solid var(--undula-figure-border);
   border-radius: .6rem;
   box-shadow: var(--undula-card-shadow);
-  margin: 1.4rem 0 1.8rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: .5rem 0 0;
   overflow: hidden;
-  width: 100%;
+}
+
+.md-typeset .undula-fig > a,
+.md-typeset details.example img {
+  background: #fff;
+  cursor: zoom-in;
 }
 
 .md-typeset .undula-fig > a {
-  background: #fff;
-  cursor: zoom-in;
-  display: block;
-  padding: clamp(.3rem, 1vw, .7rem);
+  align-self: stretch;
+  display: grid;
+  padding: .5rem;
+  place-items: center;
 }
 
 .md-typeset .undula-fig > a:focus-visible { outline-offset: -3px; }
-.md-typeset .undula-fig img { display: block; height: auto; width: 100%; }
-.md-typeset .undula-fig figcaption {
-  border-top: 1px solid var(--undula-hairline);
-  color: var(--undula-muted);
-  font-size: .73rem;
-  font-style: normal;
-  line-height: 1.6;
-  margin: 0;
-  max-width: none;
-  padding: .8rem 1rem;
-  text-align: left;
+.md-typeset .undula-fig img {
+  display: block;
+  height: auto;
+  max-height: 18rem;
+  object-fit: contain;
+  width: 100%;
 }
 
-.md-typeset .undula-fig figcaption strong { color: var(--undula-accent); }
+.md-typeset .undula-fig > span {
+  color: var(--undula-muted);
+  font-size: .78rem;
+  padding: 1rem 1.2rem;
+}
+
+.undula-fig strong { color: var(--undula-heading); }
+.undula-fig .undula-kicker { display: block; margin-bottom: .4rem; }
+.undula-fig > span > a:last-child { display: block; font-weight: 700; margin-top: .65rem; }
+.undula-fig > span > span:last-child { display: block; margin-top: .55rem; }
+
+/* Tutorial commands and saved notebook outputs */
+.md-typeset #tutorials ~ .highlight pre code {
+  overflow-wrap: anywhere;
+  padding-right: 2rem;
+  white-space: pre-wrap;
+}
+
+.md-typeset #tutorials ~ details {
+  border-color: var(--undula-hairline);
+  border-left-color: var(--undula-accent);
+  margin: .8rem 0 1.2rem;
+}
+
+.md-typeset #tutorials ~ details > summary {
+  background: var(--undula-surface);
+  color: var(--undula-heading);
+}
+
+.md-typeset #tutorials ~ details > summary:is(:hover, :focus-visible) { background: var(--undula-tint); }
+.md-typeset #tutorials ~ details:focus-within { box-shadow: 0 0 0 .16rem var(--undula-hairline); }
+.md-typeset #tutorials ~ details > summary::before { background-color: var(--undula-accent); }
+.md-typeset #tutorials ~ details > summary::after { color: var(--undula-accent); }
+.md-typeset #tutorials ~ details.info table { display: table; }
+.md-typeset details.example img {
+  border: 1px solid var(--undula-figure-border);
+  border-radius: .35rem;
+  display: block;
+  height: auto;
+  width: 100%;
+}
 
 /* Small overviews and entry points */
 .undula-kicker {
@@ -545,7 +615,7 @@
   text-transform: uppercase;
 }
 
-.undula-metrics,
+.undula-choices,
 .undula-paths {
   display: grid;
   gap: .65rem;
@@ -553,7 +623,7 @@
   margin: 1.25rem 0;
 }
 
-.undula-metrics > div,
+.undula-choices > p,
 .undula-contact-card,
 .undula-paths > p {
   background: var(--undula-card-bg);
@@ -563,21 +633,20 @@
   margin: 0;
 }
 
-.undula-metrics > div {
+.md-typeset .undula-choices { margin: .75rem 0; }
+.md-typeset .undula-choices > p {
   color: var(--undula-muted);
-  font-size: .72rem;
-  line-height: 1.45;
+  display: flex;
+  flex-direction: column;
+  font-size: .75rem;
+  gap: .4rem;
+  margin: 0;
   padding: .85rem 1rem;
 }
 
-.undula-metrics strong {
-  color: var(--undula-accent);
-  display: block;
-  font-size: 1.35rem;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -.025em;
-  margin-bottom: .1rem;
-}
+.undula-choices > p > a { font-size: .9rem; }
+.undula-choices > p > span { margin-top: auto; }
+.undula-choices + p { font-size: .75rem; }
 
 .md-typeset .undula-paths > p { margin: 0; }
 .md-typeset .undula-paths a {
@@ -600,12 +669,12 @@
   display: flex;
   gap: 1rem;
   justify-content: space-between;
-  margin: 1.25rem 0;
-  padding: 1rem 1.1rem;
+  margin: .7rem 0;
+  padding: .65rem 1rem;
 }
 
 .md-typeset .undula-launch p { margin: 0; }
-.md-typeset .undula-launch strong { display: block; font-size: .95rem; }
+.md-typeset .undula-launch strong { display: block; font-size: .84rem; }
 .md-typeset .undula-launch .undula-kicker { color: #ffaf80; }
 .md-typeset .undula-launch a {
   background: #ffbf98;
@@ -638,17 +707,34 @@
   .md-typeset table:not([class]) :is(td, th) { padding: .5rem; }
   .md-typeset table:not([class]) td code { overflow-wrap: normal; }
   .md-content__inner.md-typeset > h2 { margin-top: 1.8rem; }
-  .md-typeset .undula-fig figcaption { padding: .7rem; }
+  .md-typeset .undula-fig,
+  .undula-choices { grid-template-columns: 1fr; }
+  .md-typeset .undula-fig > span { padding: .85rem; }
+  .md-typeset .undula-fig img { max-height: none; }
+  #visual-highlights + .tabbed-set .tabbed-labels > label {
+    flex: 1;
+    font-size: .69rem;
+    text-align: center;
+    text-wrap: balance;
+    white-space: normal;
+  }
+  #visual-highlights + .tabbed-set .tabbed-labels > label > a { padding-inline: .4rem; }
   .md-content__inner.md-typeset > .highlight { margin-inline: 0; }
   .md-typeset .highlight > pre > code { padding: .68rem; }
   .md-typeset .undula-launch { flex-wrap: wrap; gap: .6rem; }
 }
 
+@media screen and (max-width: 36em) {
+  .md-typeset #tutorials ~ details.info :is(th, td) {
+    font-size: clamp(.61rem, 3.4vw, .71rem);
+    min-width: 0;
+    padding: .45rem .18rem;
+  }
+  .md-typeset #tutorials ~ details.info td:last-child { white-space: nowrap; }
+}
+
 @media screen and (max-width: 30em) {
   .undula-paths { grid-template-columns: 1fr; }
-  .undula-metrics { gap: .4rem; }
-  .undula-metrics > div { padding: .6rem; font-size: .68rem; }
-  .undula-metrics strong { font-size: 1.1rem; }
   .md-content__inner.md-typeset > h2 { font-size: 1.12rem; }
   .md-content__inner.md-typeset > h1 + p { font-size: .83rem; }
   .md-typeset .undula-launch { padding: .85rem; }
@@ -961,9 +1047,18 @@
 @media screen and (max-width: 30em) {
   .undula-stage__bar { padding: .5rem .55rem; }
   .md-typeset .undula-stage__heading h1 { font-size: .81rem; }
-  .undula-stage__actions { gap: .4rem; justify-content: space-between; width: 100%; }
-  .md-typeset .undula-stage__actions :is(button, a) { font-size: .67rem; min-height: 2rem; }
-  .md-typeset .undula-stage__actions button { padding-inline: .45rem; }
+  .undula-stage__actions {
+    display: grid;
+    gap: .2rem;
+    grid-template-columns: repeat(2, 1fr);
+    width: 100%;
+  }
+  .md-typeset .undula-stage__actions :is(button, a) {
+    font-size: .67rem;
+    justify-content: center;
+    min-height: 2rem;
+  }
+  .md-typeset .undula-stage__actions button { grid-column: 1 / -1; }
   .undula-upcoming > * { flex-basis: 100%; }
 }
 

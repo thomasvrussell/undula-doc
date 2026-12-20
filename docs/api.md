@@ -194,10 +194,12 @@ diff = undula.subtract(model, sci_exposure)
 | `"scene-independent-whitening"` | `WhiteningTransform` | Reduce local background correlations for inspection and detection |
 | `"identity"` | `IdentityTransform` | Keep the native difference for covariance-aware forced photometry |
 
-`window_tiling` describes local windows with `WindowTiling`. `sample_window_kernels` probes the propagated covariance and returns `WindowKernels`. The following sampling settings illustrate the [Roman simulation example](tutorials.md#two-ways-to-call-undula).
+`window_tiling` describes local windows with `WindowTiling`. `sample_window_kernels` probes the propagated covariance and returns `WindowKernels`. The [Roman F106 notebooks](tutorials.md#roman-wfi-f106) use these sampling settings from `config.json`.
 
 ```python
-kernels = undula.sample_window_kernels(diff, xi_c=16, window=128, n_probe=5)
+kernels = undula.sample_window_kernels(
+    diff, xi_c=24, window=128, n_probe=2, tol=1e-3
+)
 V = undula.WhiteningTransform(kernels)
 delivered = undula.delivered_difference(diff, kernels)
 ```

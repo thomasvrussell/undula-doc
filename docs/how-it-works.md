@@ -56,7 +56,7 @@ Apply the optical band limit and extend the tile periodically. Select a mode in 
 <div class="undula-upcoming" markdown="span">
 **More Chapters**
 <span>Upcoming interactive chapters will cover the science exposure, reference-only and joint constructions, local whitening, and matrix-free solves.</span>
-[Read the overview →](overview.md#what-undula-does)
+[Run the quickstart →](tutorials.md#cpu-quickstart)
 </div>
 
 </div>
