@@ -17,13 +17,9 @@
     .md-main__inner {
       margin: 0;
     }
-    .md-content {
+    .md-content,
+    .md-main__inner .md-sidebar--secondary {
       display: none;
-    }
-    @media screen and (min-width: 60em) {
-      .md-sidebar--secondary {
-        display: none;
-      }
     }
     @media screen and (min-width: 76.25em) {
       .md-sidebar--primary {
@@ -41,10 +37,13 @@
         <div class="undula-hero__content">
           <h1>UNDULA</h1>
           <p class="undula-hero__tagline">
-            <strong>Undersampled Native-pixel Differencing Using a Linear Algorithm</strong>
+            Undersampled Native&#8209;pixel Differencing Using a Linear Algorithm
           </p>
           <p class="undula-hero__desc">
-            Bias-controlled difference imaging and high-precision transient photometry on native detector pixels without resampling, built for Roman WFI, JWST/NIRCam, and other undersampled space-based observations in applications such as supernova cosmology.
+            Bias-controlled difference imaging and high&#8209;precision transient photometry
+            on native detector pixels without resampling, built for <span class="undula-nowrap">Roman WFI,</span>
+            JWST/NIRCam, and other undersampled space&#8209;based observations in applications
+            such as <span class="undula-nowrap">supernova cosmology.</span>
           </p>
           <div class="undula-hero__actions">
             <a href="{{ ('tutorials/' if config.use_directory_urls else 'tutorials.html') | url }}#cpu-quickstart" class="md-button md-button--primary">
@@ -69,24 +68,32 @@
     <div class="md-grid">
       <div class="undula-pillars">
         <div class="undula-pillar">
-          <span class="undula-pillar__num">01 &middot; Native&#8209;Pixel Formulation</span>
-          <h3 class="undula-pillar__title">No Image Resampling</h3>
+          <span class="undula-pillar__num">01 &middot; Native&#8209;Pixel Differencing</span>
+          <h3 class="undula-pillar__title">Subtract Without Resampling</h3>
           <p class="undula-pillar__body">
-            Represents the static scene in a shared&#8209;plane Fourier basis, accommodating arbitrary pointings, roll angles, field distortion, and spatially <span class="undula-nowrap">varying ePSFs.</span>
+            Fits a shared&#8209;plane Fourier static scene across exposures and renders it onto
+            native <span class="undula-nowrap">science pixels</span> for subtraction, accommodating
+            distortion, rolls, and <span class="undula-nowrap">varying ePSFs.</span>
           </p>
         </div>
         <div class="undula-pillar">
-          <span class="undula-pillar__num">02 &middot; Two Linear Constructions</span>
+          <span class="undula-pillar__num">02 &middot; Two Scene&#8209;Fit Constructions</span>
           <h3 class="undula-pillar__title">Reference&#8209;Only &amp; Joint Fits</h3>
           <p class="undula-pillar__body">
-            Fits <span class="undula-nowrap">transient&#8209;free</span> references without a prior position, or adds science visits around a given position, yielding whitened differences and <span class="undula-nowrap">linear photometry.</span>
+            Fits the static scene from transient&#8209;free references without a prior position,
+            or incorporates science visits <span class="undula-nowrap">by projecting out</span>
+            <span class="undula-nowrap">the transient</span> at a given position.
           </p>
         </div>
         <div class="undula-pillar">
           <span class="undula-pillar__num">03 &middot; Validated Precision &amp; Speed</span>
           <h3 class="undula-pillar__title">Flux Bias Within 0.1%</h3>
           <p class="undula-pillar__body">
-            Achieves flux biases within 0.1% with little S/N loss in simulated Roman supernova tests, completing cached <span class="undula-nowrap">512 &times; 512</span> runs in <span class="undula-nowrap">50&ndash;96 s</span> on a <span class="undula-nowrap">single A100 GPU.</span>
+            Keeps flux bias within 0.1% with <span class="undula-nowrap">little S/N loss</span>
+            <span class="undula-nowrap">in simulated</span> Roman supernova tests, running
+            multi&#8209;visit <span class="undula-nowrap">512 &times; 512</span> tiles
+            (up to <span class="undula-nowrap">14 exposures</span>) in
+            <span class="undula-nowrap">50&ndash;96 s</span> on <span class="undula-nowrap">one A100.</span>
           </p>
         </div>
       </div>
