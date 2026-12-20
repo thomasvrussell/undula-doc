@@ -260,6 +260,29 @@
   }
 }
 
+@media screen and (min-width: 100em) and (min-height: 55em) {
+  .undula-hero {
+    gap: 1.5rem;
+    padding-block: 2.35rem 1rem;
+  }
+
+  .undula-hero__content {
+    display: flex;
+    flex: 0 1 31.5rem;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: min(36.8dvh, 17.4rem);
+  }
+
+  .undula-hero__image {
+    justify-content: flex-end;
+  }
+
+  .undula-hero__image img {
+    max-width: min(60dvh, 28.4rem);
+  }
+}
+
 /* --------------------------------------------------------------------------
    Landing page highlights
    -------------------------------------------------------------------------- */
@@ -397,8 +420,10 @@
 
 @media screen and (min-width: 60em) {
   .undula-highlights {
+    --undula-space: clamp(1rem, 8dvh - 2.25rem, 1.7rem);
     display: flex;
-    padding-block: clamp(1rem, 2.8dvh, 1.28rem) 1.72rem;
+    padding-block: calc(var(--undula-space) + .48rem)
+                   clamp(.7rem, calc(var(--undula-space) - .44rem), 1.1rem);
   }
 
   /* Keep the highlights band compact while anchoring the citation near the fold. */
@@ -420,8 +445,8 @@
   }
 
   .undula-paper-strip {
-    margin-top: clamp(.88rem, 2.45dvh, 1.12rem);
-    padding-top: clamp(.56rem, 1.55dvh, .72rem);
+    margin-top: calc(var(--undula-space) + .3rem);
+    padding-top: clamp(.64rem, calc(var(--undula-space) - .34rem), 1.14rem);
   }
 }
 
