@@ -401,20 +401,36 @@
   
   
   
-    
-    
-      <li class="md-tabs__item">
-        <a href="../new/" class="md-tabs__link">
-          
+    <li class="md-tabs__item">
+      <a href="../todo/" class="md-tabs__link">
+        
   
   
     
   
-  Project
+  Roadmap
 
-        </a>
-      </li>
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../contact/" class="md-tabs__link">
+        
+  
+  
     
+  
+  Contact
+
+      </a>
+    </li>
   
 
       
@@ -812,7 +828,7 @@
   <a href="#does-undula-call-stpsf-automatically" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Does UNDULA call STPSF automatically?
+        How does UNDULA interact with STPSF and other PSF models?
       
     </span>
   </a>
@@ -918,96 +934,6 @@
   
   
   
-    
-    
-      
-        
-      
-        
-      
-        
-      
-        
-      
-    
-    
-    
-      
-      
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_9" >
-        
-          
-          <label class="md-nav__link" for="__nav_9" id="__nav_9_label" tabindex="0">
-            
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    Project
-  
-
-    
-  </span>
-  
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_9_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_9">
-            <span class="md-nav__icon md-icon"></span>
-            
-  
-    Project
-  
-
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../new/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    What's New
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
     <li class="md-nav__item">
       <a href="../todo/" class="md-nav__link">
         
@@ -1028,38 +954,9 @@
     </li>
   
 
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../acknowledgements/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
     
-  
-    Acknowledgements
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
+      
+      
   
   
   
@@ -1081,14 +978,6 @@
   
 
       </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
     </li>
   
 
@@ -1178,7 +1067,7 @@
   <a href="#does-undula-call-stpsf-automatically" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Does UNDULA call STPSF automatically?
+        How does UNDULA interact with STPSF and other PSF models?
       
     </span>
   </a>
@@ -1238,17 +1127,19 @@
 \operatorname{Null}(A) \subseteq \operatorname{Null}(B),
 \tag{1}
 \]</div>
-<p>meaning that any sky mode invisible to the reference exposures also leaves no signal in the science exposure (in the joint construction, the analogous condition <span class="arithmatex">\(\operatorname{Null}(H_J) \subseteq \operatorname{Null}(B)\)</span> holds on the joint normal matrix <span class="arithmatex">\(H_J\)</span> formed after projecting out each visit's transient template triplet). In practice, ridge regularization with iterative refinement suppresses noise amplification from weakly constrained sky modes while keeping well-observed modes close to this zero-bias limit, making the practical estimator <strong>bias-controlled</strong> (achieving flux biases within 0.1% for the multiple-reference and single-reference joint Roman tests).</p>
+<p>meaning that any sky mode invisible to the reference exposures also leaves no signal in the science exposure. In the joint construction, the analogous condition <span class="arithmatex">\(\operatorname{Null}(H_J) \subseteq \operatorname{Null}(B)\)</span> holds on the joint normal matrix <span class="arithmatex">\(H_J\)</span> formed after projecting out each visit's transient template triplet.</p>
+<p>In practice, ridge regularization with iterative refinement suppresses noise amplification from weakly constrained sky modes while keeping well-observed modes close to this zero-bias limit, making the practical estimator <strong>bias-controlled</strong> and keeping flux biases within 0.1% across the multiple-reference and single-reference joint Roman tests.</p>
 <h2 id="does-undula-resample-exposures-onto-the-shared-plane">Does UNDULA resample exposures onto the shared plane?<a class="headerlink" href="#does-undula-resample-exposures-onto-the-shared-plane" title="Permanent link">&para;</a></h2>
-<p><strong>No.</strong> The shared tangent plane supplies coordinates for the latent static scene rather than a pixel grid: no exposure is resampled or interpolated onto it. UNDULA models each native detector pixel directly through its transformed linear response on that plane, accommodating arbitrary pointings, roll angles, nonlinear field distortion, and spatially varying ePSFs. Steps 6–9 of <a href="../how-it-works/">How It Works</a> illustrate how the integrated pixel signal remains invariant under this exact change of coordinates.</p>
+<p><strong>No.</strong> The shared tangent plane supplies coordinates for the latent static scene rather than a pixel grid: no exposure is resampled or interpolated onto it. UNDULA models each native detector pixel directly through its transformed linear response on that plane, accommodating arbitrary pointings, roll angles, nonlinear field distortion, and spatially varying ePSFs.</p>
 <h2 id="do-i-always-need-local-whitening-or-can-i-skip-it">Can I skip whitening?<a class="headerlink" href="#do-i-always-need-local-whitening-or-can-i-skip-it" title="Permanent link">&para;</a></h2>
 <p><strong>Yes, when only flux measurements are needed.</strong> UNDULA applies sliding-window local-stationary whitening by default (<code>science_side_transformation="scene-independent-whitening"</code>) to remove background pixel correlations for visual inspection, transient detection, and standalone external use, while also saving the unwhitened native difference. Because invertible whitening leaves the theoretical photometric information unchanged, users requiring only forced photometry at a given position can set <code>science_side_transformation="identity"</code> to run covariance-aware photometry directly on the native difference at lower computational cost.</p>
 <h2 id="how-does-undula-handle-small-errors-in-the-transient-position">How does UNDULA handle small errors in the transient position?<a class="headerlink" href="#how-does-undula-handle-small-errors-in-the-transient-position" title="Permanent link">&para;</a></h2>
-<p>Augmenting the point-source template at the adopted sky position with its two first-order spatial derivatives forms a <strong>template triplet</strong> that absorbs small centering offsets to first order, protecting both the joint static-scene fit and subsequent covariance-aware photometry against leading-order localization errors. Larger position offsets require refitting at an updated coordinate, and on joint-fit science exposures the <a href="../api/#covariance-aware-photometry">position guard</a> prevents unintended flux queries away from the protected position.</p>
-<h2 id="does-undula-call-stpsf-automatically">Does UNDULA call STPSF automatically?<a class="headerlink" href="#does-undula-call-stpsf-automatically" title="Permanent link">&para;</a></h2>
-<p><strong>No.</strong> UNDULA takes precomputed effective PSF grids or constant stamps as inputs, and provides <a href="../api/#stpsf-inputs">STPSF preparation helpers</a> to build oversampled effective PSF stamps on a detector-position grid for Roman WFI and JWST/NIRCam prior to fitting.</p>
+<p>Augmenting the point-source template at the adopted sky position with its two first-order spatial derivatives forms a <strong>template triplet</strong> that absorbs small centering offsets to first order, protecting both the joint static-scene fit and subsequent covariance-aware photometry against leading-order localization errors.</p>
+<p>Substantially larger position offsets may not be well captured by this first-order expansion and can go beyond the regime targeted by the current mathematical formulation. Because this first paper formulates difference imaging and photometry for a single science exposure given an externally supplied position, more optimal supernova localization for photometry, such as jointly determining the position across multiple science exposures, will be addressed in a companion paper.</p>
+<h2 id="does-undula-call-stpsf-automatically">How does UNDULA interact with STPSF and other PSF models?<a class="headerlink" href="#does-undula-call-stpsf-automatically" title="Permanent link">&para;</a></h2>
+<p>UNDULA isolates its core differencing and photometry framework from any specific PSF simulator: it does not directly depend on STPSF or rely on STPSF internals, taking precomputed effective PSF models as inputs instead. Because Roman WFI and JWST users commonly work with STPSF, UNDULA provides dedicated preparation helpers to build effective PSF inputs from STPSF, while remaining equally compatible with empirical PSFs or other externally supplied PSF models.</p>
 <h2 id="how-does-undula-relate-to-sfft">How does UNDULA relate to SFFT?<a class="headerlink" href="#how-does-undula-relate-to-sfft" title="Permanent link">&para;</a></h2>
-<p>Compared with GPU-accelerated differencing codes on registered images such as <a href="https://thomasvrussell.github.io/sfft-doc/">SFFT</a>, the current UNDULA implementation carries a higher computational cost per unit area because it models native pixels across exposures without resampling. For wide-field surveys requiring rapid turnaround, a practical two-stage workflow uses a fast conventional differencing code such as SFFT for initial wide-area candidate discovery, then applies UNDULA locally around high-priority or host-contaminated targets for low-artifact subtraction, accurate localization, and high-precision photometry.</p>
+<p>Compared with GPU-accelerated differencing codes on registered images such as <a href="https://thomasvrussell.github.io/sfft-doc/">SFFT</a>, the current UNDULA implementation carries a higher computational cost per unit area because it models native pixels across exposures without resampling. For wide-field surveys requiring rapid turnaround, one practical option is to use a fast conventional differencing code such as SFFT for initial wide-area candidate discovery, and then apply UNDULA locally around high-priority or host-contaminated targets for low-artifact subtraction and high-precision photometry.</p>
 <h2 id="can-i-use-undula-on-a-laptop-or-cpu-without-a-gpu">Can I run UNDULA on a CPU without a GPU?<a class="headerlink" href="#can-i-use-undula-on-a-laptop-or-cpu-without-a-gpu" title="Permanent link">&para;</a></h2>
 <p><strong>Yes.</strong> While UNDULA is primarily designed for GPU execution, a multi-threaded <a href="../installation/">CPU backend</a> powered by FINUFFT is included by default. The four <a href="../tutorials/#cpu-timings">128 × 128 example notebooks</a> run on 8 CPU threads in <strong>19–42 s</strong> for the core stages (<strong>39–75 s</strong> end-to-end including loading and response compilation) using about 2–4 GB of RAM, and a larger 256 × 256 JWST reference-only tile completed on eight AMD EPYC 7763 cores in 73 s to the whitened difference and 194 s through photometry. See the <a href="../overview/#runtime-on-gpu">512 × 512 A100 GPU benchmark</a> for full-tile timings.</p>
 
@@ -1377,6 +1268,8 @@
     
     
       <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../javascripts/lightbox.js"></script>
       
         <script src="../javascripts/mathjax.js"></script>
       
