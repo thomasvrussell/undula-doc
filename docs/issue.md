@@ -68,4 +68,4 @@ For joint-fit science visits, also verify that the requested source position was
 
 ## Reporting an issue
 
-Open an [UNDULA issue](https://github.com/thomasvrussell/undula/issues) with the installed version, backend, tile size, exposure counts and the smallest example that reproduces the problem. Include the error and relevant solver diagnostics. For other questions or feedback, see [Contact](contact.md).
+Open an [UNDULA issue](https://github.com/thomasvrussell/undula/issues) with the installed version, backend, tile size, exposure counts and the smallest example that reproduces the problem. Include the error and relevant solver diagnostics. For other questions or feedback, see [About](about.md).
