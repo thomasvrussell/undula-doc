@@ -429,7 +429,9 @@
           
             
               
-              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" hidden>
                 <div class="md-sidebar__scrollwrap">
                   <div class="md-sidebar__inner">
                     
@@ -567,10 +569,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#reference-only-and-joint-constructions" class="md-nav__link">
+  <a href="#visual-highlights" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Reference-only and joint constructions
+        Visual highlights
       
     </span>
   </a>
@@ -578,21 +580,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#simulated-roman-wfi-validation" class="md-nav__link">
+  <a href="#choosing-a-construction" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Simulated Roman WFI validation
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#real-jwstnircam-observations" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Real JWST/NIRCam observations
+        Choosing a construction
       
     </span>
   </a>
@@ -603,18 +594,7 @@
   <a href="#runtime-on-gpu" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Runtime on GPU
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#running-on-a-laptop-or-cpu-no-gpu-required" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Running on a laptop or CPU
+        Runtime &amp; hardware
       
     </span>
   </a>
@@ -1074,6 +1054,8 @@
             
             
               
+                
+              
               <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
                 <div class="md-sidebar__scrollwrap">
                   <div class="md-sidebar__inner">
@@ -1104,10 +1086,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#reference-only-and-joint-constructions" class="md-nav__link">
+  <a href="#visual-highlights" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Reference-only and joint constructions
+        Visual highlights
       
     </span>
   </a>
@@ -1115,21 +1097,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#simulated-roman-wfi-validation" class="md-nav__link">
+  <a href="#choosing-a-construction" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Simulated Roman WFI validation
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#real-jwstnircam-observations" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Real JWST/NIRCam observations
+        Choosing a construction
       
     </span>
   </a>
@@ -1140,18 +1111,7 @@
   <a href="#runtime-on-gpu" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Runtime on GPU
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#running-on-a-laptop-or-cpu-no-gpu-required" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Running on a laptop or CPU
+        Runtime &amp; hardware
       
     </span>
   </a>
@@ -1172,6 +1132,8 @@
               <article class="md-content__inner md-typeset">
                 
                   
+  
+
 
 
   
@@ -1179,292 +1141,57 @@
 
 
 <h1 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h1>
-<p><strong>UNDULA v0.8.0</strong> measures transient flux on native detector pixels. It predicts how the static sky would look in the science exposure, subtracts that prediction, and propagates the noise into the flux uncertainty.</p>
-<div class="undula-paths">
-<p><a href="../tutorials/#cpu-quickstart"><strong>Run the quickstart →</strong> <span>Install UNDULA and measure a simulated Roman supernova.</span></a></p>
-<p><a href="../api/"><strong>Choose a workflow →</strong> <span>Run directly on calibrated Level-2 exposures or call the modular Python API in memory.</span></a></p>
-</div>
 <h2 id="what-undula-does">What UNDULA does<a class="headerlink" href="#what-undula-does" title="Permanent link">&para;</a></h2>
-<p>A compact galaxy observed with an undersampled camera can look different after a shift of just a fraction of a pixel. A single convolution kernel on registered images may then leave a residual at the galaxy core, precisely where a faint supernova needs to be measured.</p>
-<p><strong>Undersampled Native-pixel Differencing Using a Linear Algorithm</strong> (<a href="../citing/">Hu et al. 2026</a>; from Latin <em>undula</em>, "little wave") describes the static sky with Fourier modes on a shared tangent plane. Each exposure samples that same sky through its own world coordinate system (WCS), pixel mask, and spatially varying effective point-spread function (ePSF). The tangent plane provides coordinates. The detector data stay on their native grids.</p>
+<p>In undersampled space-based observations such as <strong>Roman WFI</strong> and <strong>JWST/NIRCam</strong>, subpixel-phase effects and aliasing break the assumptions of image resampling and convolutional PSF matching, leaving host residuals and systematic photometric biases. <strong>UNDULA</strong> (<em>Undersampled Native-pixel Differencing Using a Linear Algorithm</em>; from Latin <em>undula</em>, "little wave") represents the static sky in a finite Fourier basis on a shared tangent plane, modeling each exposure directly on its native detector pixels through its own WCS, field distortion, pixel mask, and spatially varying effective PSF without resampling (<a href="../citing/">Hu et al. 2026</a>).</p>
+<p>Rendering the fitted scene onto native science pixels produces locally whitened difference images together with transient flux measurements via covariance-aware linear photometry. In wide-field surveys, fast GPU-accelerated differencing on registered images such as <a href="https://thomasvrussell.github.io/sfft-doc/">SFFT</a> can handle initial candidate discovery across the field, while UNDULA provides bias-controlled subtraction and precision photometry on local tiles around selected targets.</p>
 <div class="undula-launch">
 <p><span class="undula-kicker">How It Works · Chapter 1</span>
-<strong>The native-pixel forward model</strong></p>
-<p><a href="../how-it-works/">Explore all 14 steps →</a></p>
+<strong>Follow one native Roman pixel through the forward model</strong></p>
+<p><a href="../how-it-works/">Explore the 14 steps →</a></p>
 </div>
-<figure class="undula-fig">
-  <a href="../assets/images/fig_forward_model.png"><img alt="Figure 1 connects the native pixel integral, shared-plane response and Fourier sum." src="../assets/images/fig_forward_model.png" /></a>
-
-<figcaption><strong>Figure 1 · The forward model.</strong> Read down each column to see the sky multiplied by one pixel's response. Transport to the shared plane preserves the integral. Band limiting and periodic extension then give a finite Fourier model. Select any figure to enlarge it.</figcaption>
-</figure>
-<p>The expected value of reference pixel <span class="arithmatex">\(i\)</span> is the integral of the sky against that pixel's response. The first two lines describe the same measurement in different coordinates. The last line uses the finite Fourier model.</p>
-<div class="arithmatex">\[
-\begin{aligned}
-\mathbb{E}[R_i]
-  &amp;= \int_{\mathcal D_a} \kappa_i f_a \,\mathrm d^2\boldsymbol{u} \\
-  &amp;= \int_\Omega K_i f \,\mathrm d^2\boldsymbol{x} \\
-  &amp;\simeq \sum_{\alpha=1}^{M} A_{i\alpha} f^\alpha .
-\end{aligned}
-\tag{1}
-\]</div>
-<p>Each term pairs a sky coefficient <span class="arithmatex">\(f^\alpha\)</span> with the response <span class="arithmatex">\(A_{i\alpha}\)</span> of this particular pixel to that mode. In Steps 12–13 of <a href="../how-it-works/">How It Works</a>, select a mode to see its contribution.</p>
-<h2 id="reference-only-and-joint-constructions">Reference-only and joint constructions<a class="headerlink" href="#reference-only-and-joint-constructions" title="Permanent link">&para;</a></h2>
-<p>Choose the fit according to the available references and what you know about the transient position.</p>
-<table>
-<thead>
-<tr>
-<th>Decision</th>
-<th>Reference-only construction</th>
-<th>Joint construction</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Which exposures constrain the scene?</td>
-<td>Transient-free references</td>
-<td>References and science visits</td>
-</tr>
-<tr>
-<td>Is a position needed for the fit?</td>
-<td>No. Search or localize after subtraction.</td>
-<td>Yes. Adopt a coordinate before fitting.</td>
-</tr>
-<tr>
-<td>How is the transient protected?</td>
-<td>Science data stay out of the fit.</td>
-<td>Project out the point-source template and its two spatial derivatives on each science visit.</td>
-</tr>
-<tr>
-<td>When is it useful?</td>
-<td>Good dither or roll coverage, or an unknown position</td>
-<td>Scarce references and a known position</td>
-</tr>
-<tr>
-<td>Modular Python API</td>
-<td><code>fit_reference</code></td>
-<td><code>fit_joint</code></td>
-</tr>
-<tr>
-<td>Level-2 workflow</td>
-<td><code>run_reference_only</code></td>
-<td><code>run_joint</code></td>
-</tr>
-</tbody>
-</table>
-<p>The differencing operator depends on the responses and noise model, so it can be specified independently of the unknown scene. Let <span class="arithmatex">\(A\)</span> map sky coefficients to the fitted data and <span class="arithmatex">\(B\)</span> map them to the science pixels. In the exact unregularized limit, subtraction is unbiased for every admissible static sky if</p>
-<div class="arithmatex">\[
-\operatorname{Null}(A) \subseteq \operatorname{Null}(B).
-\tag{2}
-\]</div>
-<p>In other words, a sky pattern invisible to the fit must also be invisible in the science exposure. In practice, ridge regularization and iterative refinement limit the noise contribution from weakly constrained modes. This estimator is <strong>bias-controlled</strong>. See the <a href="../QA/">method Q &amp; A</a> for the role of whitening and position errors.</p>
-<h2 id="simulated-roman-wfi-validation">Simulated Roman WFI validation<a class="headerlink" href="#simulated-roman-wfi-validation" title="Permanent link">&para;</a></h2>
-<p>Figure 3 tests a Type Ia supernova near a compact host core in F106 at science epoch 13. The deterministic estimator uses the <strong>noise-free twin</strong> to isolate systematic flux bias. Both selected constructions keep that bias within 0.1% in these tests.</p>
-<div class="undula-metrics">
-  <div><strong>−0.08%</strong>Reference-only flux bias<br>8 references · S/N 34.3</div>
-  <div><strong>+0.04%</strong>Joint flux bias<br>1 reference + 6 science visits · S/N 27.7</div>
+<h2 id="visual-highlights"><span id="simulated-roman-wfi-validation"><span id="real-jwstnircam-observations">Visual highlights</span></span><a class="headerlink" href="#visual-highlights" title="Permanent link">&para;</a></h2>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="visual-highlights-roman-wfi--simulated-sn" name="__tabbed_1" type="radio" /><input id="visual-highlights-jwstnircam--real-jades" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="visual-highlights-roman-wfi--simulated-sn">Roman WFI · Simulated SN</label><label for="visual-highlights-jwstnircam--real-jades">JWST/NIRCam · Real JADES</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<p class="undula-fig"><a href="../assets/images/fig_roman_comparison.png"><img alt="Figure 3 compares host residuals from PSF-matched drizzle and the two UNDULA fits in Roman F106." height="1473" src="../assets/images/fig_roman_comparison.png" width="1773" /></a>
+<span><span class="undula-kicker">Figure 3 · Roman F106</span>
+Tested on a challenging Type Ia supernova near a compact host core in severely undersampled Roman WFI F106 simulations, both the reference-only construction with multiple references and the joint construction with one reference keep systematic flux bias <strong>within 0.1%</strong> with little signal-to-noise loss, whereas PSF-matched drizzle baselines show several-percent biases.
+<a href="../tutorials/#roman-wfi-f106">Run the Roman examples →</a></span></p>
 </div>
-
-<p>The two estimates are <strong>23.42 ± 0.03</strong> and <strong>23.42 ± 0.04 AB mag</strong>, respectively. With just one reference, the reference-only fit gives a +1.86% bias. Including the six science visits in the joint fit brings it down to +0.04%. The <a href="../tutorials/#expected-measurements-and-core-runtimes">notebook measurements</a> also show what happens in a single noisy realization.</p>
-<figure class="undula-fig">
-  <a href="../assets/images/fig_roman_comparison.png"><img alt="Figure 3 compares drizzle, reference-only and joint differences at the Roman supernova position." src="../assets/images/fig_roman_comparison.png" /></a>
-
-<figcaption><strong>Figure 3 · Roman WFI F106.</strong> The PSF-matched drizzle baseline gives flux biases of +3.68% with eight references and +5.03% with one. Compare the residual host structure in the noise-free column with the noisy difference images at left.</figcaption>
-</figure>
-<h2 id="real-jwstnircam-observations">Real JWST/NIRCam observations<a class="headerlink" href="#real-jwstnircam-observations" title="Permanent link">&para;</a></h2>
-<p>The JADES F090W examples start from native Level-2 exposures. The reference-only fit uses 13 references for AT 2022aewf. The joint fit uses one reference and 12 science exposures for SN 2023adto.</p>
-<table>
-<thead>
-<tr>
-<th>Transient</th>
-<th>Construction</th>
-<th style="text-align: right;">AB mag (512 × 512)</th>
-<th style="text-align: right;">S/N</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>AT 2022aewf</td>
-<td>Reference-only</td>
-<td style="text-align: right;">28.088 ± 0.109</td>
-<td style="text-align: right;">10.0</td>
-</tr>
-<tr>
-<td>SN 2023adto</td>
-<td>Joint</td>
-<td style="text-align: right;">28.451 ± 0.185</td>
-<td style="text-align: right;">5.9</td>
-</tr>
-</tbody>
-</table>
-<p>For SN 2023adto, the change in variance medians from using spatial cutouts shifts the flux by less than 0.003 σ and the uncertainty by less than 0.2% relative to full-detector inputs.</p>
-<figure class="undula-fig">
-  <a href="../assets/images/fig_jwst_application.png"><img alt="Figure 5 shows two JADES transients and residuals for five compact field sources." src="../assets/images/fig_jwst_application.png" /></a>
-
-<figcaption><strong>Figure 5 · JWST/NIRCam F090W.</strong> The top rows show the two transients before and after subtraction of the fitted point source. Below, five transient-free compact sources are ordered by decreasing half-light radius. No pixel in their residual maps exceeds 5σ.</figcaption>
-</figure>
-<h2 id="runtime-on-gpu">Runtime on GPU<a class="headerlink" href="#runtime-on-gpu" title="Permanent link">&para;</a></h2>
-<p>Figure 6 uses <strong>one NVIDIA A100 40 GB</strong>, double precision and <strong>512 × 512</strong> tiles with UNDULA <strong>v0.7.5–0.8.0</strong>. The matrix-free solver combines compressed pixel responses, nonuniform fast Fourier transforms and conjugate gradient solves.</p>
-<div class="undula-metrics">
-  <div><strong>18–81 s</strong>Compile responses once and cache them</div>
-  <div><strong>50–96 s</strong>Core run through photometry</div>
-  <div><strong>20–41 s</strong>Difference ready within the core run</div>
-  <div><strong>24–100 s</strong>Optional Monte Carlo diagnostics</div>
+<div class="tabbed-block">
+<p class="undula-fig"><a href="../assets/images/fig_jwst_application.png"><img alt="Figure 5 shows AT 2022aewf, SN 2023adto and residual maps for five compact JADES field sources." height="1844" src="../assets/images/fig_jwst_application.png" width="1512" /></a>
+<span><span class="undula-kicker">Figure 5 · JWST F090W</span>
+Applied directly to calibrated, severely undersampled JADES F090W Level-2 exposures, UNDULA cleanly subtracts the host light and measures transient fluxes for AT 2022aewf (reference-only, 13 references) and SN 2023adto (joint, 1 reference plus 12 science visits). Across five compact transient-free field sources, <strong>no residual pixel exceeds 5σ</strong>.
+<a href="../tutorials/#jwstnircam-f090w">Run the JWST examples →</a></span></p>
 </div>
-
-<p>The core clock starts with warm initialization. Scene fitting and whitening produce the delivered difference image. Photometry completes the core run. <strong>Ready</strong> is an elapsed time on that same clock. Add compilation only for uncached responses and Monte Carlo (MC) only when requested.</p>
-<table>
-<thead>
-<tr>
-<th>Figure 6 case</th>
-<th style="text-align: right;">Ridge</th>
-<th style="text-align: right;">Compile</th>
-<th style="text-align: right;">Ready</th>
-<th style="text-align: right;">Core</th>
-<th style="text-align: right;">MC</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Roman F106 · 8 references</td>
-<td style="text-align: right;">0.004</td>
-<td style="text-align: right;">60 s</td>
-<td style="text-align: right;">25 s</td>
-<td style="text-align: right;">52 s</td>
-<td style="text-align: right;">48 s</td>
-</tr>
-<tr>
-<td>Roman F106 · 1 reference</td>
-<td style="text-align: right;">0.0063</td>
-<td style="text-align: right;">18 s</td>
-<td style="text-align: right;">20 s</td>
-<td style="text-align: right;">50 s</td>
-<td style="text-align: right;">24 s</td>
-</tr>
-<tr>
-<td>Roman F106 · joint, 1 + 6</td>
-<td style="text-align: right;">0.0063</td>
-<td style="text-align: right;">81 s</td>
-<td style="text-align: right;">30 s</td>
-<td style="text-align: right;">70 s</td>
-<td style="text-align: right;">73 s</td>
-</tr>
-<tr>
-<td>JWST F090W · 13 references</td>
-<td style="text-align: right;">0.004</td>
-<td style="text-align: right;">43 s</td>
-<td style="text-align: right;">31 s</td>
-<td style="text-align: right;">61 s</td>
-<td style="text-align: right;">62 s</td>
-</tr>
-<tr>
-<td>JWST F090W · joint, 1 + 12</td>
-<td style="text-align: right;">0.0063</td>
-<td style="text-align: right;">70 s</td>
-<td style="text-align: right;">41 s</td>
-<td style="text-align: right;">96 s</td>
-<td style="text-align: right;">100 s</td>
-</tr>
-</tbody>
-</table>
-<p>The joint counts give references followed by science visits. MC includes a 24-draw variance map in each case and a 16-draw leverage estimate for joint fits. Times are rounded independently.</p>
-<details class="info">
-<summary>Inspect the A100 stages in seconds</summary>
-<p>The first three columns of timings end at the black tick in Figure 6. Photometry completes the core run. Only the joint fits include a leverage estimate.</p>
-<table>
-<thead>
-<tr>
-<th>Case</th>
-<th style="text-align: right;">Init</th>
-<th style="text-align: right;">Fit</th>
-<th style="text-align: right;">Whitening</th>
-<th style="text-align: right;">Photometry</th>
-<th style="text-align: right;">Leverage</th>
-<th style="text-align: right;">MC map</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Roman · 8 references</td>
-<td style="text-align: right;">5.9</td>
-<td style="text-align: right;">5.3</td>
-<td style="text-align: right;">13.7</td>
-<td style="text-align: right;">27.5</td>
-<td style="text-align: right;">N/A</td>
-<td style="text-align: right;">48</td>
-</tr>
-<tr>
-<td>Roman · 1 reference</td>
-<td style="text-align: right;">2.1</td>
-<td style="text-align: right;">5.2</td>
-<td style="text-align: right;">12.8</td>
-<td style="text-align: right;">29.6</td>
-<td style="text-align: right;">N/A</td>
-<td style="text-align: right;">24</td>
-</tr>
-<tr>
-<td>Roman · joint</td>
-<td style="text-align: right;">4.4</td>
-<td style="text-align: right;">9.7</td>
-<td style="text-align: right;">15.9</td>
-<td style="text-align: right;">40.0</td>
-<td style="text-align: right;">28</td>
-<td style="text-align: right;">44</td>
-</tr>
-<tr>
-<td>JWST · 13 references</td>
-<td style="text-align: right;">7.0</td>
-<td style="text-align: right;">5.2</td>
-<td style="text-align: right;">19.0</td>
-<td style="text-align: right;">30.0</td>
-<td style="text-align: right;">N/A</td>
-<td style="text-align: right;">62</td>
-</tr>
-<tr>
-<td>JWST · joint</td>
-<td style="text-align: right;">12.9</td>
-<td style="text-align: right;">5.0</td>
-<td style="text-align: right;">23.0</td>
-<td style="text-align: right;">55.5</td>
-<td style="text-align: right;">38</td>
-<td style="text-align: right;">62</td>
-</tr>
-</tbody>
-</table>
-</details>
-<figure class="undula-fig">
-  <a href="../assets/images/fig_runtime_benchmark.png"><img alt="Figure 6 compares response compilation, core stages and optional diagnostics on one A100." src="../assets/images/fig_runtime_benchmark.png" /></a>
-
-<figcaption><strong>Figure 6 · A100 timings at 512 × 512.</strong> The black tick in panel (b) marks the delivered difference image. The dark blue segment adds covariance-aware photometry. Panels (a) and (c) show the separate compilation and diagnostic costs.</figcaption>
-</figure>
-<h2 id="running-on-a-laptop-or-cpu-no-gpu-required">Running on a laptop or CPU<a class="headerlink" href="#running-on-a-laptop-or-cpu-no-gpu-required" title="Permanent link">&para;</a></h2>
-<p>The four <strong>v0.7.7–0.8.0</strong> examples default to <strong>128 × 128</strong> tiles with all exposures, eight CPU threads and about <strong>2–4 GB RAM</strong>. Saved notebook results span <strong>19–42 s</strong> for the core and <strong>39–75 s</strong> including loading, ePSF preparation and response builds. Optional diagnostics are separate. See the <a href="../tutorials/#cpu-timings">per-notebook timings</a>.</p>
-<p>Two separate checks on <strong>eight AMD EPYC 7763 cores</strong> provide context for setup and tile size.</p>
-<table>
-<thead>
-<tr>
-<th>Measurement</th>
-<th>Scope</th>
-<th>Result</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>v0.7.4 · 128 × 128</td>
-<td>PSF response builds only</td>
-<td>58–111 s and 3.2–4.1 GB peak RAM</td>
-</tr>
-<tr>
-<td>JWST · 256 × 256</td>
-<td>Reference-only, 13 references</td>
-<td>73 s to the whitened difference and 194 s through photometry</td>
-</tr>
-</tbody>
-</table>
-<p>For the larger JWST tile, the measured magnitude was 28.089 ± 0.109 AB mag. The <a href="../api/#level-2-fits-workflow">Level-2 workflow</a> defaults to <code>L=256</code>. For forced photometry alone, the <a href="../api/#local-whitening">identity transform</a> skips whitening.</p>
-<div class="admonition tip">
-<p class="admonition-title">Working across a wide field</p>
-<p>A fast registered-image method such as <a href="https://thomasvrussell.github.io/sfft-doc/">SFFT</a> can identify candidates across the survey. Run UNDULA on local tiles to inspect host residuals, refine positions and measure fluxes with their propagated uncertainties.</p>
 </div>
+</div>
+<h2 id="choosing-a-construction"><span id="reference-only-and-joint-constructions">Choosing a construction</span><a class="headerlink" href="#choosing-a-construction" title="Permanent link">&para;</a></h2>
+<div class="undula-choices">
+<p><a href="../tutorials/#cpu-quickstart"><strong>Reference-only →</strong></a>
+Fits the static scene solely from transient-free reference exposures without requiring a prior transient position, supporting both detection and photometry when reference dither or roll coverage constrains the sky.
+<span><a href="../api/#fit-and-subtract"><code>fit_reference</code></a> · <a href="../api/#run-a-construction"><code>run_reference_only</code></a></span></p>
+<p><a href="../tutorials/#roman-joint"><strong>Joint →</strong></a>
+Incorporates science exposures alongside scarce references by projecting out the point-source template and its first-order spatial derivatives around an adopted position, constraining the static sky even with a single reference visit.
+<span><a href="../api/#fit-and-subtract"><code>fit_joint</code></a> · <a href="../api/#run-a-construction"><code>run_joint</code></a></span></p>
+</div>
+<p>See the <a href="../QA/">Q &amp; A</a> for the exact zero-bias condition in the unregularized limit and when local whitening can be bypassed for forced photometry.</p>
+<h2 id="runtime-on-gpu"><span id="running-on-a-laptop-or-cpu-no-gpu-required">Runtime &amp; hardware</span><a class="headerlink" href="#runtime-on-gpu" title="Permanent link">&para;</a></h2>
+<p class="undula-fig"><a href="../assets/images/fig_runtime_benchmark.png"><img alt="Figure 6 separates one-time compilation, core processing and optional diagnostics for five A100 runs." height="1034" loading="lazy" src="../assets/images/fig_runtime_benchmark.png" width="1776" /></a>
+<span><span class="undula-kicker">Figure 6 · GPU &amp; CPU performance</span>
+Through a matrix-free NUFFT and conjugate-gradient formulation on <strong>one NVIDIA A100</strong>, 512 × 512 tiles compile pixel responses once in <strong>18–81 s</strong> and complete a core run through covariance-aware photometry in <strong>50–96 s</strong>, with the whitened difference ready in <strong>20–41 s</strong>.
+<span>A multi-threaded <a href="../installation/">CPU backend</a> is also included by default: the four <a href="../tutorials/#cpu-timings">128 × 128 example tiles</a> complete the core run in <strong>19–42 s</strong> (<strong>39–75 s</strong> end-to-end with setup) on 8 CPU threads using about 2–4 GB of RAM.</span></span></p>
+<script>
+  (() => {
+    const tabs = document.querySelectorAll("#visual-highlights + .tabbed-set > input");
+    function showLinkedFigure() {
+      if (location.hash === "#simulated-roman-wfi-validation") tabs[0]?.click();
+      if (location.hash === "#real-jwstnircam-observations") tabs[1]?.click();
+    }
+    window.addEventListener("DOMContentLoaded", showLinkedFigure);
+    window.addEventListener("hashchange", showLinkedFigure);
+  })();
+</script>
 
 
 
@@ -1472,8 +1199,13 @@
 
 
 
+  
+  
 
 
+
+
+  
 
 
 
@@ -1498,6 +1230,8 @@
         <footer class="md-footer">
   
     
+      
+        
       
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         

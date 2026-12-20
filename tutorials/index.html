@@ -429,7 +429,9 @@
           
             
               
-              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" hidden>
                 <div class="md-sidebar__scrollwrap">
                   <div class="md-sidebar__inner">
                     
@@ -660,6 +662,28 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#roman-wfi-f106" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Roman WFI F106
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#jwstnircam-f090w" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        JWST/NIRCam F090W
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#downloading-all-four-example-datasets" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -671,10 +695,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#expected-measurements-and-core-runtimes" class="md-nav__link">
+  <a href="#larger-tiles-and-gpu-runs" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Expected measurements and core runtimes
+        Larger tiles and GPU runs
       
     </span>
   </a>
@@ -685,7 +709,7 @@
   <a href="#cpu-timings" class="md-nav__link">
     <span class="md-ellipsis">
       
-        CPU timings
+        Measurements and CPU timings
       
     </span>
   </a>
@@ -1091,6 +1115,8 @@
             
             
               
+                
+              
               <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
                 <div class="md-sidebar__scrollwrap">
                   <div class="md-sidebar__inner">
@@ -1133,6 +1159,28 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#roman-wfi-f106" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Roman WFI F106
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#jwstnircam-f090w" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        JWST/NIRCam F090W
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#downloading-all-four-example-datasets" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1144,10 +1192,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#expected-measurements-and-core-runtimes" class="md-nav__link">
+  <a href="#larger-tiles-and-gpu-runs" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Expected measurements and core runtimes
+        Larger tiles and GPU runs
       
     </span>
   </a>
@@ -1158,7 +1206,7 @@
   <a href="#cpu-timings" class="md-nav__link">
     <span class="md-ellipsis">
       
-        CPU timings
+        Measurements and CPU timings
       
     </span>
   </a>
@@ -1206,6 +1254,8 @@
               <article class="md-content__inner md-typeset">
                 
                   
+  
+
 
 
   
@@ -1213,141 +1263,132 @@
 
 
 <h1 id="tutorials">Tutorials<a class="headerlink" href="#tutorials" title="Permanent link">&para;</a></h1>
-<p>Run a Roman supernova measurement on a CPU, compare your result with the paper, then adapt the same procedure to a JWST exposure. All four examples use the full set of visits for the chosen case.</p>
 <h2 id="cpu-quickstart">Quickstart<a class="headerlink" href="#cpu-quickstart" title="Permanent link">&para;</a></h2>
-<p>From the root of the <a href="../installation/#install-from-github">UNDULA v0.8.0 checkout</a>, activate the environment and run the eight-reference Roman WFI F106 example.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span>.
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">export</span><span class="w"> </span><span class="nv">OPENBLAS_NUM_THREADS</span><span class="o">=</span><span class="m">1</span>
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">export</span><span class="w"> </span><span class="nv">OMP_NUM_THREADS</span><span class="o">=</span><span class="m">1</span>
-</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nb">export</span><span class="w"> </span><span class="nv">UNDULA_CPU_THREADS</span><span class="o">=</span><span class="m">8</span>
-</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>mkdir<span class="w"> </span>-p<span class="w"> </span>examples/data
-</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>curl<span class="w"> </span>-fL<span class="w"> </span>https://github.com/thomasvrussell/undula-data/releases/download/v1.0.0/undula-example-roman_reference_only.tar.gz<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>tar<span class="w"> </span>-xz<span class="w"> </span>-C<span class="w"> </span>examples/data
-</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>python<span class="w"> </span>examples/run_example.py<span class="w"> </span>roman_reference_only
+<p>After <a href="../installation/#install-from-github">Installation</a>, run these commands from the root of your activated v0.8.0 checkout.</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">OPENBLAS_NUM_THREADS</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="nv">OMP_NUM_THREADS</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="nv">UNDULA_CPU_THREADS</span><span class="o">=</span><span class="m">8</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>mkdir<span class="w"> </span>-p<span class="w"> </span>examples/data
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nv">release</span><span class="o">=</span>https://github.com/thomasvrussell/undula-data/releases/download/v1.0.0
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>curl<span class="w"> </span>-fL<span class="w"> </span><span class="s2">"</span><span class="nv">$release</span><span class="s2">/undula-example-roman_reference_only.tar.gz"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tar<span class="w"> </span>-xz<span class="w"> </span>-C<span class="w"> </span>examples/data
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>python<span class="w"> </span>examples/run_example.py<span class="w"> </span>roman_reference_only
 </span></code></pre></div>
-<p>Look for <strong>23.453 ± 0.033 AB mag</strong>, measured-flux S/N <strong>33.12</strong> and retention <strong>0.9461</strong>. The saved CPU notebook took <strong>51 s</strong> on a 128 × 128 tile. It spent 5 s loading data and preparing ePSFs, 26 s compiling responses and 19 s in the core. The whitened difference was ready 6 s into the core. Independently rounded stages may differ from the total.</p>
-<p>The runner saves FITS products and <code>example_result.json</code> in <code>example_output/&lt;case&gt;_&lt;backend&gt;_&lt;size&gt;/</code>. Use <code>--out DIR</code> to choose another location.</p>
+<p>Check for <code>fit converged True</code> and find the FITS products and <code>example_result.json</code> in <code>example_output/roman_reference_only_cpu_128/</code>. For reruns, pass <code>--out DIR</code> with a new or empty directory.</p>
+<details class="example">
+<summary>Show expected output · Roman F106 reference-only (CPU, 128 × 128)</summary>
+<p><strong>23.453 ± 0.033 AB mag</strong> · measured-flux S/N <strong>33.12</strong> · retention <strong>0.9461</strong></p>
+<p>The saved CPU run completed in <strong>51 s</strong> (<strong>19 s</strong> in the core). The terminal reports this single noisy realization, whereas evaluating the deterministic estimator on the noise-free twin gives <strong>23.417 AB mag</strong> (<strong>23.42 AB mag</strong> in <a href="../overview/#simulated-roman-wfi-validation">Figure 3</a>).</p>
+<p><code>run_example.py</code> writes the FITS products and <code>example_result.json</code>; the notebook renders the four-panel view below.</p>
+<p><a href="../assets/images/examples/roman_reference_only_field.png"><img alt="Roman F106 reference-only fit showing the reference, science exposure, scene model and delivered difference." height="896" loading="lazy" src="../assets/images/examples/roman_reference_only_field.png" width="2918" /></a></p>
+<p><a href="../assets/images/examples/roman_reference_only_strip.png">Zoomed stamps and photometry</a> · <a href="https://github.com/thomasvrussell/undula/blob/v0.8.0/examples/roman_reference_only.ipynb">Full notebook on GitHub</a></p>
+</details>
 <h2 id="four-example-notebooks">Four example notebooks<a class="headerlink" href="#four-example-notebooks" title="Permanent link">&para;</a></h2>
-<p>The <a href="https://github.com/thomasvrussell/undula/tree/v0.8.0/examples">release examples</a> walk through the scene fit, subtraction, local whitening, photometry and diagnostics. Open the notebook corresponding to the instrument and fit you want to inspect.</p>
-<table>
-<thead>
-<tr>
-<th>Notebook</th>
-<th>Data and construction</th>
-<th>Interface</th>
-<th>Paper</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><a href="https://github.com/thomasvrussell/undula/blob/v0.8.0/examples/roman_reference_only.ipynb"><code>roman_reference_only.ipynb</code></a></td>
-<td>Roman F106, reference epochs 1–8 and science epoch 13</td>
-<td>Python API</td>
-<td>Figure 3a</td>
-</tr>
-<tr>
-<td><a href="https://github.com/thomasvrussell/undula/blob/v0.8.0/examples/roman_joint.ipynb"><code>roman_joint.ipynb</code></a></td>
-<td>Roman F106, reference epoch 2 and science epochs 12–17</td>
-<td>Python API</td>
-<td>Figure 3b</td>
-</tr>
-<tr>
-<td><a href="https://github.com/thomasvrussell/undula/blob/v0.8.0/examples/jwst_reference_only.ipynb"><code>jwst_reference_only.ipynb</code></a></td>
-<td>NIRCam F090W, AT 2022aewf with 13 references</td>
-<td>Level-2 workflow</td>
-<td>Figure 5a</td>
-</tr>
-<tr>
-<td><a href="https://github.com/thomasvrussell/undula/blob/v0.8.0/examples/jwst_joint.ipynb"><code>jwst_joint.ipynb</code></a></td>
-<td>NIRCam F090W, SN 2023adto with 1 reference and 12 science visits</td>
-<td>Level-2 workflow</td>
-<td>Figure 5a</td>
-</tr>
-</tbody>
-</table>
-<p>Since v0.7.7 the notebooks and runner default to the CPU. In each notebook's <code>Settings</code> cell, keep <code>BACKEND = "cpu"</code> for 128 × 128 or choose <code>BACKEND = "gpu"</code> for the paper's 512 × 512 tile. You can enable optional Monte Carlo diagnostics separately.</p>
+<p><a href="#downloading-all-four-example-datasets">Download the datasets</a> before running an additional case. Each notebook and command defaults to a 128 × 128 CPU tile using all exposures for that case; expand any block below to inspect the expected measurements and difference image.</p>
+<h3 id="roman-wfi-f106">Roman WFI F106<a class="headerlink" href="#roman-wfi-f106" title="Permanent link">&para;</a></h3>
+<p>The simulations use the <a href="../api/#core-array-interface">Modular Python API</a> to measure a Type Ia supernova at epoch 13.</p>
+<p><strong>Reference-only</strong> · <a href="https://github.com/thomasvrussell/undula/blob/v0.8.0/examples/roman_reference_only.ipynb"><code>roman_reference_only.ipynb</code></a> fits reference epochs 1–8. See the <a href="#cpu-quickstart">quickstart command and expected output ↑</a>.</p>
+<p><span id="roman-joint"><strong>Joint</strong></span> · <a href="https://github.com/thomasvrussell/undula/blob/v0.8.0/examples/roman_joint.ipynb"><code>roman_joint.ipynb</code></a> fits reference epoch 2 together with science epochs 12–17.</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>python<span class="w"> </span>examples/run_example.py<span class="w"> </span>roman_joint
+</span></code></pre></div>
+<details class="example">
+<summary>Show expected output · Roman F106 joint (CPU, 128 × 128)</summary>
+<p><strong>23.430 ± 0.040 AB mag</strong> · measured-flux S/N <strong>27.30</strong> · retention <strong>0.7599</strong></p>
+<p>The saved run took <strong>68 s</strong> including <strong>29 s</strong> in the core. The noise-free twin gives <strong>23.416 AB mag</strong>.</p>
+<p><a href="../assets/images/examples/roman_joint_field.png"><img alt="Roman F106 joint fit showing the reference, science exposure, scene model and delivered difference." height="896" loading="lazy" src="../assets/images/examples/roman_joint_field.png" width="2918" /></a></p>
+<p><a href="../assets/images/examples/roman_joint_strip.png">Zoomed stamps and photometry</a> · <a href="https://github.com/thomasvrussell/undula/blob/v0.8.0/examples/roman_joint.ipynb">Full notebook on GitHub</a></p>
+</details>
+<h3 id="jwstnircam-f090w">JWST/NIRCam F090W<a class="headerlink" href="#jwstnircam-f090w" title="Permanent link">&para;</a></h3>
+<p>Both JADES cases use the <a href="../api/#level-2-fits-workflow">Level-2 workflow</a> to read calibrated FITS cutouts.</p>
+<p><strong>Reference-only</strong> · <a href="https://github.com/thomasvrussell/undula/blob/v0.8.0/examples/jwst_reference_only.ipynb"><code>jwst_reference_only.ipynb</code></a> measures AT 2022aewf in one science exposure using 13 references.</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>python<span class="w"> </span>examples/run_example.py<span class="w"> </span>jwst_reference_only
+</span></code></pre></div>
+<details class="example">
+<summary>Show expected output · JWST F090W reference-only (CPU, 128 × 128)</summary>
+<p><strong>28.089 ± 0.109 AB mag</strong> · S/N <strong>9.97</strong> · retention <strong>0.9498</strong></p>
+<p>The saved run took <strong>39 s</strong> including <strong>19 s</strong> in the core, excluding the optional Monte Carlo variance map.</p>
+<p><a href="../assets/images/examples/jwst_reference_only_field.png"><img alt="AT 2022aewf field showing the JADES reference, science exposure, scene model and delivered difference." height="896" loading="lazy" src="../assets/images/examples/jwst_reference_only_field.png" width="2918" /></a></p>
+<p><a href="../assets/images/examples/jwst_reference_only_strip.png">Zoomed stamps and photometry</a> · <a href="https://github.com/thomasvrussell/undula/blob/v0.8.0/examples/jwst_reference_only.ipynb">Full notebook on GitHub</a></p>
+</details>
+<p><strong>Joint</strong> · <a href="https://github.com/thomasvrussell/undula/blob/v0.8.0/examples/jwst_joint.ipynb"><code>jwst_joint.ipynb</code></a> measures SN 2023adto using one reference and 12 science exposures.</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>python<span class="w"> </span>examples/run_example.py<span class="w"> </span>jwst_joint
+</span></code></pre></div>
+<details class="example">
+<summary>Show expected output · JWST F090W joint (CPU, 128 × 128)</summary>
+<p><strong>28.452 ± 0.185 AB mag</strong> · S/N <strong>5.87</strong> · retention <strong>0.8458</strong></p>
+<p>The saved run took <strong>75 s</strong> including <strong>42 s</strong> in the core, excluding leverage and the optional Monte Carlo variance map.</p>
+<p><a href="../assets/images/examples/jwst_joint_field.png"><img alt="SN 2023adto field showing the JADES reference, science exposure, scene model and delivered difference." height="896" loading="lazy" src="../assets/images/examples/jwst_joint_field.png" width="2918" /></a></p>
+<p><a href="../assets/images/examples/jwst_joint_strip.png">Zoomed stamps and photometry</a> · <a href="https://github.com/thomasvrussell/undula/blob/v0.8.0/examples/jwst_joint.ipynb">Full notebook on GitHub</a></p>
+</details>
 <h3 id="downloading-all-four-example-datasets">Downloading all four example datasets<a class="headerlink" href="#downloading-all-four-example-datasets" title="Permanent link">&para;</a></h3>
-<p>The <a href="https://github.com/thomasvrussell/undula-data/releases/tag/v1.0.0"><code>undula-data</code> v1.0.0 release</a> supplies one archive per case. To populate a fresh <code>examples/data/</code> directory, run the loop below. Omit <code>roman_reference_only</code> if you already ran the quickstart.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>mkdir<span class="w"> </span>-p<span class="w"> </span>examples/data
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="k">for</span><span class="w"> </span><span class="k">case</span><span class="w"> </span><span class="k">in</span><span class="w"> </span>roman_reference_only<span class="w"> </span>roman_joint<span class="w"> </span>jwst_reference_only<span class="w"> </span>jwst_joint<span class="p">;</span><span class="w"> </span><span class="k">do</span>
-</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>curl<span class="w"> </span>-fL<span class="w"> </span><span class="s2">"https://github.com/thomasvrussell/undula-data/releases/download/v1.0.0/undula-example-</span><span class="nv">$case</span><span class="s2">.tar.gz"</span><span class="w"> </span><span class="se">\</span>
-</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">    </span><span class="p">|</span><span class="w"> </span>tar<span class="w"> </span>-xz<span class="w"> </span>-C<span class="w"> </span>examples/data
-</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="k">done</span>
+<p>Unpack the <a href="https://github.com/thomasvrussell/undula-data/releases/tag/v1.0.0"><code>undula-data</code> v1.0.0 archives</a> into <code>examples/data/</code>. Omit <code>roman_reference_only</code> from the loop if you already ran the quickstart.</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>mkdir<span class="w"> </span>-p<span class="w"> </span>examples/data
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nv">release</span><span class="o">=</span>https://github.com/thomasvrussell/undula-data/releases/download/v1.0.0
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="k">for</span><span class="w"> </span><span class="k">case</span><span class="w"> </span><span class="k">in</span><span class="w"> </span>roman_reference_only<span class="w"> </span>roman_joint<span class="w"> </span>jwst_reference_only<span class="w"> </span>jwst_joint<span class="p">;</span><span class="w"> </span><span class="k">do</span>
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span>curl<span class="w"> </span>-fL<span class="w"> </span><span class="s2">"</span><span class="nv">$release</span><span class="s2">/undula-example-</span><span class="nv">$case</span><span class="s2">.tar.gz"</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>tar<span class="w"> </span>-xz<span class="w"> </span>-C<span class="w"> </span>examples/data
+</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="k">done</span>
 </span></code></pre></div>
-<p>If the release requires authentication, use your signed-in browser to download the archives and unpack them into <code>examples/data/</code>.</p>
-<div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="downloading-all-four-example-datasets-cpu--256--256" name="__tabbed_1" type="radio" /><input id="downloading-all-four-example-datasets-gpu--512--512" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="downloading-all-four-example-datasets-cpu--256--256">CPU · 256 × 256</label><label for="downloading-all-four-example-datasets-gpu--512--512">GPU · 512 × 512</label></div>
-<div class="tabbed-content">
-<div class="tabbed-block">
-<p>Try a larger target-centered tile for the JWST reference-only example.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>python<span class="w"> </span>examples/run_example.py<span class="w"> </span>jwst_reference_only<span class="w"> </span>--size<span class="w"> </span><span class="m">256</span>
+<p>If authentication is required, use a signed-in browser to download the archives and unpack them into <code>examples/data/</code>.</p>
+<h3 id="larger-tiles-and-gpu-runs">Larger tiles and GPU runs<a class="headerlink" href="#larger-tiles-and-gpu-runs" title="Permanent link">&para;</a></h3>
+<p>Pass <code>--size</code> to adjust the tile side in pixels on either backend; for example, to run a 256 × 256 CPU tile:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>python<span class="w"> </span>examples/run_example.py<span class="w"> </span>roman_reference_only<span class="w"> </span>--size<span class="w"> </span><span class="m">256</span>
 </span></code></pre></div>
-<p>On eight AMD EPYC 7763 cores, the delivered difference image was ready in 73 s and the core took 194 s including photometry. The separately rounded fit and whitening times were 19 s and 55 s. The measured magnitude was 28.089 ± 0.109 AB mag.</p>
-</div>
-<div class="tabbed-block">
-<p>With <a href="../installation/#install-from-github">CUDA 12 and the GPU extra</a>, run the Roman joint fit.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">OPENBLAS_NUM_THREADS</span><span class="o">=</span><span class="m">1</span>
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="nb">export</span><span class="w"> </span><span class="nv">UNDULA_GPU_MAX_TRANS</span><span class="o">=</span><span class="m">2</span>
-</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>python<span class="w"> </span>examples/run_example.py<span class="w"> </span>roman_joint<span class="w"> </span>--backend<span class="w"> </span>gpu
+<p>With <a href="../installation/#install-from-github">CUDA 12 and the GPU extra</a>, <code>--backend gpu</code> defaults to the paper's 512 × 512 tile. In the notebook, set <code>BACKEND = "gpu"</code> in <strong>Settings</strong>.</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>python<span class="w"> </span>examples/run_example.py<span class="w"> </span>roman_reference_only<span class="w"> </span>--backend<span class="w"> </span>gpu
 </span></code></pre></div>
-<p>In <a href="../overview/#runtime-on-gpu">Figure 6</a>, this case takes 81 s to compile once on an A100. With cached responses the difference is ready in 30 s and the core takes 70 s. Optional diagnostics take another 73 s.</p>
-</div>
-</div>
-</div>
-<h3 id="expected-measurements-and-core-runtimes">Expected measurements and core runtimes<a class="headerlink" href="#expected-measurements-and-core-runtimes" title="Permanent link">&para;</a></h3>
-<p>Compare the <strong>same noise realization</strong> across tile sizes. Both magnitude columns are in AB mag. The final column gives the absolute flux shift in units of the quoted uncertainty, using the unrounded measurements.</p>
+<h3 id="cpu-timings"><span id="expected-measurements-and-core-runtimes">Measurements and CPU timings</span><a class="headerlink" href="#cpu-timings" title="Permanent link">&para;</a></h3>
+<details class="info">
+<summary>Compare 128 × 128 CPU and 512 × 512 GPU measurements</summary>
+<p>Both runs use the same exposures and noise realization. The CPU and GPU columns give AB magnitudes. <strong>S/N</strong> is for the GPU run. <strong>Shift</strong> is the absolute flux difference in units of the GPU run's uncertainty, calculated before rounding.</p>
 <table>
 <thead>
 <tr>
 <th>Case</th>
-<th style="text-align: right;">GPU, 512 × 512</th>
+<th style="text-align: right;">CPU</th>
+<th style="text-align: right;">GPU</th>
 <th style="text-align: right;">S/N</th>
-<th style="text-align: right;">CPU, 128 × 128</th>
 <th style="text-align: right;">Shift</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Roman reference-only</td>
+<td style="text-align: right;">23.453 ± 0.033</td>
 <td style="text-align: right;">23.454 ± 0.033</td>
 <td style="text-align: right;">33.1</td>
-<td style="text-align: right;">23.453 ± 0.033</td>
 <td style="text-align: right;">0.003 σ</td>
 </tr>
 <tr>
 <td>Roman joint</td>
+<td style="text-align: right;">23.430 ± 0.040</td>
 <td style="text-align: right;">23.431 ± 0.040</td>
 <td style="text-align: right;">27.3</td>
-<td style="text-align: right;">23.430 ± 0.040</td>
 <td style="text-align: right;">0.010 σ</td>
 </tr>
 <tr>
 <td>JWST reference-only</td>
+<td style="text-align: right;">28.089 ± 0.109</td>
 <td style="text-align: right;">28.088 ± 0.109</td>
 <td style="text-align: right;">10.0</td>
-<td style="text-align: right;">28.089 ± 0.109</td>
 <td style="text-align: right;">0.007 σ</td>
 </tr>
 <tr>
 <td>JWST joint</td>
+<td style="text-align: right;">28.452 ± 0.185</td>
 <td style="text-align: right;">28.451 ± 0.185</td>
 <td style="text-align: right;">5.9</td>
-<td style="text-align: right;">28.452 ± 0.185</td>
 <td style="text-align: right;">0.008 σ</td>
 </tr>
 </tbody>
 </table>
-<div class="admonition note">
-<p class="admonition-title">Why Figure 3 reports a different Roman magnitude</p>
-<p>The Roman notebooks also evaluate the deterministic estimator on the noise-free twin. Figure 3 reports those estimates, 23.42 ± 0.03 AB mag (S/N 34.3, bias −0.08%) and 23.42 ± 0.04 AB mag (S/N 27.7, bias +0.04%). Use <code>config.json</code> for the full-precision detector scale and Fourier cutoff. Table 3 rounds them to 0.108″ and 1.40 cycles per unit.</p>
-</div>
-<h3 id="cpu-timings">CPU timings<a class="headerlink" href="#cpu-timings" title="Permanent link">&para;</a></h3>
-<p>These are <strong>saved v0.7.7 CPU outputs</strong> for the v0.7.7–0.8.0 examples, using 128 × 128 tiles and <code>UNDULA_CPU_THREADS=8</code>. Allow about 2–4 GB of RAM and roughly 1–3 minutes on an eight-core laptop or workstation. Local timings will vary.</p>
+<p><a href="../overview/#simulated-roman-wfi-validation">Figure 3</a> evaluates the Roman estimators on noise-free twins. It reports <strong>23.42 ± 0.03 AB mag</strong> for eight references and <strong>23.42 ± 0.04 AB mag</strong> for the joint fit.</p>
+</details>
+<details class="info">
+<summary>Saved CPU stage timings</summary>
+<p>These saved CPU notebook runs (v0.7.7–0.8.0) used 128 × 128 tiles and <code>UNDULA_CPU_THREADS=8</code> with about 2–4 GB of RAM. Stage times are rounded independently.</p>
 <table>
 <thead>
 <tr>
 <th>Case</th>
-<th style="text-align: right;">Load and ePSF prep</th>
-<th style="text-align: right;">Responses</th>
+<th style="text-align: right;">Prep</th>
+<th style="text-align: right;">Build</th>
 <th style="text-align: right;">Ready</th>
 <th style="text-align: right;">Core</th>
 <th style="text-align: right;">Total</th>
@@ -1388,101 +1429,19 @@
 </tr>
 </tbody>
 </table>
-<p><strong>Ready</strong> measures time from core initialization through whitening. <strong>Core</strong> includes photometry (19–42 s overall). <strong>Total</strong> adds loading, ePSF preparation and response compilation (39–75 s overall). These timings exclude leverage and MC maps. The <a href="../overview/#runtime-on-gpu">A100 benchmark</a> uses larger tiles and a separate compilation clock.</p>
-<details class="info">
-<summary>Inspect the CPU stages and optional diagnostics</summary>
-<table>
-<thead>
-<tr>
-<th>Case</th>
-<th style="text-align: right;">Init and fit</th>
-<th style="text-align: right;">Whitening</th>
-<th style="text-align: right;">Photometry</th>
-<th style="text-align: right;">CPU S/N</th>
-<th style="text-align: right;">Retention</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Roman reference-only</td>
-<td style="text-align: right;">3 s</td>
-<td style="text-align: right;">3 s</td>
-<td style="text-align: right;">13 s</td>
-<td style="text-align: right;">33.12</td>
-<td style="text-align: right;">0.9461</td>
-</tr>
-<tr>
-<td>Roman joint</td>
-<td style="text-align: right;">3 s</td>
-<td style="text-align: right;">5 s</td>
-<td style="text-align: right;">21 s</td>
-<td style="text-align: right;">27.30</td>
-<td style="text-align: right;">0.7599</td>
-</tr>
-<tr>
-<td>JWST reference-only</td>
-<td style="text-align: right;">1 s</td>
-<td style="text-align: right;">3 s</td>
-<td style="text-align: right;">14 s</td>
-<td style="text-align: right;">9.97</td>
-<td style="text-align: right;">0.9498</td>
-</tr>
-<tr>
-<td>JWST joint</td>
-<td style="text-align: right;">2 s</td>
-<td style="text-align: right;">6 s</td>
-<td style="text-align: right;">33 s</td>
-<td style="text-align: right;">5.87</td>
-<td style="text-align: right;">0.8458</td>
-</tr>
-</tbody>
-</table>
-<p>The saved JWST runs took an additional 22 s for the reference-only MC map, and 27 s for leverage plus 29 s for the joint MC map.</p>
+<p><strong>Ready</strong> measures time from core initialization through whitening. <strong>Core</strong> includes photometry. <strong>Total</strong> adds <strong>Prep</strong> (loading and ePSF preparation) and <strong>Build</strong> (response compilation). The <a href="../overview/#runtime-on-gpu">A100 benchmark</a> times compilation separately.</p>
+<p>The totals exclude optional diagnostics. In the JWST notebooks, the Monte Carlo variance maps took another 22 s for reference-only and 29 s for joint, with an additional 27 s for joint leverage.</p>
 </details>
 <h2 id="two-ways-to-call-undula">Two ways to call UNDULA<a class="headerlink" href="#two-ways-to-call-undula" title="Permanent link">&para;</a></h2>
-<p>Choose the input format first. The snippets use the path, grid, exposure and coordinate variables prepared in the corresponding notebooks.</p>
-<div class="tabbed-set tabbed-alternate" data-tabs="2:2"><input checked="checked" id="two-ways-to-call-undula-level-2-workflow" name="__tabbed_2" type="radio" /><input id="two-ways-to-call-undula-modular-python-api" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="two-ways-to-call-undula-level-2-workflow">Level-2 workflow</label><label for="two-ways-to-call-undula-modular-python-api">Modular Python API</label></div>
-<div class="tabbed-content">
-<div class="tabbed-block">
-<p>For a JWST visit, give each <code>ExposureSpec</code> its ePSF grid. Supply the WCS grid and position convention used by your astrometric solution. This example illustrates a Gaussian-window centroid convention.</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">undula.workflow</span><span class="w"> </span><span class="kn">import</span> <span class="n">ExposureSpec</span><span class="p">,</span> <span class="n">WorkflowConfig</span><span class="p">,</span> <span class="n">run_reference_only</span>
-</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>
-</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="n">refs</span> <span class="o">=</span> <span class="p">[</span>
-</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>    <span class="n">ExposureSpec</span><span class="p">(</span><span class="n">path</span><span class="p">,</span> <span class="n">epsf_grid</span><span class="o">=</span><span class="n">grid</span><span class="p">,</span> <span class="n">wcs_epsf_grid</span><span class="o">=</span><span class="n">wcs_grid</span><span class="p">)</span>
-</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>    <span class="k">for</span> <span class="n">path</span><span class="p">,</span> <span class="n">grid</span><span class="p">,</span> <span class="n">wcs_grid</span> <span class="ow">in</span> <span class="n">reference_inputs</span>
-</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="p">]</span>
-</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="n">target</span> <span class="o">=</span> <span class="n">ExposureSpec</span><span class="p">(</span>
-</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>    <span class="n">sci_path</span><span class="p">,</span> <span class="n">epsf_grid</span><span class="o">=</span><span class="n">static_grid</span><span class="p">,</span> <span class="n">transient_epsf_grid</span><span class="o">=</span><span class="n">sn_grid</span><span class="p">,</span>
-</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>    <span class="n">wcs_epsf_grid</span><span class="o">=</span><span class="n">science_wcs_grid</span><span class="p">,</span>
-</span><span id="__span-4-10"><a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="p">)</span>
-</span><span id="__span-4-11"><a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="n">cfg</span> <span class="o">=</span> <span class="n">WorkflowConfig</span><span class="p">(</span>
-</span><span id="__span-4-12"><a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>    <span class="n">ra</span><span class="o">=</span><span class="n">ra_center</span><span class="p">,</span> <span class="n">dec</span><span class="o">=</span><span class="n">dec_center</span><span class="p">,</span> <span class="n">L</span><span class="o">=</span><span class="mi">256</span><span class="p">,</span>
-</span><span id="__span-4-13"><a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>    <span class="n">wcs_position_type</span><span class="o">=</span><span class="s2">"gaussian-window-centroid"</span><span class="p">,</span>
-</span><span id="__span-4-14"><a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="p">)</span>
-</span><span id="__span-4-15"><a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="n">summary</span> <span class="o">=</span> <span class="n">run_reference_only</span><span class="p">(</span><span class="n">cfg</span><span class="p">,</span> <span class="n">refs</span><span class="p">,</span> <span class="n">target</span><span class="p">,</span> <span class="n">out_dir</span><span class="o">=</span><span class="s2">"out_ref"</span><span class="p">)</span>
-</span></code></pre></div>
-<p>Inspect <code>out_ref/summary.json</code> and the <a href="../api/#default-products">selected FITS products</a>. For a joint fit, <a href="../api/#run-a-construction">supply the protected coordinate and science visits</a>.</p>
-</div>
-<div class="tabbed-block">
-<p>For a Roman simulation, build the modes, reference exposures and science exposure in memory. Fit the scene and keep the difference object for later noise propagation.</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">undula</span>
-</span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>
-</span><span id="__span-5-3"><a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="n">cfg</span> <span class="o">=</span> <span class="n">undula</span><span class="o">.</span><span class="n">SceneFitConfig</span><span class="p">(</span><span class="n">ridge</span><span class="o">=</span><span class="mf">0.004</span><span class="p">,</span> <span class="n">refine</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-</span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="n">model</span> <span class="o">=</span> <span class="n">undula</span><span class="o">.</span><span class="n">fit_reference</span><span class="p">(</span><span class="n">modes</span><span class="p">,</span> <span class="n">ref_exposures</span><span class="p">,</span> <span class="n">cfg</span><span class="p">)</span>
-</span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="n">diff</span> <span class="o">=</span> <span class="n">undula</span><span class="o">.</span><span class="n">subtract</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">sci_exposure</span><span class="p">)</span>
-</span><span id="__span-5-6"><a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="n">kernels</span> <span class="o">=</span> <span class="n">undula</span><span class="o">.</span><span class="n">sample_window_kernels</span><span class="p">(</span><span class="n">diff</span><span class="p">,</span> <span class="n">xi_c</span><span class="o">=</span><span class="mi">16</span><span class="p">,</span> <span class="n">window</span><span class="o">=</span><span class="mi">128</span><span class="p">,</span> <span class="n">n_probe</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
-</span><span id="__span-5-7"><a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="n">V</span> <span class="o">=</span> <span class="n">undula</span><span class="o">.</span><span class="n">WhiteningTransform</span><span class="p">(</span><span class="n">kernels</span><span class="p">)</span>
-</span><span id="__span-5-8"><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="n">delivered</span> <span class="o">=</span> <span class="n">undula</span><span class="o">.</span><span class="n">delivered_difference</span><span class="p">(</span><span class="n">diff</span><span class="p">,</span> <span class="n">kernels</span><span class="p">)</span>
-</span></code></pre></div>
-<p>Continue with the <a href="../api/#covariance-aware-photometry">flux, variance and retention calculation</a> using <code>diff</code>, <code>V</code> and <code>delivered</code>.</p>
-</div>
-</div>
+<div class="undula-paths">
+<p><a href="../api/#level-2-fits-workflow"><strong>Level-2 workflow →</strong> <span>Run end-to-end subtraction and photometry directly from calibrated FITS exposures and ePSF grids.</span></a></p>
+<p><a href="../api/#core-array-interface"><strong>Modular Python API →</strong> <span>Compose the scene fit, local whitening, and covariance-aware photometry directly on arrays in memory.</span></a></p>
 </div>
 <h2 id="practical-tips">Practical tips<a class="headerlink" href="#practical-tips" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Reuse pixel responses.</strong> For repeated fits on the same exposure set and tile, <a href="../api/#response-preparation">save and validate the compiled responses</a>.</li>
-<li><strong>Choose the delivered frame.</strong> For forced photometry at a known position, <code>science_side_transformation="identity"</code> skips local whitening. Keep the covariance calculation in the same frame as the weights.</li>
-<li><strong>Check saved weights.</strong> Zero masked <code>NaN</code> values in <code>photometric_weight.fits</code> before calculating <a href="../api/#detection-and-monte-carlo">retention or ensemble flux variance</a>.</li>
+<li><a href="../api/#response-preparation">Reuse compiled responses</a> for repeated fits on the same tile and exposure set.</li>
+<li>For forced photometry at a known position, <a href="../api/#local-whitening">skip whitening</a> with <code>science_side_transformation="identity"</code>. Keep the covariance and weights in the same frame.</li>
+<li>Replace masked <code>NaN</code> values in <code>photometric_weight.fits</code> with zero before calculating <a href="../api/#detection-and-monte-carlo">retention or ensemble flux variance</a>.</li>
 </ul>
 
 
@@ -1491,8 +1450,13 @@
 
 
 
+  
+  
 
 
+
+
+  
 
 
 
@@ -1517,6 +1481,8 @@
         <footer class="md-footer">
   
     
+      
+        
       
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
