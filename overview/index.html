@@ -588,7 +588,7 @@
   <a href="#choosing-a-construction" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Choosing a construction
+        Two scene-fit constructions
       
     </span>
   </a>
@@ -978,7 +978,7 @@
   <a href="#choosing-a-construction" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Choosing a construction
+        Two scene-fit constructions
       
     </span>
   </a>
@@ -1033,13 +1033,13 @@
 <h2 id="what-undula-does">What UNDULA does<a class="headerlink" href="#what-undula-does" title="Permanent link">&para;</a></h2>
 <p>Bias-controlled difference imaging for high-precision transient photometry, as required by supernova cosmology, is challenging in undersampled space-based observations such as <strong>Roman WFI</strong> and <strong>JWST/NIRCam</strong>. In this regime, subpixel-phase effects and aliasing break the assumptions of conventional difference-image analysis using convolutional PSF matching and image resampling, introducing systematic photometric biases.</p>
 <p><strong>UNDULA</strong> (<em>Undersampled Native-pixel Differencing Using a Linear Algorithm</em>; from Latin <em>undula</em>, "little wave") implements a scene-blind linear framework for bias-controlled difference imaging directly on native detector pixels without resampling (<a href="../citing/">Hu et al. 2026</a>). A latent static scene is represented in a finite Fourier basis on a shared plane, fitted across exposures, and rendered onto each native science exposure for subtraction. Operating directly on native exposures, the formulation accommodates arbitrary pointings and roll angles, nonlinear field distortion, pixel masks, spatially and temporally varying effective PSFs, and transient-position uncertainty. It produces locally whitened difference images and transient flux measurements via covariance-aware linear photometry, all computed through an efficient matrix-free formulation.</p>
-<p>Depending on whether exposures containing transient signal enter the static-scene fit, UNDULA provides two complementary constructions: a <strong>reference-only</strong> construction fitted solely from transient-free exposures without a prior position, and a <strong>joint</strong> construction that incorporates science exposures into the static-scene fit by projecting out the transient signal around an adopted sky position.</p>
 <div class="undula-launch">
 <p><span class="undula-kicker">How It Works · Interactive Visual Guide</span>
-<strong>Step-by-step visual walkthroughs of the native-pixel framework</strong></p>
+<strong>Step-by-step visual walkthroughs of the UNDULA framework</strong></p>
 <p><a href="../how-it-works/">Explore How It Works →</a></p>
 </div>
-<h2 id="choosing-a-construction"><span id="reference-only-and-joint-constructions">Choosing a construction</span><a class="headerlink" href="#choosing-a-construction" title="Permanent link">&para;</a></h2>
+<h2 id="choosing-a-construction"><span id="reference-only-and-joint-constructions">Two scene-fit constructions</span><a class="headerlink" href="#choosing-a-construction" title="Permanent link">&para;</a></h2>
+<p>Depending on whether exposures containing transient signal enter the static-scene fit, UNDULA provides two complementary constructions:</p>
 <div class="undula-choices">
 <p><a href="../tutorials/#cpu-quickstart"><strong>Reference-only →</strong></a>
 Fits the static scene solely from transient-free reference exposures without requiring a prior transient position, supporting both detection and photometry when dither or roll coverage constrains the static sky.
