@@ -54,8 +54,8 @@ Because telescope optics impose a spatial-frequency cutoff, restricting the band
 </div>
 
 <div class="undula-upcoming" markdown="span">
-**Upcoming Chapters**
-<span>Subsequent interactive chapters will cover the science exposure and template triplet, the reference-only and joint constructions, local-stationary whitening, and matrix-free computation.</span>
+**Series in Progress**
+<span>Additional interactive chapters walking through the rest of the UNDULA framework are currently in preparation.</span>
 [Run the quickstart →](tutorials.md#cpu-quickstart)
 </div>
 

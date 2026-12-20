@@ -262,24 +262,31 @@
 
 @media screen and (min-width: 100em) and (min-height: 55em) {
   .undula-hero {
-    gap: 1.5rem;
-    padding-block: 2.35rem 1rem;
+    gap: 1.1rem;
+    padding-block: .95rem 1.68rem;
   }
 
   .undula-hero__content {
-    display: flex;
-    flex: 0 1 31.5rem;
-    flex-direction: column;
-    justify-content: space-between;
-    min-height: min(36.8dvh, 17.4rem);
+    flex: 0 0 31.2rem;
+  }
+
+  .undula-hero__content h1 {
+    font-size: clamp(3.4rem, 7.95dvh, 3.85rem);
+  }
+
+  .undula-hero__content .undula-hero__desc {
+    font-size: clamp(.925rem, 2.05dvh, .98rem);
+    line-height: 1.58;
   }
 
   .undula-hero__image {
-    justify-content: flex-end;
+    flex: 1 1 auto;
+    justify-content: flex-start;
+    padding-left: .4rem;
   }
 
   .undula-hero__image img {
-    max-width: min(60dvh, 28.4rem);
+    max-width: min(56dvh, 25.8rem);
   }
 }
 

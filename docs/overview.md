@@ -12,18 +12,18 @@ Bias-controlled difference imaging for high-precision transient photometry, as r
 
 **UNDULA** (*Undersampled Native-pixel Differencing Using a Linear Algorithm*; from Latin *undula*, "little wave") implements a scene-blind linear framework for bias-controlled difference imaging directly on native detector pixels without resampling ([Hu et al. 2026](citing.md)). A latent static scene is represented in a finite Fourier basis on a shared plane, fitted across exposures, and rendered onto each native science exposure for subtraction. Operating directly on native exposures, the formulation accommodates arbitrary pointings and roll angles, nonlinear field distortion, pixel masks, spatially and temporally varying effective PSFs, and transient-position uncertainty. It produces locally whitened difference images and transient flux measurements via covariance-aware linear photometry, all computed through an efficient matrix-free formulation.
 
-Depending on whether exposures containing transient signal enter the static-scene fit, UNDULA provides two complementary constructions: a **reference-only** construction fitted solely from transient-free exposures without a prior position, and a **joint** construction that incorporates science exposures into the static-scene fit by projecting out the transient signal around an adopted sky position.
-
 <div class="undula-launch" markdown="1">
 
 <span class="undula-kicker">How It Works · Interactive Visual Guide</span>
-**Step-by-step visual walkthroughs of the native-pixel framework**
+**Step-by-step visual walkthroughs of the UNDULA framework**
 
 [Explore How It Works →](how-it-works.md)
 
 </div>
 
-## <span id="reference-only-and-joint-constructions">Choosing a construction</span> {#choosing-a-construction}
+## <span id="reference-only-and-joint-constructions">Two scene-fit constructions</span> {#choosing-a-construction}
+
+Depending on whether exposures containing transient signal enter the static-scene fit, UNDULA provides two complementary constructions:
 
 <div class="undula-choices" markdown="1">
 
