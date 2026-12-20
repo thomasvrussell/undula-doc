@@ -2668,12 +2668,12 @@ function teachingNote(j){
  ][j-1]
 }
 const escapeText=s=>s.replaceAll('&','&amp;');
-// Procedural Web Audio soundscape (warm D-Lydian harmonic bells, velvet hall
-// reverb, breathing observatory air pad, and physics-locked transition cues).
-let soundOn=true,actx=null,dryBus=null,wetBus=null,masterGain=null,padGain=null,padLP=null,noiseBuf=null;
-let lpVoice=null,liveStops=[],lastScrubTick=0,autoTimer=0,audioUnlockedAt=0,unlocking=false;
+// Procedural Web Audio soundscape (clean, noise-free D-Lydian harmonic bells;
+// zero background drone, zero pink/white noise, zero sub-bass rumble).
+let soundOn=true,actx=null,dryBus=null,wetBus=null,masterGain=null;
+let liveStops=[],lastScrubTick=0,autoTimer=0,audioUnlockedAt=0,unlocking=false;
 const audioLive=()=>Boolean(soundOn&&actx&&actx.state==='running');
-const LYDIAN=[146.83,164.81,185.00,207.65,220.00,246.94,277.18,293.66,329.63,369.99,415.30,440.00,493.88,554.37,587.33,659.26,739.99,880.00];
+const LYDIAN=[220.00,246.94,277.18,293.66,329.63,369.99,415.30,440.00,493.88,554.37,587.33,659.26,739.99,880.00];
 function soundControl(cx,cy){
  const waiting=soundOn&&!audioLive()&&playing;
  const w=port?96:90,h=port?34:30,col=!soundOn?dim:waiting?gold:skyC;
@@ -2929,58 +2929,31 @@ function ensureAudio(){
   if(!AC)return false;
   if(!actx){
    actx=new AC();
-   const sr=actx.sampleRate||44100;
    masterGain=actx.createGain();
-   masterGain.gain.value=.23;
+   masterGain.gain.value=.22;
    const comp=actx.createDynamicsCompressor();
    comp.threshold.value=-15;comp.knee.value=16;comp.ratio.value=4;comp.attack.value=.006;comp.release.value=.18;
+   const masterHP=actx.createBiquadFilter();
+   masterHP.type='highpass';masterHP.frequency.value=170;masterHP.Q.value=.707;
    const masterLP=actx.createBiquadFilter();
-   masterLP.type='lowpass';masterLP.frequency.value=2800;masterLP.Q.value=-3.01;
-   dryBus=actx.createGain();dryBus.gain.value=.76;
-   wetBus=actx.createGain();wetBus.gain.value=.35;
-   // Deterministic 2.1 s velvet-hall stereo impulse response with warm HF damping.
-   const len=round(sr*2.1),ir=actx.createBuffer(2,len,sr);
-   let seed=0x6d2b79f5;
-   const rand=()=>{seed=(seed+0x6d2b79f5)|0;let z=Math.imul(seed^(seed>>>15),1|seed);z^=z+Math.imul(z^(z>>>7),61|z);return((z^(z>>>14))>>>0)/4294967296*2-1};
-   for(let ch=0;ch<2;ch++){
-    const d=ir.getChannelData(ch);let lp=0;
-    for(let i=0;i<len;i++){
-     const u=i/len,fadeIn=min(1,i/(sr*.014));
-     const env=fadeIn*pow(1-u,2.7)*Math.exp(-i/(sr*.62));
-     lp+=.26*(rand()-lp);
-     d[i]=lp*env*.55
-    }
-   }
-   const conv=actx.createConvolver();conv.buffer=ir;
-   // Smooth 2.4 s pink-weighted stereo noise buffer for gentle air & sensor grain.
-   const nLen=round(sr*2.4);noiseBuf=actx.createBuffer(2,nLen,sr);
-   for(let ch=0;ch<2;ch++){
-    const d=noiseBuf.getChannelData(ch);let b0=0,b1=0,b2=0;
-    for(let i=0;i<nLen;i++){
-     const w=rand();
-     b0=.99765*b0+w*.099046;b1=.96300*b1+w*.2965164;b2=.57000*b2+w*1.0526913;
-     d[i]=clamp((b0+b1+b2+w*.1848)*.075,-.9,.9)
-    }
-   }
-   dryBus.connect(masterLP);wetBus.connect(conv);conv.connect(masterLP);
-   masterLP.connect(comp);comp.connect(masterGain);masterGain.connect(actx.destination);
-   // Feather-light Dmaj9 observatory pad (includes 293/370 Hz upper warmth so laptop/monitor speakers hear it clearly).
-   padGain=actx.createGain();padGain.gain.value=0;
-   padLP=actx.createBiquadFilter();padLP.type='lowpass';padLP.frequency.value=380;padLP.Q.value=-3.01;
-   for(const [freq,type,lvl,det] of [[73.42,'sine',.34,-1.4],[110.00,'sine',.28,1.2],[164.81,'triangle',.16,-1.7],[185.00,'sine',.20,1.5],[293.66,'sine',.13,-.9],[369.99,'sine',.09,1.1]]){
-    const o=actx.createOscillator(),g=actx.createGain();
-    o.type=type;o.frequency.value=freq;o.detune.value=det;g.gain.value=lvl;
-    o.connect(g);g.connect(padLP);o.start()
-   }
-   padLP.connect(padGain);padGain.connect(dryBus);padGain.connect(wetBus);
+   masterLP.type='lowpass';masterLP.frequency.value=2800;masterLP.Q.value=.707;
+   dryBus=actx.createGain();dryBus.gain.value=.84;
+   wetBus=actx.createGain();wetBus.gain.value=.22;
+   // Pure noiseless 2-tap stereo acoustic echo (zero synthetic noise buffers, zero continuous oscillators).
+   const dL=actx.createDelay(.5),dR=actx.createDelay(.5),fb=actx.createGain(),echoLP=actx.createBiquadFilter();
+   dL.delayTime.value=.11;dR.delayTime.value=.185;fb.gain.value=.18;
+   echoLP.type='lowpass';echoLP.frequency.value=1650;echoLP.Q.value=.707;
+   const merge=actx.createChannelMerger(2);
+   wetBus.connect(echoLP);echoLP.connect(dL);echoLP.connect(dR);
+   dL.connect(merge,0,0);dR.connect(merge,0,1);
+   dR.connect(fb);fb.connect(dL);
+   dryBus.connect(masterHP);merge.connect(masterHP);
+   masterHP.connect(masterLP);masterLP.connect(comp);comp.connect(masterGain);masterGain.connect(actx.destination);
    if(actx.state==='running')audioUnlockedAt=performance.now();
    actx.addEventListener('statechange',()=>{
     if(actx.state==='running'){
      if(!audioUnlockedAt)audioUnlockedAt=performance.now();
-     if(soundOn){
-      masterGain.gain.setTargetAtTime(.25,actx.currentTime,.03);
-      syncPad(playing)
-     }
+     if(soundOn)masterGain.gain.setTargetAtTime(.22,actx.currentTime,.03)
     }
     render()
    })
@@ -2988,7 +2961,7 @@ function ensureAudio(){
   if(actx.state==='suspended'||actx.state==='interrupted'){
    if(!unlocking){
     unlocking=true;
-    actx.resume().then(()=>{unlocking=false;if(actx.state==='running'&&!audioUnlockedAt){audioUnlockedAt=performance.now();if(soundOn)syncPad(playing);render()}}).catch(()=>{unlocking=false})
+    actx.resume().then(()=>{unlocking=false;if(actx.state==='running'&&!audioUnlockedAt){audioUnlockedAt=performance.now();render()}}).catch(()=>{unlocking=false})
    }
   }
   return actx.state==='running'
@@ -3001,9 +2974,8 @@ function unlockAudio(){
  if(!actx)return false;
  if(actx.state==='running'){
   if(!wasLive){
-   syncPad(playing);
-   chime(293.66,{dur:.48,amp:.034,atk:.010,wet:.56});
-   chime(440.00,{dur:.54,amp:.028,atk:.012,delay:.045,wet:.62});
+   chime(293.66,{dur:.48,amp:.032,atk:.010,wet:.4});
+   chime(440.00,{dur:.54,amp:.026,atk:.012,delay:.045,wet:.45});
    render()
   }
   return true
@@ -3011,10 +2983,9 @@ function unlockAudio(){
  actx.resume().then(()=>{
   if(actx.state==='running'&&soundOn){
    if(!audioUnlockedAt)audioUnlockedAt=performance.now();
-   masterGain.gain.setTargetAtTime(.25,actx.currentTime,.03);
-   syncPad(playing);
-   chime(293.66,{dur:.48,amp:.034,atk:.010,wet:.56});
-   chime(440.00,{dur:.54,amp:.028,atk:.012,delay:.045,wet:.62});
+   masterGain.gain.setTargetAtTime(.22,actx.currentTime,.03);
+   chime(293.66,{dur:.48,amp:.032,atk:.010,wet:.4});
+   chime(440.00,{dur:.54,amp:.026,atk:.012,delay:.045,wet:.45});
    render()
   }
  }).catch(()=>{});
@@ -3030,16 +3001,16 @@ function routeVoice(node,pan=0,wet=.55){
  target.connect(dg);target.connect(wg);dg.connect(dryBus);wg.connect(wetBus);
  return p
 }
-function chime(freq,{dur=.75,amp=.065,pan=0,atk=.012,delay=0,bright=3.5,wet=.6,glideTo=0,panTo=null}={}){
+ function chime(freq,{dur=.75,amp=.055,pan=0,atk=.012,delay=0,bright=3.2,wet=.38,glideTo=0,panTo=null}={}){
  if(!ensureAudio())return;
  try{
-  const f0=clamp(freq,28,3200),d=max(.045,dur),a=clamp(amp,.0003,.28),k=max(.006,atk);
+  const f0=clamp(freq,196,3200),d=max(.045,dur),a=clamp(amp,.0003,.22),k=max(.006,atk);
   const t0=actx.currentTime+.004+max(0,delay),t1=t0+k,t2=t1+d;
   const env=actx.createGain(),flt=actx.createBiquadFilter();
   flt.type='lowpass';
-  flt.frequency.setValueAtTime(clamp(f0*bright,200,2650),t0);
-  flt.frequency.exponentialRampToValueAtTime(clamp(f0*1.55,150,1750),t2);
-  flt.Q.value=-3.01;
+  flt.frequency.setValueAtTime(clamp(f0*bright,320,2650),t0);
+  flt.frequency.exponentialRampToValueAtTime(clamp(f0*1.5,240,1750),t2);
+  flt.Q.value=.707;
   env.gain.setValueAtTime(.00001,t0);
   env.gain.linearRampToValueAtTime(a,t1);
   env.gain.exponentialRampToValueAtTime(max(.00008,a*.0018),t2);
@@ -3050,13 +3021,13 @@ function chime(freq,{dur=.75,amp=.065,pan=0,atk=.012,delay=0,bright=3.5,wet=.6,g
    panner.pan.linearRampToValueAtTime(clamp(panTo,-.95,.95),t1+d*.78)
   }
   flt.connect(env);
-  const partials=[[1,'sine',1,d],[2,'triangle',.13,d*.62],[2.756,'sine',.030,min(.05,d*.20)]];
+  const partials=[[1,'sine',1,d],[2,'sine',.10,d*.55]];
   const oscs=[];
   for(const [mult,type,lvl,pd] of partials){
    if(f0*mult>6400)continue;
    const o=actx.createOscillator(),g=actx.createGain();
    o.type=type;o.frequency.setValueAtTime(f0*mult,t0);
-   if(glideTo>0)o.frequency.exponentialRampToValueAtTime(clamp(glideTo*mult,28,6400),t1+d*.72);
+   if(glideTo>0)o.frequency.exponentialRampToValueAtTime(clamp(glideTo*mult,196,6400),t1+d*.72);
    g.gain.setValueAtTime(lvl,t0);
    if(pd<d)g.gain.exponentialRampToValueAtTime(.001,t1+pd);
    o.connect(g);g.connect(flt);o.start(t0);o.stop(t2+.025);
@@ -3067,117 +3038,34 @@ function chime(freq,{dur=.75,amp=.065,pan=0,atk=.012,delay=0,bright=3.5,wet=.6,g
   oscs[0].onended=()=>{const i=liveStops.indexOf(stopFn);if(i>=0)liveStops.splice(i,1)}
  }catch{}
 }
-function air({dur=.55,freq=820,freqTo=0,q=1.2,amp=.038,pan=0,panTo=null,delay=0,type='bandpass',wet=.5}={}){
- if(!ensureAudio()||!noiseBuf)return;
- try{
-  const d=max(.04,dur),a=clamp(amp,.0002,.20),t0=actx.currentTime+.004+max(0,delay),atk=min(.18,d*.32),t2=t0+d;
-  const src=actx.createBufferSource();src.buffer=noiseBuf;src.loop=true;
-  const flt=actx.createBiquadFilter();flt.type=type;
-  flt.Q.value=type==='lowpass'||type==='highpass'?-3.01:clamp(q,.35,7);
-  flt.frequency.setValueAtTime(clamp(freq,90,4200),t0);
-  if(freqTo>0)flt.frequency.exponentialRampToValueAtTime(clamp(freqTo,90,4200),t2);
-  const env=actx.createGain();
-  env.gain.setValueAtTime(.00001,t0);
-  env.gain.linearRampToValueAtTime(a,t0+atk);
-  env.gain.exponentialRampToValueAtTime(max(.00006,a*.003),t2);
-  env.gain.linearRampToValueAtTime(0,t2+.016);
-  const panner=routeVoice(env,pan,wet);
-  if(panner&&panTo!==null){
-   panner.pan.setValueAtTime(clamp(pan,-.95,.95),t0);
-   panner.pan.linearRampToValueAtTime(clamp(panTo,-.95,.95),t2)
-  }
-  src.connect(flt);flt.connect(env);
-  src.start(t0,(t0*.37)%1.6);src.stop(t2+.025)
- }catch{}
-}
-function startLowpassShimmer(holdSec){
- if(!ensureAudio())return;
- releaseLowpassShimmer();
- try{
-  const t0=actx.currentTime,d=clamp(holdSec,1.4,4.2),t2=t0+d;
-  // Butterworth-flat (Q = -3.01 dB in Web Audio lowpass) warm sweep 1150 Hz -> 210 Hz:
-  // zero sustained upper-register sine whistles, only low cello warmth + soft velvet breath.
-  const flt=actx.createBiquadFilter();flt.type='lowpass';flt.frequency.setValueAtTime(1150,t0);flt.Q.value=-3.01;
-  const env=actx.createGain();
-  env.gain.setValueAtTime(.00001,t0);
-  env.gain.linearRampToValueAtTime(.034,t0+.26);
-  env.gain.setValueAtTime(.031,t0+d*.76);
-  env.gain.exponentialRampToValueAtTime(.0001,t2);
-  env.gain.linearRampToValueAtTime(0,t2+.025);
-  routeVoice(env,.06,.66);flt.connect(env);
-  const notes=[[73.42,'sine',.34],[110,'sine',.28],[146.83,'triangle',.24],[185,'sine',.20],[220,'triangle',.16]];
-  const nodes=[];
-  for(const [f0,type,lvl] of notes){
-   const o=actx.createOscillator(),g=actx.createGain();
-   o.type=type;o.frequency.setValueAtTime(f0,t0);g.gain.value=lvl;
-   o.connect(g);g.connect(flt);o.start(t0);o.stop(t2+.035);nodes.push(o)
-  }
-  if(noiseBuf){
-   const ns=actx.createBufferSource(),pre=actx.createBiquadFilter(),ng=actx.createGain();
-   ns.buffer=noiseBuf;ns.loop=true;
-   pre.type='lowpass';pre.frequency.value=1200;pre.Q.value=-3.01;
-   ng.gain.value=.13;
-   ns.connect(pre);pre.connect(ng);ng.connect(flt);ns.start(t0);ns.stop(t2+.035);nodes.push(ns)
-  }
-  const voice={filter:flt,env,end:t2};
-  lpVoice=voice;
-  nodes[0].onended=()=>{if(lpVoice===voice)lpVoice=null}
- }catch{}
-}
-function releaseLowpassShimmer(){
- if(!lpVoice||!actx)return;
- try{
-  const now=actx.currentTime;
-  lpVoice.env.gain.cancelScheduledValues(now);
-  lpVoice.env.gain.setTargetAtTime(0,now,.028)
- }catch{}
- lpVoice=null
-}
-function syncPad(active){
- if(!actx||!padGain)return;
- try{
-  const now=actx.currentTime;
-  padGain.gain.cancelScheduledValues(now);
-  padLP.frequency.cancelScheduledValues(now);
-  if(active&&soundOn){
-   padGain.gain.setTargetAtTime(.038,now,.32);
-   padLP.frequency.setTargetAtTime(560,now,.38)
-  }else{
-   padGain.gain.setTargetAtTime(0,now,.46);
-   padLP.frequency.setTargetAtTime(300,now,.5)
-  }
- }catch{}
-}
 function hushVoices(){
- releaseLowpassShimmer();
  if(!actx)return;
  while(liveStops.length)liveStops.pop()()
 }
 function uiTick(pitch=640,pan=0){
- chime(pitch,{dur:.055,amp:.024,atk:.004,pan,bright:2.8,wet:.22})
+ chime(pitch,{dur:.055,amp:.022,atk:.004,pan,bright:2.6,wet:.18})
 }
 function toneForMode(){
  if(!ensureAudio())return;
  const kx=k[2*mode],ky=k[2*mode+1],q=clamp(hypot(kx,ky)/cut,0,1);
- const topIdx=LYDIAN.length-3;
+ const topIdx=LYDIAN.length-2;
  const note=LYDIAN[min(topIdx,round(q*topIdx))];
  const pan=clamp(kx/cut*.42,-.42,.42);
  const mag=clamp(.5+.07*Math.log10(max(1e-12,abs(P.re[mode]))),0.32,1);
- chime(note,{dur:.52,amp:.056*mag,pan,atk:.008,bright:3.4,wet:.58});
- chime(note*1.5,{dur:.34,amp:.018*mag,pan,atk:.010,delay:.018,bright:2.8,wet:.65})
+ chime(note,{dur:.50,amp:.050*mag,pan,atk:.008,bright:3.2,wet:.38});
+ chime(note*1.5,{dur:.32,amp:.016*mag,pan,atk:.010,delay:.018,bright:2.6,wet:.42})
 }
 function setSound(on){
  soundOn=Boolean(on);
  if(soundOn){
   if(ensureAudio()){
-   if(actx&&masterGain)masterGain.gain.setTargetAtTime(.25,actx.currentTime,.03);
-   syncPad(playing);
-   chime(440,{dur:.32,amp:.038,atk:.006,wet:.5});
-   chime(554.37,{dur:.42,amp:.032,atk:.008,delay:.055,wet:.58})
+   if(actx&&masterGain)masterGain.gain.setTargetAtTime(.22,actx.currentTime,.03);
+   chime(440,{dur:.32,amp:.034,atk:.006,wet:.36});
+   chime(554.37,{dur:.42,amp:.028,atk:.008,delay:.055,wet:.42})
   }else unlockAudio()
  }else if(actx&&masterGain){
   const now=actx.currentTime;
-  hushVoices();syncPad(false);
+  hushVoices();
   masterGain.gain.cancelScheduledValues(now);
   masterGain.gain.setTargetAtTime(0,now,.022)
  }
@@ -3189,154 +3077,136 @@ function toggleSound(){
 }
 
 // Build the complete timeline cue table once so frame(ts) dispatches in O(1).
+// Pure discrete harmonic chimes only — zero noise bursts, zero continuous pad, zero sub-bass.
 const AUDIO_CUES=(()=>{
  const list=[],add=(at,fn)=>list.push([at,fn]);
  // 1 -> 2: Split pixel into native response (left) and projected sky (right)
  add(.08,()=>{
-  air({dur:.45,freq:520,freqTo:1150,amp:.024,q:1.1});
-  chime(146.83,{dur:.85,amp:.052,pan:-.36});chime(220,{dur:.75,amp:.038,pan:-.36,delay:.03});
-  chime(329.63,{dur:.80,amp:.042,pan:.36,delay:.07});chime(440,{dur:.70,amp:.032,pan:.36,delay:.11})
+  chime(293.66,{dur:.75,amp:.042,pan:-.32});chime(369.99,{dur:.70,amp:.034,pan:-.24,delay:.04});
+  chime(440.00,{dur:.72,amp:.036,pan:.28,delay:.08});chime(587.33,{dur:.65,amp:.026,pan:.32,delay:.12})
  });
  // 2 -> 3: Orbit sample point, register frames, ignite amber product
- add(1.12,()=>chime(369.99,{dur:.38,amp:.028,pan:-.15,bright:3.8}));
- add(1.32,()=>chime(415.30,{dur:.38,amp:.028,pan:.05,bright:3.8}));
- add(1.50,()=>chime(440.00,{dur:.42,amp:.030,pan:.18,bright:4.0}));
+ add(1.12,()=>chime(369.99,{dur:.36,amp:.026,pan:-.15}));
+ add(1.32,()=>chime(415.30,{dur:.36,amp:.026,pan:.05}));
+ add(1.50,()=>chime(440.00,{dur:.40,amp:.028,pan:.18}));
  add(1.63,()=>{
-  air({dur:.52,freq:900,freqTo:520,amp:.022,q:1.3});
-  chime(220,{dur:.65,amp:.034,pan:-.35,panTo:0});chime(329.63,{dur:.65,amp:.032,pan:.35,panTo:0})
+  chime(293.66,{dur:.58,amp:.030,pan:-.32,panTo:0});chime(369.99,{dur:.58,amp:.028,pan:.32,panTo:0})
  });
  add(1.88,()=>{
-  for(const [j,f0] of [146.83,220,369.99,440,659.26].entries())
-   chime(f0,{dur:1.05-.08*j,amp:.046-.005*j,delay:.022*j,pan:0,bright:5.2,wet:.66})
+  for(const [j,f0] of [293.66,369.99,440,554.37,659.26].entries())
+   chime(f0,{dur:.90-.07*j,amp:.040-.004*j,delay:.022*j,pan:0})
  });
- // 3 -> 4: 4.1 s 3D relief lift, 14-grain radial cell sweep, flight into pixel u_i
- add(2.02,()=>air({dur:.50,freq:260,freqTo:760,amp:.026,q:1.0,type:'lowpass'}));
+ // 3 -> 4: 3D relief lift, radial cell sweep, flight into pixel u_i
  for(let j=0;j<14;j++){
   const u=j/13,at=mix(2.24,2.73,u);
   const bellCurve=.38+.62*Math.exp(-pow((u-.36)/.28,2));
-  add(at,()=>chime(LYDIAN[j],{dur:.28,amp:.038*bellCurve,pan:mix(-.18,.14,u),atk:.005,bright:4.4,wet:.52}))
+  add(at,()=>chime(LYDIAN[j],{dur:.26,amp:.034*bellCurve,pan:mix(-.18,.14,u),atk:.005}))
  }
- add(2.76,()=>air({dur:.38,freq:620,freqTo:1480,amp:.025,q:1.5,pan:.18,panTo:-.12}));
  add(2.93,()=>{
-  chime(293.66,{dur:.95,amp:.058,pan:-.10,bright:4.8});
-  chime(440.00,{dur:.85,amp:.044,pan:-.06,delay:.02});
-  chime(739.99,{dur:.65,amp:.026,pan:0,delay:.045})
+  chime(293.66,{dur:.85,amp:.048,pan:-.08});
+  chime(440.00,{dur:.78,amp:.038,pan:-.04,delay:.02});
+  chime(739.99,{dur:.60,amp:.024,pan:0,delay:.045})
  });
- // 4 -> 5: Monochrome detector noise grain + fusion to R_i
- add(3.10,()=>air({dur:.58,freq:980,freqTo:760,q:1.35,amp:.034,wet:.42}));
+ // 4 -> 5: Detector sample fusion to R_i
  add(3.52,()=>{
-  chime(329.63,{dur:.78,amp:.042,pan:-.08,bright:4.5});
-  chime(493.88,{dur:.72,amp:.034,pan:.08,delay:.03,bright:4.8})
+  chime(329.63,{dur:.72,amp:.038,pan:-.08});
+  chime(493.88,{dur:.68,amp:.030,pan:.08,delay:.03})
  });
- // 5 -> 6: Dark curtain cut -> 3D celestial sphere & planes
+ // 5 -> 6: Celestial sphere & planes
  add(4.20,()=>{
-  for(const [f0,p,lvl,dl] of [[73.42,0,.054,0],[110,-.25,.046,.04],[164.81,.25,.038,.08],[293.66,-.32,.034,.14],[369.99,.32,.032,.20]])
-   chime(f0,{dur:1.9,amp:lvl,pan:p,atk:.16,delay:dl,bright:3.4,wet:.78})
+  for(const [f0,p,lvl,dl] of [[220,0,.038,0],[293.66,-.22,.034,.04],[369.99,.22,.030,.08],[440,-.28,.026,.14],[554.37,.28,.024,.20]])
+   chime(f0,{dur:1.25,amp:lvl,pan:p,atk:.06,delay:dl})
  });
- add(4.58,()=>chime(440.00,{dur:.55,amp:.030,pan:-.24,bright:4.6}));
- add(4.78,()=>chime(493.88,{dur:.58,amp:.030,pan:.24,bright:4.6}));
+ add(4.58,()=>chime(440.00,{dur:.50,amp:.028,pan:-.22}));
+ add(4.78,()=>chime(493.88,{dur:.52,amp:.028,pan:.22}));
  // 6 -> 7: Unfold planes & flux-conserving sky
  add(5.10,()=>{
-  air({dur:.65,freq:420,freqTo:860,amp:.024,q:1.1});
-  chime(164.81,{dur:.95,amp:.042,pan:-.30});chime(246.94,{dur:.90,amp:.036,pan:.30,delay:.05})
+  chime(246.94,{dur:.82,amp:.034,pan:-.28});chime(369.99,{dur:.78,amp:.030,pan:.28,delay:.05})
  });
- add(5.81,()=>chime(659.26,{dur:.56,amp:.036,pan:-.35,panTo:.35,bright:5.2}));
- // 7 -> 8: Value-preserving kernel transport (exact same F#4 pitch on both planes!)
- add(6.24,()=>chime(369.99,{dur:.65,amp:.046,pan:-.38,bright:4.6}));
- add(6.43,()=>{
-  air({dur:.62,freq:740,freqTo:740,amp:.020,q:1.8,pan:-.36,panTo:.36});
-  chime(369.99,{dur:.78,amp:.038,pan:-.38,panTo:.38,atk:.03,bright:4.2})
- });
+ add(5.81,()=>chime(659.26,{dur:.52,amp:.032,pan:-.32,panTo:.32}));
+ // 7 -> 8: Value-preserving kernel transport
+ add(6.24,()=>chime(369.99,{dur:.60,amp:.040,pan:-.36}));
+ add(6.43,()=>chime(369.99,{dur:.70,amp:.032,pan:-.36,panTo:.36,atk:.025}));
  add(6.80,()=>{
-  chime(369.99,{dur:.85,amp:.048,pan:.38,bright:4.8});
-  chime(293.66,{dur:.82,amp:.036,pan:.20,delay:.025})
+  chime(369.99,{dur:.78,amp:.040,pan:.36});
+  chime(440.00,{dur:.74,amp:.030,pan:.20,delay:.025})
  });
  // 8 -> 9: Symmetric twin-relief integration & dual convergence into central E[R]
  add(7.24,()=>{
-  chime(146.83,{dur:.72,amp:.044,pan:-.44});chime(369.99,{dur:.68,amp:.036,pan:-.44,delay:.02});
-  chime(220.00,{dur:.72,amp:.044,pan:.44});chime(440.00,{dur:.68,amp:.036,pan:.44,delay:.02})
+  chime(293.66,{dur:.66,amp:.038,pan:-.40});chime(440.00,{dur:.62,amp:.030,pan:-.40,delay:.02});
+  chime(293.66,{dur:.66,amp:.038,pan:.40});chime(440.00,{dur:.62,amp:.030,pan:.40,delay:.02})
  });
- add(7.31,()=>air({dur:.45,freq:280,freqTo:780,amp:.025,q:1.0,type:'lowpass'}));
  for(let j=0;j<10;j++){
   const u=j/9,at=mix(7.40,7.615,u),note=LYDIAN[j+2];
   const bellCurve=.42+.58*Math.exp(-pow((u-.38)/.30,2));
   add(at,()=>{
-   chime(note,{dur:.26,amp:.030*bellCurve,pan:-.44,atk:.005,bright:4.4,wet:.54});
-   chime(note,{dur:.26,amp:.030*bellCurve,pan:.44,atk:.005,bright:4.4,wet:.54})
+   chime(note,{dur:.24,amp:.027*bellCurve,pan:-.40,atk:.005});
+   chime(note,{dur:.24,amp:.027*bellCurve,pan:.40,atk:.005})
   })
  }
  add(7.70,()=>{
-  air({dur:.52,freq:680,freqTo:1240,amp:.022,q:1.5,pan:-.42,panTo:0});
-  air({dur:.52,freq:680,freqTo:1240,amp:.022,q:1.5,pan:.42,panTo:0});
-  chime(293.66,{dur:.62,amp:.034,pan:-.44,panTo:0,glideTo:440});
-  chime(369.99,{dur:.62,amp:.034,pan:.44,panTo:0,glideTo:440})
+  chime(293.66,{dur:.58,amp:.030,pan:-.40,panTo:0,glideTo:440});
+  chime(369.99,{dur:.58,amp:.030,pan:.40,panTo:0,glideTo:440})
  });
  add(7.91,()=>{
-  for(const [j,f0] of [146.83,220,329.63,369.99,440,587.33].entries())
-   chime(f0,{dur:1.15-.08*j,amp:.044-.004*j,pan:0,delay:.018*j,bright:3.5,wet:.68})
+  for(const [j,f0] of [293.66,369.99,440,554.37,587.33].entries())
+   chime(f0,{dur:.95-.07*j,amp:.038-.004*j,pan:0,delay:.018*j})
  });
- // 9 -> 10: Dark curtain cut -> pure Shared Plane (x) scene & response pair
+ // 9 -> 10: Shared Plane (x) scene & response pair
  add(8.20,()=>{
-  for(const [f0,p,lvl,dl] of [[146.83,-.16,.034,0],[220,.16,.028,.04],[293.66,-.08,.022,.08],[369.99,.10,.018,.12]])
-   chime(f0,{dur:1.35,amp:lvl,pan:p,atk:.12,delay:dl,bright:2.3,wet:.72})
+  for(const [f0,p,lvl,dl] of [[293.66,-.14,.032,0],[369.99,.14,.026,.04],[440,-.08,.022,.08],[554.37,.10,.018,.12]])
+   chime(f0,{dur:.95,amp:lvl,pan:p,atk:.04,delay:dl})
  });
- // 10 -> 11: Slide Shared Plane left & project into Continuous Fourier Domain + Parseval
- add(9.06,()=>air({dur:.55,freq:340,freqTo:680,amp:.022,q:1.1,pan:0,panTo:-.24}));
+ // 10 -> 11: Slide Shared Plane left & project into Continuous Fourier Domain
  add(9.38,()=>{
-  chime(185.00,{dur:.78,amp:.034,pan:-.18,panTo:.18,atk:.018,bright:2.8,wet:.66});
-  chime(293.66,{dur:.74,amp:.028,pan:.16,atk:.022,delay:.05,bright:2.8,wet:.66})
+  chime(293.66,{dur:.68,amp:.030,pan:-.16,panTo:.16,atk:.015});
+  chime(440.00,{dur:.64,amp:.025,pan:.16,atk:.018,delay:.05})
  });
  add(9.62,()=>{
-  chime(220.00,{dur:.82,amp:.030,pan:.26,atk:.020,bright:2.6,wet:.68});
-  chime(369.99,{dur:.76,amp:.022,pan:.30,atk:.024,delay:.04,bright:2.5,wet:.70})
+  chime(329.63,{dur:.70,amp:.026,pan:.24,atk:.016});
+  chime(493.88,{dur:.66,amp:.020,pan:.28,atk:.020,delay:.04})
  });
- // 11 -> 12: Gentle Butterworth optical low-pass muffle (1150 -> 210 Hz locked to clip 10.18..10.82)
- add(10.16,()=>startLowpassShimmer(max(1.8,.68*seconds[10])));
+ // 11 -> 12: Clean gentle descending chime pair for optical low-pass filter (no drone, no noise)
+ add(10.22,()=>chime(554.37,{dur:.62,amp:.026,pan:.10,atk:.014}));
+ add(10.52,()=>chime(440.00,{dur:.66,amp:.026,pan:.04,atk:.014}));
  add(10.85,()=>{
-  chime(146.83,{dur:.90,amp:.036,pan:-.06,atk:.022,bright:2.1,wet:.66});
-  chime(220.00,{dur:.84,amp:.028,pan:.06,atk:.024,delay:.025,bright:2.2,wet:.66});
-  chime(369.99,{dur:.72,amp:.019,pan:0,atk:.028,delay:.05,bright:2.1,wet:.68})
+  chime(293.66,{dur:.78,amp:.032,pan:-.06,atk:.018});
+  chime(369.99,{dur:.72,amp:.025,pan:.06,atk:.020,delay:.025});
+  chime(440.00,{dur:.66,amp:.020,pan:0,atk:.022,delay:.05})
  });
  // 12 -> 13: Real-space zoom-out & periodic tiling on Omega / T_L, followed by Fourier discretization
- add(11.05,()=>{
-  air({dur:.75,freq:560,freqTo:240,amp:.024,q:1.0,pan:-.18});
-  chime(146.83,{dur:1.15,amp:.046,glideTo:73.42,pan:-.22,atk:.04,bright:2.8,wet:.72})
- });
- add(11.34,()=>chime(220.00,{dur:.65,amp:.030,pan:-.24,atk:.02,bright:2.6,wet:.68}));
+ add(11.06,()=>chime(293.66,{dur:.74,amp:.032,pan:-.20,atk:.016}));
+ add(11.34,()=>chime(369.99,{dur:.62,amp:.028,pan:-.22,atk:.016}));
  for(let j=0;j<10;j++){
   const u=j/9,at=mix(11.66,11.96,u);
-  add(at,()=>chime(LYDIAN[4+j],{dur:.34,amp:.028,pan:mix(-.10,.34,(j*7)%10/9),atk:.008,bright:3.3,wet:.64}))
+  add(at,()=>chime(LYDIAN[2+j],{dur:.30,amp:.026,pan:mix(-.10,.32,(j*7)%10/9),atk:.008}))
  }
  // 13 -> 14: Retire Shared Plane (x) & glide into pure Fourier-domain algebraic focus
- add(12.06,()=>{
-  air({dur:.48,freq:460,freqTo:620,amp:.018,q:1.2,pan:.16,panTo:-.08});
-  chime(220,{dur:.78,amp:.032,pan:.16,panTo:-.06,atk:.03,bright:2.8})
- });
- add(12.72,()=>chime(554.37,{dur:.52,amp:.030,pan:-.06,atk:.010,bright:3.2,wet:.66}));
+ add(12.10,()=>chime(329.63,{dur:.68,amp:.028,pan:.14,panTo:-.06,atk:.018}));
+ add(12.72,()=>chime(554.37,{dur:.50,amp:.028,pan:-.06,atk:.010}));
  // 14 -> 15: Discretize |K_hat| -> A_{i,alpha}, ignite SCENE x RESPONSE product, & radial mode sum
  for(let j=0;j<8;j++){
   const u=j/7,at=mix(13.05,13.34,u);
-  add(at,()=>chime(LYDIAN[5+j],{dur:.28,amp:.026,pan:-.24,atk:.008,bright:3.3,wet:.62}))
+  add(at,()=>chime(LYDIAN[3+j],{dur:.26,amp:.024,pan:-.22,atk:.008}))
  }
  add(13.34,()=>{
-  chime(146.83,{dur:.75,amp:.045,pan:-.2});chime(220,{dur:.75,amp:.040,pan:.2});
-  chime(369.99,{dur:.70,amp:.036,pan:0,delay:.02})
+  chime(293.66,{dur:.68,amp:.038,pan:-.18});chime(369.99,{dur:.66,amp:.032,pan:.18});
+  chime(440.00,{dur:.64,amp:.030,pan:0,delay:.02})
  });
- const partials=[146.83,220,293.66,369.99,440,493.88,554.37,659.26,739.99];
+ const partials=[220,293.66,329.63,369.99,440,493.88,554.37,659.26,739.99];
  for(let j=0;j<partials.length;j++){
   const u=j/(partials.length-1),at=mix(13.42,13.94,u);
-  add(at,()=>chime(partials[j],{dur:.55,amp:.032-.0015*j,pan:mix(-.16,.16,u),atk:.006,bright:4.8,wet:.60}))
+  add(at,()=>chime(partials[j],{dur:.50,amp:.029-.0014*j,pan:mix(-.16,.16,u),atk:.006}))
  }
  add(13.95,()=>{
-  chime(293.66,{dur:.95,amp:.054,pan:0});chime(440,{dur:.88,amp:.042,pan:0,delay:.02});
-  chime(587.33,{dur:.78,amp:.030,pan:0,delay:.04})
+  chime(293.66,{dur:.86,amp:.046,pan:0});chime(440,{dur:.80,amp:.036,pan:0,delay:.02});
+  chime(587.33,{dur:.72,amp:.026,pan:0,delay:.04})
  });
- // 15 -> 16: Native-pixel forward model serene Dmaj9 resolution
- add(14.15,()=>air({dur:.60,freq:560,freqTo:360,amp:.022,q:1.0}));
+ // 15 -> 16: Native-pixel forward model clean Dmaj9 bell chord
  add(14.60,()=>{
-  const chord=[[73.42,0,.052],[110,-.22,.044],[146.83,.22,.042],[185,-.30,.036],[220,.30,.035],[329.63,-.16,.032],[369.99,.16,.032],[440,0,.028]];
+  const chord=[[220,0,.038],[293.66,-.18,.034],[369.99,.18,.030],[440,-.24,.026],[554.37,.24,.024],[587.33,0,.020]];
   for(const [j,[f0,p,lvl]] of chord.entries())
-   chime(f0,{dur:2.4-.1*j,amp:lvl,pan:p,atk:.05+.012*j,delay:.028*j,bright:4.2,wet:.78})
+   chime(f0,{dur:1.65-.08*j,amp:lvl,pan:p,atk:.03+.010*j,delay:.026*j})
  });
  return list.sort((a,b)=>a[0]-b[0])
 })();
@@ -3351,12 +3221,6 @@ function updateAudio(prevT,nextT){
   // Subtle reverse cue when stepping backward cleanly.
   for(const c of [1,2,3,4,5,6,7,8,9,10,11,12,13,14])if(c<prevT&&c>=nextT)uiTick(493.88)
  }
- if(lpVoice&&actx&&nextT>=10.14&&nextT<=10.92){
-  const c=step(10.18,10.82,nextT),fc=1150*pow(210/1150,c);
-  try{lpVoice.filter.frequency.setTargetAtTime(fc,actx.currentTime,.028)}catch{}
- }else if(lpVoice&&(nextT<10.12||nextT>10.94)){
-  releaseLowpassShimmer()
- }
 }
 
 // A single clock, with seconds per interval chosen for each demonstration.
@@ -3365,8 +3229,7 @@ const seconds=[2.45,5,4.1,3.2,5.5,3.4,4.6,6.4,3.6,4.2,4.8,4.4,3.8,4.2,2.4];
 function stop(){
  if(autoTimer){clearTimeout(autoTimer);autoTimer=0}
  cancelAnimationFrame(frameId);
- playing=false;through=false;fullRun=false;stamp=null;playTarget=null;
- releaseLowpassShimmer();syncPad(false)
+ playing=false;through=false;fullRun=false;stamp=null;playTarget=null
 }
 function pause(){hushVoices();stop();render();return state()}
 function frame(ts){
@@ -3390,12 +3253,9 @@ function playTo(target,all=false,full=false){
  if(t!==target){
   const ready=ensureAudio();
   playTarget=target;playing=true;through=all;fullRun=full;
-  if(ready){
-   syncPad(true);
-   if(t===0&&target>0){
-    chime(220.00,{dur:.72,amp:.036,pan:-.16,atk:.018,wet:.64});
-    chime(329.63,{dur:.68,amp:.030,pan:.16,atk:.022,delay:.04,wet:.66})
-   }
+  if(ready&&t===0&&target>0){
+   chime(293.66,{dur:.64,amp:.032,pan:-.14,atk:.016,wet:.38});
+   chime(440.00,{dur:.60,amp:.026,pan:.14,atk:.020,delay:.04,wet:.42})
   }
   if(target<t)uiTick(523.25,-.12);
   frameId=requestAnimationFrame(frame)
@@ -3497,7 +3357,7 @@ window.addEventListener('keydown',e=>{
  }
 });
 window.addEventListener('resize',resize);
-document.addEventListener('visibilitychange',()=>{stamp=null;if(document.hidden){hushVoices();syncPad(false)}});
+document.addEventListener('visibilitychange',()=>{stamp=null;if(document.hidden)hushVoices()});
 window.__fig1=Object.freeze({duration,stepCount:duration+1,setTime,setPixel,setMode,setSound,toggleSound,unlockAudio,getState:state,setStep,playStep,nextStep:playStep,prevStep,playAll,playPart,pause});
 installResources();resize();preloadBench();
 const gestureEvents=['pointerdown','pointerup','click','touchend','keydown'];
