@@ -60,7 +60,7 @@ input::-moz-range-track{background:transparent;border:none}
 <button id="s13" aria-label="13. Periodic extension"></button>
 <button id="s14" aria-label="14. Discrete Fourier representation"></button>
 <button id="s15" aria-label="15. Mode product and finite sum"></button>
-<button id="s16" aria-label="16. Complete Figure 1"></button>
+<button id="s16" aria-label="16. Native-pixel forward model"></button>
 </main>
 <script>
 'use strict';
@@ -195,14 +195,14 @@ const duration=15;
 const stepTitles=['Native pixel','Response & projected sky','Pointwise product','Full-domain integral','Pixel value explained',
  'Sky sphere, telescope & tangent plane','Projected scene on two planes','Pixel response on two planes','Same integral form on both planes',
  'Scene & response on shared plane','Continuous Fourier transforms','Optical low-pass filter','Periodic extension',
- 'Discrete Fourier representation','Mode product & finite sum','Complete Figure 1'];
-const stepNames=['Pixel','Response','Product','Integral','Observed','3D Sky','Scene','Response','Equal','Shared','Fourier','Low-pass','Periodic','Modes','Mode sum','Figure 1'];
+ 'Discrete Fourier representation','Mode product & finite sum','Native-pixel forward model'];
+const stepNames=['Pixel','Response','Product','Integral','Observed','3D Sky','Scene','Response','Equal','Shared','Fourier','Low-pass','Periodic','Modes','Mode sum','Model'];
 const noiseInk='#ccd6e6',silver='#f6f8fc',black='#05070e';
 let idx=0,P=pixels[0],mode=nearestMode(.48*cut,.68*cut),t=0,playing=false,playTarget=null,stamp=null,frameId=0;
 let overview=null,stepNote='',through=false,fullRun=false;
 // Cue the captions when their new subject comes into view. Playback always
 // targets the next integer, regardless of which title is being shown.
-const cues=[.44,1.805,2.14,3.08,4.15,5.33,6.16,7.08,8.15,9.32,10.16,11.16,12.12,13.10,14.375];
+const cues=[.44,1.805,2.14,3.08,4.15,5.33,6.16,7.08,8.15,9.32,10.16,11.16,12.16,13.16,14.375];
 let trace={};
 const current=()=>1+cues.reduce((n,c)=>n+Number(t>=c),0);
 const localSide=2*min(...pixels[0].center.map((v,i)=>min(v-OR[i],OR[i]+span-v)));
@@ -310,7 +310,7 @@ function mathToken(s){
   return [serif(0,11,flux?'f':'dΩ',flux?34:30,c,'start',flux)+
    serif(w,17,'sky',16,c,'start',false),w+26]
  }
- if(s==='ux'||s==='uy')return [serif(0,11,'u',32,muted,'start')+serif(17,17,s[1],19,muted,'start'),29];
+ if(s==='ux'||s==='uy'){const c=color||muted;return [serif(0,11,'u',32,c,'start')+serif(17,17,s[1],19,c,'start'),29]}
  // Centre the standalone label on its visible ink, including the italic overhang.
  if(s==='xi')return [serif(0,5,'x',34,silver,'start')+serif(18,11,'i',20,silver,'start'),20.5];
  if(s==='U'||s==='X'||s==='S'){
@@ -334,11 +334,11 @@ function mathToken(s){
   return [path('M0 -12H17V-7 M0 -12H4V11H0 M8 -12V11H17V6 M4 11H8 M8 -1H15 M15 -4V2',gold,1.65)+serif(19,7.6,'[',32,gold,'start',false)+serif(31,11,'R',34,gold,'start')+
    (indexed?serif(53,17,'i',20,gold,'start'):'')+serif(end,7.6,']',32,gold,'start',false),end+12]
  }
- if(s==='F'||s==='Fb'||s==='Kh'){
-  const kernel=s==='Kh',breve=s==='Fb',y=breve?-28:-20,col=kernel?ks:skyC;
+ if(s==='F'||s==='Fb'||s==='Fl'||s==='Kh'){
+  const kernel=s==='Kh',breve=s==='Fb'||s==='Fl',y=breve?-28:-20,col=kernel?ks:skyC;
   const mark=path('M3 '+y+'l9 -5 9 5',col,1.9);
-  const base=mathToken(kernel?'K':breve?{symbol:'fb',accent}:'f');
-  return [base[0]+mark,kernel?34:24]
+  const base=mathToken(kernel?'K':s==='Fl'?{symbol:'fl',accent}:breve?{symbol:'fb',accent}:'f');
+  return [base[0]+mark,kernel?34:s==='Fl'?29:24]
  }
  if(s==='star')return [grp(path('M-4 -17V-5M-9 -14L1 -8M-9 -8L1 -14',ks,1.65),1,'','data-conjugate="true"'),7];
  if(s==='implies')return [path('M5 -3H28M5 3H28M22 -9L33 0L22 9',muted,1.7),38];
@@ -371,9 +371,9 @@ function mathToken(s){
  let width=s==='2'||s==='0'?21:s==='·'?18:35;
  return [serif(width/2,10,val,31,color??(s==='x'?white:muted),'middle',false),width]
 }
-const FN_TOKS=new Set(['gi','amberU','amberF','amberK','amberX','fa','f','fb','fl','fs','ku','K','F','Fb','Kh','ga','inverse']);
-const FAC_END=new Set(['gi','amberU','amberF','amberK','amberX','fa','f','fb','fl','fi','fs','ku','K','A','F','Fb','Kh',')','R)','R]','norm','phase','negativePhase']);
-const FAC_BEG=new Set(['amberF','amberX','fa','f','fb','fl','fi','fs','ku','K','A','F','Fb','Kh','phase','negativePhase','du','dx','dnu','solid','L[']);
+const FN_TOKS=new Set(['gi','amberU','amberF','amberK','amberX','fa','f','fb','fl','fs','ku','K','F','Fb','Fl','Kh','ga','inverse']);
+const FAC_END=new Set(['gi','amberU','amberF','amberK','amberX','fa','f','fb','fl','fi','fs','ku','K','A','F','Fb','Fl','Kh',')','R)','R]','norm','phase','negativePhase']);
+const FAC_BEG=new Set(['amberF','amberX','fa','f','fb','fl','fi','fs','ku','K','A','F','Fb','Fl','Kh','phase','negativePhase','du','dx','dnu','solid','L[']);
 const BIG_OPS=new Set(['intU','intX','intT','intV','sum']);
 const tokKey=t=>Array.isArray(t)?String(t[0]):typeof t==='object'&&t?t.symbol:String(t);
 function tokenGap(prev,next){
@@ -890,7 +890,12 @@ function meshLabels(cam,H){
   axis+=line(x-5,Y,x+4,Y,muted,1.15)+mono(x-12,Y+5,v,14,muted,'end')
  }
  const [A,B]=at(extent/2,-extent/2),[C,E]=at(extent/2,extent/2);
- axis+=equation(A+27,B+7,['ux'],.79)+equation(C+9,E-24,['uy'],.79);
+ const ul=hypot(cam.ux,cam.uy)||1,vl=hypot(cam.vx,cam.vy)||1;
+ const uxDx=cam.ux/ul,uxDy=cam.uy/ul,uyDx=cam.vx/vl,uyDy=cam.vy/vl;
+ axis+=arrow(A+6*uxDx,B+6*uxDy,A+30*uxDx,B+30*uxDy,cool,1.6,5.8)+
+  equation(A+44*uxDx+8,B+44*uxDy+2,[{symbol:'ux',color:cool}],.79)+
+  arrow(C+6*uyDx,E+6*uyDy,C+30*uyDx,E+30*uyDy,cool,1.6,5.8)+
+  equation(C+44*uyDx+6,E+44*uyDy+1,[{symbol:'uy',color:cool}],.79);
  const [u,v]=at(-.5,-.5),tx=cam.x-205,ty2=cam.y+166;
  const lead=poly([[u,v],[tx+58,ty2-24],[tx,ty2-24]]);
  let key=path(lead,black,3.6,.78)+path(lead,silver,1.25)+dot(tx,ty2-24,2.7,silver);
@@ -1739,9 +1744,13 @@ function twinField(det,view,rise,n){
  if(alpha){
   drawRelief(cam,height,n,rise,alpha,[x,y],det?P.surface:P.sharedSurface,P.waves[j],
    [mix(r,port?211:230,rise),mix(r,port?157:164,rise)]);
-  const [X,Y]=cam.project(4.5,-4.5),[A,B]=cam.project(4.5,4.5);
-  out+=grp(groupId(det?'reliefU':'reliefX',equation(X+19,Y+8,[det?'ux':['x',20,mint,true]],.73)+
-   equation(A+6,B-24,[det?'uy':['y',20,mint,true]],.73)),step(.87,1,rise))
+  const ox=x-(port?154:168),oy=y-(port?80:84),len=port?24:27;
+  const ul=hypot(cam.ux,cam.uy)||1,vl=hypot(cam.vx,cam.vy)||1;
+  const ux1=ox+len*cam.ux/ul,uy1=oy+len*cam.uy/ul,vx1=ox+len*cam.vx/vl,vy1=oy+len*cam.vy/vl;
+  const triad=dot(ox,oy,2,tone)+arrow(ox,oy,ux1,uy1,tone,1.65,5.8)+arrow(ox,oy,vx1,vy1,tone,1.65,5.8)+
+   equation(ux1+13,uy1+5,[det?{symbol:'ux',color:cool}:['x',20,mint,true]],.72)+
+   equation(vx1+12,vy1-4,[det?{symbol:'uy',color:cool}:['y',20,mint,true]],.72);
+  out+=grp(groupId(det?'reliefU':'reliefX',triad),step(.87,1,rise))
  }
  if(det){
   const cell=square(cam.project,0,0,.5);
@@ -1880,8 +1889,9 @@ const responses=['A','=','intX',...factor('K','X'),'phase','gap','dx'];
 const separator=[' ',56],bound=['bar','V','bar','≤','n'];
 const units=[' MJy/sr',92,muted],total=()=>[fmt(P.value),130,gold];
 // Both rows share the spatial camera and the frequency scale until Step 12.
-const dimensions=()=>port?[276,722,324,643,282]:[270,710,250,550,256];
-const cardBox=()=>port?[45,814,810,358]:[881,115,515,570];
+const dimensions=()=>port?[276,722,324,643,282]:[270,710,286,594,256];
+const cardBox=(compact=false)=>port?[45,814,810,compact?354:470]:[881,compact?118:122,515,compact?552:658];
+const four14View=()=>port?{x:486,y:324,v:643,s:282,rowX:245}:{x:472,y:286,v:594,s:264,rowX:262};
 const triadViews=()=>port?
  {top:[192,324,212],bot:[192,643,212],prod:[612,483.5,392],times:[192,483.5],eq:[357,483.5]}:
  {top:[195,252,196],bot:[195,544,196],prod:[605,398,370],times:[195,398],eq:[356,398]};
@@ -1900,29 +1910,29 @@ const shiftText=j=>{
 const chapterCut=()=>t<8.15?1-step(8,8.13,t):step(8.17,8.33,t);
 function sharedCallouts(x,y,v,s){
  const iItal='<tspan class="tex" font-style="italic">i</tspan>';
- const xiSpan='<tspan class="tex" font-style="italic" font-weight="600" fill="'+white+'">x</tspan><tspan class="tex" font-style="italic" baseline-shift="-3" font-size="68%" fill="'+white+'">i</tspan>';
+ const xiSpan='<tspan class="tex" font-style="italic" font-weight="600" fill="'+ks+'">x</tspan><tspan class="tex" font-style="italic" baseline-shift="-3" font-size="68%" fill="'+ks+'">i</tspan>';
  if(port){
-  const [l,top,w]=cardBox(),h=316,mid=l+w/2,lx=l+206,rx=l+604;
+  const [l,top,w]=cardBox(true),h=316,mid=l+w/2,lx=l+206,rx=l+604;
   let box=glass(l,top,w,h)+line(mid,top+26,mid,top+h-26,'#354967');
   box+=heading(lx,top+48,'PROJECTED STATIC SCENE',skyC,13)+equation(lx,top+94,factor('f','X'),.92);
-  box+=txt(lx,top+148,'One fixed sky on Ω across all exposures.',16,white);
-  box+=txt(lx,top+182,'Common to all pixels; no pixel grid on Ω.',15,muted);
-  box+=txt(lx,top+220,'A continuous 2D field on Ω.',15.5,mint);
+  box+=txt(lx,top+148,'One fixed sky on Ω across all exposures.',15.6,white);
+  box+=txt(lx,top+182,'Independent of exposure in a common bandpass.',14.4,muted);
+  box+=txt(lx,top+220,'A continuous 2D field on Ω.',15.2,mint);
   box+=heading(rx,top+48,'TRANSPORTED PIXEL RESPONSE',ks,13)+equation(rx,top+94,factor('K','X'),.92);
-  box+=txt(rx,top+148,'Each pixel '+iItal+' has its own response on Ω.',16,white);
-  box+=txt(rx,top+182,'Transports pixel '+iItal+'’s effective PSF around '+xiSpan+'.',15,muted);
-  box+=txt(rx,top+220,'A continuous 2D profile localized inside Ω.',15.5,ks);
+  box+=txt(rx,top+148,'Each pixel '+iItal+' has its own response on Ω.',15.6,white);
+  box+=txt(rx,top+182,'Combines PSF, pixel box & diffusion for pixel '+iItal+'.',14.4,muted);
+  box+=txt(rx,top+220,'Typically localized near '+xiSpan+', well inside Ω.',14.8,ks);
   return groupId('sharedCallouts',box)
  }
  const cx=x+s/2+52;
  let out=label(cx,y-48,'PROJECTED STATIC SCENE',skyC,'start',13,1.85);
  out+=serif(cx,y-6,'One fixed sky on Ω across all exposures',24,white,'start',false);
- out+=txt(cx,y+30,'Common to all pixels and independent of detector geometry.',17,muted,'ui','start');
+ out+=txt(cx,y+30,'Independent of exposure within a common system bandpass.',17,muted,'ui','start');
  out+=txt(cx,y+62,'A continuous 2D field on Ω.',17,mint,'ui','start');
  out+=label(cx,v-48,'TRANSPORTED PIXEL RESPONSE',ks,'start',13,1.85);
  out+=serif(cx,v-6,'Each pixel '+iItal+' has its own response on Ω',24,white,'start',false);
- out+=txt(cx,v+30,'Transports the exposure’s effective PSF for pixel '+iItal+' around '+xiSpan+'.',17,muted,'ui','start');
- out+=txt(cx,v+62,'A continuous 2D profile localized well inside Ω.',17,ks,'ui','start');
+ out+=txt(cx,v+30,'Combines optical PSF, pixel integration, and charge diffusion for pixel '+iItal+'.',17,muted,'ui','start');
+ out+=txt(cx,v+62,'A continuous 2D profile typically localized near '+xiSpan+', well inside Ω.',17,ks,'ui','start');
  return groupId('sharedCallouts',out)
 }
 function optical(){
@@ -1933,8 +1943,9 @@ function optical(){
   opacity.law=alpha;
   return grp(body,alpha)
  }
- const [xEnd,u,y,v,s]=dimensions(),xSolo=port?488:496;
+ const [xEnd,u,yEnd,vEnd,s]=dimensions(),xSolo=port?488:496;
  const slide=step(9.04,9.42,t),x=mix(xSolo,xEnd,slide);
+ const y=port?yEnd:mix(250,yEnd,slide),v=port?vEnd:mix(550,vEnd,slide);
  const soloAlpha=1-step(9.00,9.22,t);
  const arrowAlpha=step(9.30,9.58,t),fourierAlpha=step(9.40,9.76,t),cardAlpha=step(9.56,9.92,t);
  const clip=trace.cutoff=step(10.18,10.82,t);
@@ -1957,22 +1968,16 @@ function optical(){
   layers.analysisCard=parseval(clip);
   opacity.analysisCard=alpha*cardAlpha
  }
- if(t<9.36){
+ if(t<9.32){
   layers.seriesLaw=formula(withValue(['E','=',...fullIntegral('f')]),1,1.08);
-  opacity.seriesLaw=alpha*(1-step(9.14,9.34,t))
- }else if(t<10.13){
-  layers.seriesLaw=formula(parsevalLaw,1,1.06);
-  opacity.seriesLaw=alpha*step(9.46,9.74,t)*(1-step(10.03,10.13,t))
- }else{
-  layers.seriesLaw=lowpassLaw();
-  opacity.seriesLaw=alpha*step(10.13,10.26,t)
+  opacity.seriesLaw=alpha*(1-step(9.08,9.28,t))
  }
  let panels=spacePanel([x,y,s],false,clip,0,0)+spacePanel([x,v,s],true,1,0,0);
  if(soloAlpha)panels+=grp(sharedCallouts(x,y,v,s),soloAlpha);
  if(fourierAlpha){
   panels+=grp(frequencyPanel([u,y,s],false,clip,0,0,0)+frequencyPanel([u,v,s],true,1,0,0,0),fourierAlpha)
  }
- trace.sharedStage={x,slide,soloAlpha,arrowAlpha,fourierAlpha,cardAlpha,clip};
+ trace.sharedStage={x,y,v,slide,soloAlpha,arrowAlpha,fourierAlpha,cardAlpha,clip};
  return grp(panels,alpha)
 }
 const filtered=()=>[fmt(P.integrals[2]),130,gold];
@@ -2065,8 +2070,8 @@ function frequencyPanel(view,kernel,clip,zoom,sample,selection=0,labels=1,merge=
   if(sample<1)image+=ring(x,y,r*sample,white,1.5,.85*sin(PI*sample)**.35)
  }
  image+=ring(x,y,r,violet,1.6,.95,'6 5');
- if(sample===1&&labels===1)registerDisk(disk);
- if(selection)image+=grp(modeMarker(disk)+(kernel?radiusArrow(disk):''),selection);
+ if((sample===1||selection>.5)&&labels===1)registerDisk(disk);
+ if(selection)image+=grp(modeMarker(disk)+(kernel&&discrete?radiusArrow(disk):''),selection);
  const symbol=kernel?'Kh':clip?{symbol:'Fb',accent:clip}:'F';
  const title=discrete?[kernel?'A':'fi']:['bar',...factor(symbol,'V'),'bar'];
  let legend;
@@ -2078,54 +2083,87 @@ function frequencyPanel(view,kernel,clip,zoom,sample,selection=0,labels=1,merge=
  const softHalo=body=>grp(body,1,'','style="filter:drop-shadow(0 1px 2.2px #030712eb) drop-shadow(0 0 1.1px #030712d9)"');
  const name=sample===1?(kernel?'components':'coefficients'):(kernel?'kernelFourier':'skyFourier');
  const tag=softHalo(equation(l+13,top+27,title,discrete?(s<215?.74:.85):.72,124,'start'));
- const modeTag=!kernel&&selection?grp(softHalo(equation(l+s-25,top+25,['nu'],s<215?.64:.72)),selection):'';
+ const modeTag=(!kernel||!discrete)&&selection?grp(softHalo(equation(l+s-25,top+25,['nu'],s<215?.64:.72)),selection):'';
  return groupId(name,rect(l,top,s,s,'#030710')+crop(image,l,top,s,s)+grp(tag+softHalo(legend)+modeTag,labels)+
    rect(l,top,s,s,'none',color,1.2,.51))
 }
-function matrixFrame(stage){
+function matrixFrame(stage,fourierAlpha=1,realSpotlight=0){
  const [x,u,y,v,s]=dimensions(),cx=(x+u)/2;
- let art=domainHeading(x,y-s/2-22,'SHARED PLANE','x')+domainHeading(u,y-s/2-22,'FOURIER DOMAIN','ν');
+ let art=domainHeading(x,y-s/2-22,'SHARED PLANE','x')+grp(domainHeading(u,y-s/2-22,'FOURIER DOMAIN','ν'),fourierAlpha);
+ if(realSpotlight)art+=rect(x-s/2-12,y-s/2-44,s+24,(v-y)+s+56,'none',mint,1.4,.52*realSpotlight,14);
  for(const [j,Y] of [y,v].entries()){
   const col=j?ks:skyC,tag=j?'Response':'Scene';
   art+=groupId('row'+tag,label((x-s/2)/2,Y+5,j?'RESPONSE':'SCENE',col,'middle',14,1.55));
-  const op=j&&stage===14?serif(cx-13,Y-10,'Sample at',20,white,'middle',false)+equation(cx+47,Y-16,['nu'],.74):
-    serif(cx,Y-10,!j&&stage>=13?'Fourier series':'Fourier transform',19,white,'middle',false);
-  art+=groupId('op'+tag,arrow(x+s/2+17,Y+8,u-s/2-17,Y+8,col,1.8,8)+op)
+  const op=serif(cx,Y-10,!j&&stage>=13?'Fourier series':'Fourier transform',19,white,'middle',false);
+  art+=groupId('op'+tag,grp(arrow(x+s/2+17,Y+8,u-s/2-17,Y+8,col,1.8,8)+op,fourierAlpha))
+ }
+ return groupId('matrixFrame',art)
+}
+function fourierOnlyFrame(fx,y,v,fs,rowX,realFade=0){
+ let art=domainHeading(fx,y-fs/2-22,'FOURIER DOMAIN','ν');
+ if(realFade>0){
+  const [x,u,,,s]=dimensions(),cx=(x+u)/2;
+  art+=grp(domainHeading(x,y-s/2-22,'SHARED PLANE','x'),realFade);
+  for(const [j,Y] of [y,v].entries()){
+   const col=j?ks:skyC,op=serif(cx,Y-10,!j?'Fourier series':'Fourier transform',19,white,'middle',false);
+   art+=grp(arrow(x+s/2+17,Y+8,u-s/2-17,Y+8,col,1.8,8)+op,realFade)
+  }
+ }
+ for(const [j,Y] of [y,v].entries()){
+  const col=j?ks:skyC,tag=j?'Response':'Scene';
+  art+=groupId('row'+tag,label(rowX,Y+5,j?'RESPONSE':'SCENE',col,'middle',14,1.55))
  }
  return groupId('matrixFrame',art)
 }
 function resultStrip(j){
- const [l,top,w,h]=cardBox(),x=l+w/2,y=top+h-(port?110:144);
+ const [l,top,w,h]=cardBox(),x=l+w/2,y=top+h-(port?122:148);
  return line(l+25,y,l+w-25,y,'#354967')+
-  equation(port?l+208:x,y+(port?55:47),[...terms[j],'=',[fmt(P.integrals[j]),130,gold],units],.98,port?365:w-40)+
-  txt(port?l+608:x,y+(port?62:104),'Relative change  '+shiftText(j),18,mint)
+  equation(port?l+208:x,y+(port?62:52),[...terms[j],'=',[fmt(P.integrals[j]),130,gold],units],.98,port?365:w-40)+
+  txt(port?l+608:x,y+(port?68:108),'Relative change  '+shiftText(j),port?16.5:18,mint)
 }
 function unfilteredStrip(){
- const [l,top,w,h]=cardBox(),x=l+w/2,y=top+h-(port?110:144);
+ const [l,top,w,h]=cardBox(),x=l+w/2,y=top+h-(port?122:148);
  return line(l+25,y,l+w-25,y,'#354967')+
-  equation(port?l+208:x,y+(port?55:47),[...terms[1],'=',[fmt(P.integrals[1]),130,gold],units],.98,port?365:w-40)+
-  txt(port?l+608:x,y+(port?62:104),'Spatial & Fourier integrals match exactly',port?15.5:17,mint)
+  equation(port?l+208:x,y+(port?62:52),[...terms[1],'=',[fmt(P.integrals[1]),130,gold],units],.98,port?365:w-40)+
+  txt(port?l+608:x,y+(port?68:108),'Spatial & Fourier integrals match exactly',port?15.5:17,mint)
 }
 const lowpassChain=['=','intV','Kh','star','(','V',')',...factor('Fb','V'),'dnu','aprox',...fullIntegral('fb')];
 function parseval(clip=1){
  const [l,top,w,h]=cardBox(),x=l+w/2,cx=port?l+206:x,rx=port?l+606:x,filt=step(.18,.82,clip);
- const nuC='<tspan class="tex" font-style="italic" fill="'+ks+'">ν</tspan><tspan class="tex" font-style="italic" dy="0.28em" font-size="72%" fill="'+ks+'">c</tspan><tspan dy="-0.28em"></tspan>';
- const head=grp(heading(cx,top+(port?46:46),"PARSEVAL’S IDENTITY",skyC,15),1-filt)+
-  grp(heading(cx,top+(port?46:46),'OPTICAL LOW-PASS FILTER',skyC,15),filt);
+ const head=grp(heading(cx,top+48,"PARSEVAL’S IDENTITY",skyC,15),1-filt)+
+  grp(heading(cx,top+48,'OPTICAL LOW-PASS FILTER',skyC,15),filt);
  let body=glass(l,top,w,h)+head;
- body+=equation(cx,top+(port?104:110),parsevalLaw,.89,port?378:w-42);
- if(port)body+=line(x,top+26,x,top+230,'#354967');
- const unfiltBody=txt(cx,top+(port?162:166),port?'Spatial and Fourier inner products match.':'Spatial and Fourier inner products give the same pixel expectation.',port?14:15.5,muted)+
-  (port?'':line(l+25,top+204,l+w-25,top+204,'#354967'))+
-  heading(rx,top+(port?52:248),'OPTICAL BANDLIMIT',ks,13.5)+
-  txt(rx,top+(port?96:292),(port?'Telescope optics impose a cutoff frequency ':'Finite telescope optics impose a spatial-frequency cutoff ')+nuC+'.',port?14.5:16.5,white)+
-  txt(rx,top+(port?130:328),'Scene modes above '+nuC+' cannot enter pixel i’s response.',port?14:16,muted);
- const filtBody=equation(cx,top+(port?168:176),lowpassChain,.89,port?378:w-42)+
-  (port?'':line(l+25,top+226,l+w-25,top+226,'#354967'))+
-  heading(rx,top+(port?52:268),'BAND-LIMITED SCENE',skyC,13.5)+
-  fourierNote('Low-pass filtering f to |ν| ≤ ν_c yields f̆ without',top+(port?98:312),port?15:16.8,rx,white)+
-  txt(rx,top+(port?130:344),'changing the frequency-domain response integral.',port?15:16.8,white)+
-  txt(rx,top+(port?172:384),'Restricting the spatial integral to finite Ω shifts it by ~10'+power('-9')+'.',port?14:15.5,muted);
+ body+=equation(cx,top+(port?118:116),parsevalLaw,.89,port?374:w-42);
+ if(port)body+=line(x,top+26,x,top+h-140,'#354967');
+ const unfiltBody=port?
+  txt(cx,top+192,'Spatial and Fourier inner products',14.2,muted)+
+  txt(cx,top+218,'give the same pixel expectation.',14.2,muted)+
+  heading(rx,top+48,'OPTICAL BANDLIMIT',ks,13.5)+
+  fourierNote('Telescope optics impose a cutoff ν_c.',top+100,14.6,rx,white)+
+  fourierNote('Since K̂ᵢ(ν) = 0 outside |ν| = ν_c, the integral',top+142,14.2,rx,muted)+
+  fourierNote('never uses f̂(ν) beyond the dashed ν_c circle.',top+170,14.2,rx,muted)+
+  fourierNote('Scene information outside ν_c is redundant.',top+218,14.8,rx,mint):
+  txt(x,top+176,'Spatial and Fourier inner products give the same pixel expectation.',15.5,muted)+
+  line(l+25,top+220,l+w-25,top+220,'#354967')+
+  heading(x,top+266,'OPTICAL BANDLIMIT',ks,13.5)+
+  fourierNote('Finite telescope optics impose a spatial-frequency cutoff ν_c.',top+314,16.2,x,white)+
+  fourierNote('Because K̂ᵢ(ν) = 0 outside the dashed |ν| = ν_c circle,',top+356,16,x,muted)+
+  fourierNote('this integral never uses the scene spectrum f̂(ν) beyond ν_c.',top+388,16,x,muted)+
+  fourierNote('All scene Fourier information outside ν_c is redundant.',top+438,16.4,x,mint);
+ const filtBody=port?
+  equation(cx,top+192,lowpassChain,.87,374)+
+  heading(rx,top+48,'REMOVING REDUNDANT MODES',skyC,13)+
+  fourierNote('Zeroing the redundant modes of f̂(ν) outside ν_c',top+100,14.5,rx,white)+
+  fourierNote('yields f̆(x) with no loss of information',top+130,14.5,rx,white)+
+  txt(rx,top+160,'in the Fourier response integral.',14.5,white)+
+  txt(rx,top+214,'On finite Ω, the spatial integral shifts by ~10'+power('-9')+'.',13.8,muted):
+  equation(x,top+186,lowpassChain,.89,w-42)+
+  line(l+25,top+240,l+w-25,top+240,'#354967')+
+  heading(x,top+284,'REMOVING REDUNDANT MODES',skyC,13.5)+
+  fourierNote('Setting the redundant modes of f̂(ν) outside ν_c to zero',top+332,16.2,x,white)+
+  fourierNote('yields the band-limited scene f̆(x) with no information loss',top+364,16.2,x,white)+
+  txt(x,top+396,'in the pixel response integral.',16.2,white)+
+  txt(x,top+446,'On finite Ω, the spatial integral changes by only ~10'+power('-9')+'.',15.2,muted);
  body+=grp(unfiltBody,1-filt)+grp(filtBody,filt);
  const strip=grp(unfilteredStrip(),1-filt)+grp(resultStrip(2),filt);
  return groupId('parseval',body+strip)
@@ -2172,85 +2210,115 @@ function radiusArrow([x,y,r],small=false){
  out+=equation(X+(small?8:15),Y+Math.sign(rad)*(small?11:16),['n'],small?(port?.55:.49):.87);
  return grp(out,1,'','data-radius="cutoff"')
 }
-const periodicLaw=()=>formula([...fullIntegral('fb'),'aprox',...fullIntegral('fl'),'=',total(),units],1,1.08);
+const periodicEqual=[...fullIntegral('fb'),'aprox',...fullIntegral('fl')];
 function periodCard(){
- const [l,top,w,h]=cardBox(),x=l+w/2,cx=port?l+204:x,rx=port?l+608:x;
- const nuC='<tspan class="tex" font-style="italic" fill="'+ks+'">ν</tspan><tspan class="tex" font-style="italic" dy="0.28em" font-size="72%" fill="'+ks+'">c</tspan><tspan dy="-0.28em"></tspan>';
- const tlSpan='<tspan class="tex" font-style="italic" fill="'+white+'">T</tspan><tspan class="tex" font-style="italic" dy="0.28em" font-size="72%" fill="'+white+'">L</tspan><tspan dy="-0.28em"></tspan>';
- const kiSpan='<tspan class="tex" font-style="italic" fill="'+ks+'">K</tspan><tspan class="tex" font-style="italic" dy="0.28em" font-size="72%" fill="'+ks+'">i</tspan><tspan dy="-0.28em"></tspan>';
- const y=top+(port?46:46);
- let body=glass(l,top,w,h)+heading(cx-18,y,'PERIODIC EXTENSION ON',skyC,14)+
-   equation(cx+123,y-5,['tl'],.78);
- body+=txt(cx,top+(port?92:98),'Extending the band-limited scene periodically from '+tlSpan,port?14.5:16.5,white);
- body+=txt(cx,top+(port?120:128),'discretizes the passband |ν| ≤ '+nuC+' into a finite mode set:',port?14.5:16.5,muted);
- body+=equation(cx,top+(port?180:194),synthesis,.94,port?365:w-52);
- if(port)body+=line(x,top+25,x,top+230,'#354967');
- else body+=line(l+25,top+248,l+w-25,top+248,'#354967');
- const row=top+(port?52:292);
- body+=heading(rx,row,'LOCALIZED PIXEL RESPONSE',ks,13.5);
- body+=txt(rx,row+(port?46:44),'Because '+kiSpan+' is localized well inside the padded tile '+tlSpan+',',port?14.8:16.5,white);
- body+=txt(rx,row+(port?78:76),'periodic copies outside '+tlSpan+' have negligible overlap with '+kiSpan+'.',port?14.5:16,muted);
+ const [l,top,w,h]=cardBox(),x=l+w/2,cx=port?l+206:x,rx=port?l+606:x;
+ let body=glass(l,top,w,h);
+ if(port){
+  body+=line(x,top+26,x,top+h-140,'#354967');
+  body+=heading(cx,top+48,'REAL-SPACE LOCALIZATION',ks,13.5);
+  body+=fourierNote('Kᵢ(x) is localized well inside T_L with',top+96,14.5,cx,white);
+  body+=fourierNote('negligible support outside T_L, so repeating',top+125,14.4,cx,muted);
+  body+=fourierNote('f̆(x) periodically preserves the integral:',top+155,14.5,cx,mint);
+  body+=equation(cx,top+222,periodicEqual,.83,372);
+  body+=heading(rx,top+48,'DISCRETE FOURIER SERIES',skyC,13.5);
+  body+=fourierNote('Periodicity on T_L plus the cutoff ν_c',top+98,14.6,rx,white);
+  body+=fourierNote('restricts f̆_L(x) to M = '+count(M)+' discrete modes:',top+128,14.4,rx,muted);
+  body+=equation(rx,top+214,synthesis,.90,370);
+  return groupId('periodCard',body+resultStrip(3))
+ }
+ body+=heading(x-18,top+48,'REAL-SPACE LOCALIZATION ON',ks,13.8)+equation(x+142,top+43,['tl'],.76);
+ body+=fourierNote('In real space, pixel response Kᵢ(x) is localized well inside T_L',top+96,16.1,x,white);
+ body+=fourierNote('with negligible support across and outside the T_L boundary.',top+128,15.8,x,muted);
+ body+=fourierNote('Repeating f̆(x) periodically outside T_L preserves the spatial integral:',top+166,16.1,x,mint);
+ body+=equation(x,top+224,periodicEqual,.90,w-46);
+ body+=line(l+25,top+274,l+w-25,top+274,'#354967');
+ body+=heading(x,top+314,'DISCRETE FOURIER SERIES',skyC,13.8);
+ body+=fourierNote('Periodicity on T_L combined with the cutoff ν_c discretizes',top+358,15.9,x,white);
+ body+=fourierNote('the passband into M = '+count(M)+' retained modes (|ν_α| ≤ ν_c):',top+390,15.9,x,muted);
+ body+=equation(x,top+454,synthesis,.93,w-48);
  return groupId('periodCard',body+resultStrip(3))
 }
-// A single four-panel layout stays mounted across both changes of basis.
-// Switch card and equation only after the outgoing text has faded.
+// Step 13 shifts visual focus to Shared Plane (x) for periodic tiling before Fourier discretization;
+// Step 14 retires Shared Plane (x) first so the pure Fourier-domain delta sifting stands on its own.
 function parallel(stage,clip=1,alpha=1){
- const [x,u,y,v,s]=dimensions(),views=[[x,y,s],[u,y,s],[x,v,s],[u,v,s]];
- const uTime=t-2;
- // Ease over 0.08 timeline units at either end of the logarithmic dolly.
- const a=clamp(uTime-9.04,0,.71);
- const zoom=a<.08?a*a/.1008:a>.63?1-(.71-a)**2/.1008:(a-.04)/.63;
- const dup=step(9.54,9.90,uTime),q=step(9.40,9.955,uTime);
- const back=0,sample=step(10.34,10.84,uTime),selection=step(10.84,10.94,uTime);
- const expand=1,page=uTime<9.16?12:uTime<10.12?13:14;
- const fade=alpha*step(0,.12,min(abs(uTime-9.16),abs(uTime-10.12)));
- layers.matrix=matrixFrame(page);opacity.matrix=alpha;
- layers.analysisCard=page===12?parseval(1):page===13?periodCard():inspector();
- layers.seriesLaw=page===12?lowpassLaw():page===13?periodicLaw():factorLaw();
- opacity.analysisCard=opacity.seriesLaw=fade;
- const left=spacePanel(views[0],false,clip,zoom,dup);
- const right=frequencyPanel(views[1],false,clip,expand,q,selection);
- const bottom=spacePanel(views[2],true,1,zoom,0);
- const response=frequencyPanel(views[3],true,1,expand,sample,selection);
- trace.matrix={views,zoom,dup,q,back,sample,expand,selection};
+ const [x,u,y,v,s]=dimensions(),uTime=t-2;
  if(stage===13){
+  const a=clamp(uTime-9.04,0,.46);
+  const zoom=a<.06?a*a/.048:a>.40?1-(.46-a)**2/.048:(a-.03)/.40;
+  const dup=step(9.32,9.64,uTime);
+  const realFocus=step(9.03,9.15,uTime)*(1-step(9.62,9.75,uTime));
+  const fourierAlpha=1-.64*realFocus;
+  const q=step(9.66,9.97,uTime);
+  const page=uTime<9.16?12:13;
+  const fade=alpha*step(0,.12,abs(uTime-9.16));
+  layers.matrix=matrixFrame(page,fourierAlpha,realFocus);opacity.matrix=alpha;
+  layers.analysisCard=page===12?parseval(1):periodCard();
+  opacity.analysisCard=fade;
+  const views=[[x,y,s],[u,y,s],[x,v,s],[u,v,s]];
+  const left=spacePanel(views[0],false,clip,zoom,dup);
+  const bottom=spacePanel(views[2],true,1,zoom,0);
+  const right=frequencyPanel(views[1],false,clip,1,q,0);
+  const response=frequencyPanel(views[3],true,1,1,0,0);
   kept=q?upto(q*cut):0;readout=mix(P.integrals[2],P.integrals[3],dup);
-  trace.periodic={views,zoom,dup,q}
+  trace.matrix={views,zoom,dup,q,realFocus,fourierAlpha,sample:0,selection:0};
+  trace.periodic={views,zoom,dup,q};
+  return grp(left+bottom+grp(right+response,fourierAlpha),alpha)
  }
- if(stage===14){readout=P.re[mode];trace.disks=diskHits.slice()}
- return grp(left+right+bottom+response,alpha)
+ const realFade=1-step(12.02,12.30,t),focusGlide=step(12.16,12.60,t);
+ const f14=four14View();
+ const fx=mix(u,f14.x,focusGlide),fs=mix(s,f14.s,focusGlide),rowX=mix((x-s/2)/2,f14.rowX,focusGlide);
+ const selection=step(12.68,12.92,t);
+ const page=t<12.16?13:14,fade=alpha*step(0,.14,abs(t-12.16));
+ layers.matrix=fourierOnlyFrame(fx,y,v,fs,rowX,realFade);opacity.matrix=alpha;
+ layers.analysisCard=page===13?periodCard():inspector();
+ opacity.analysisCard=fade;
+ let out='';
+ if(realFade>0){
+  out+=grp(spacePanel([x,y,s],false,clip,1,1)+spacePanel([x,v,s],true,1,1,0),realFade)
+ }
+ out+=frequencyPanel([fx,y,fs],false,clip,1,1,selection)+frequencyPanel([fx,v,fs],true,1,1,0,selection);
+ readout=P.re[mode];
+ trace.matrix={fx,fs,rowX,realFade,focusGlide,sample:0,selection};
+ trace.disks=diskHits.slice();
+ return grp(out,alpha)
 }
-const factoredSum=['=','sum','L[','intX',...factor('K','X'),'phase','dx','R]','fi'];
+const siftingLine1=[...fullIntegral('fl'),'=','intV','Kh','star','(','V',')',...factor('Fl','V'),'gap','dnu'];
+const siftingLine2=['=','sum','Kh','star','(','nu',')','fi','=',...terms[4]];
+const weightDef=['A','define','Kh','star','(','nu',')','=','intX',...factor('K','X'),'phase','gap','dx'];
 function inspector(){
  const [l,top,w,h]=cardBox(),x=l+w/2;
  const cx=port?l+206:x,sx=port?l+606:x;
- let out=glass(l,top,w,h)+heading(cx,top+46,'FROM INTEGRAL TO FINITE SUM',skyC,14.5);
- out+=txt(cx,top+(port?90:94),port?'The periodic scene has M retained modes:':'Because the periodic band-limited scene has only M retained modes:',port?14:16,muted);
- out+=equation(cx,top+(port?148:156),synthesis,.91,port?368:w-52);
  if(port){
-  out+=line(x,top+28,x,top+h-28,'#354967');
-  out+=heading(sx,top+46,'SUBSTITUTE & SWAP SUM WITH INTEGRAL',gold,13);
-  out+=equation(sx,top+106,fullIntegral('fl'),.84,368);
-  out+=equation(sx,top+176,factoredSum,.80,378);
-  out+=equation(sx,top+248,['=',...terms[4]],.94,368);
-  out+=txt(sx,top+312,'Exact finite sum over the M = '+count(M)+' retained modes.',14.5,mint);
-  out+=fourierNote('Sampling Kᵢ only at the M retained frequencies',top+226,14.5,cx,white);
-  out+=txt(cx,top+254,'turns the 2D integral into a finite sum.',14.5,white);
-  out+=txt(cx,top+312,'Click any mode dot to highlight a paired mode.',13.5,dim);
+  let out=glass(l,top,w,h)+line(x,top+26,x,top+h-26,'#354967');
+  out+=heading(cx,top+46,'ALGEBRAIC FOURIER REDUCTION',skyC,13);
+  out+=fourierNote('In Fourier space, f̆_L has only M discrete',top+94,14.4,cx,white);
+  out+=fourierNote('spikes f^α at ν_α, while K̂ᵢ(ν) is continuous.',top+122,14.4,cx,muted);
+  out+=fourierNote('Pointwise multiplication evaluates K̂ᵢ*(ν)',top+162,14.4,cx,mint);
+  out+=fourierNote('only at ν_α, collapsing the integral:',top+190,14.4,cx,mint);
+  out+=equation(cx,top+256,siftingLine1,.78,374);
+  out+=equation(cx,top+328,siftingLine2,.82,374);
+  out+=fourierNote('Click any mode location to inspect ν_α.',top+422,13.4,cx,dim);
+  out+=heading(sx,top+46,'NATIVE-PIXEL RESPONSE WEIGHTS',ks,13);
+  out+=fourierNote('Each weight evaluates K̂ᵢ* at ν_α:',top+102,14.5,sx,white);
+  out+=equation(sx,top+182,weightDef,.76,376);
+  out+=fourierNote('Pure arithmetic equivalence in Fourier space:',top+278,14.4,sx,muted);
+  out+=fourierNote('no periodicization of Kᵢ in real space is needed.',top+308,14.2,sx,muted);
   return groupId('inspector',out)
  }
- out+=line(l+28,top+210,l+w-28,top+210,'#354967');
- out+=heading(x,top+248,'SUBSTITUTE SERIES & SWAP WITH INTEGRAL',gold,13);
- out+=equation(x,top+302,fullIntegral('fl'),.88,w-52);
- out+=equation(x,top+372,factoredSum,.84,w-42);
- out+=equation(x,top+444,['=',...terms[4]],.96,w-52);
- out+=line(l+28,top+490,l+w-28,top+490,'#354967');
- out+=txt(x,top+524,'Converts the 2D spatial integral into an exact finite sum.',16,mint);
- out+=txt(x,top+550,'Click any mode dot on the disks to highlight a paired mode.',13.8,dim);
+ let out=glass(l,top,w,h)+heading(x,top+46,'ALGEBRAIC REDUCTION IN FOURIER SPACE',skyC,14);
+ out+=fourierNote('In Fourier space, f̆_L has only M discrete modes f^α at ν_α,',top+94,16,x,white);
+ out+=fourierNote('while the pixel transfer spectrum K̂ᵢ(ν) remains continuous.',top+126,15.8,x,muted);
+ out+=fourierNote('Pointwise multiplication uses K̂ᵢ*(ν) only at ν_α, collapsing the integral:',top+164,15.9,x,mint);
+ out+=line(l+26,top+198,l+w-26,top+198,'#354967');
+ out+=equation(x,top+258,siftingLine1,.87,w-42);
+ out+=equation(x,top+338,siftingLine2,.91,w-42);
+ out+=line(l+26,top+398,l+w-26,top+398,'#354967');
+ out+=heading(x,top+440,'NATIVE-PIXEL RESPONSE WEIGHTS',ks,13.5);
+ out+=fourierNote('Each weight evaluates K̂ᵢ* at one retained frequency ν_α:',top+480,15.6,x,muted);
+ out+=equation(x,top+544,weightDef,.86,w-40);
+ out+=fourierNote('Click any mode location on the disks to inspect a frequency ν_α.',top+618,13.8,x,dim);
  return groupId('inspector',out)
-}
-function factorLaw(){
- return formula([...sceneModes,[' ',94],...responses],1,1.05)
 }
 function convergence(x,y,w,h,r,n){
  const x0=x-w/2,x1=x+w/2,mx=P.maximum*1.12,Y=value=>y-h*value/mx;
@@ -2265,21 +2333,26 @@ function convergence(x,y,w,h,r,n){
  return groupId('convergence',body)
 }
 function sumCard(n,r){
- const [l,top,w,h]=cardBox(),x=l+w/2,cx=port?l+209:x,sx=port?l+609:x;
- const base=port?top+107:top+361;
+ const [l,top,w,h]=cardBox(true),x=l+w/2,cx=port?l+209:x,sx=port?l+609:x;
+ const iItal='<tspan class="tex" font-style="italic">i</tspan>';
  let out=glass(l,top,w,h)+heading(x-60,top+44,'FINITE MODE SUM',gold,15)+equation(x+91,top+38,terms[4],.72);
- out+=serif(cx-35,top+113,fmt(P.sum[n]),50,gold,'middle',false)+mono(cx+89,top+109,'MJy/sr',16,muted,'start');
- out+=convergence(cx,top+(port?286:270),port?314:355,port?140:116,r,n);
- if(port)out+=line(x,top+73,x,top+h-32,'#354967');
- else out+=line(l+30,top+320,l+w-30,top+320,'#354967');
- for(const [j,values] of [P.plus,P.minus].entries()){
-  const c=j?red:gold,y=base+j*45;
-  out+=label(sx-150,y+4,j?'NEGATIVE':'POSITIVE',muted,'start',13,1.6)+mono(sx+144,y+6,signed(values[n]),22,c,'end')
+ out+=serif(cx-35,top+115,fmt(P.sum[n]),50,gold,'middle',false)+mono(cx+89,top+111,'MJy/sr',16,muted,'start');
+ out+=convergence(cx,top+(port?284:278),port?314:355,port?138:120,r,n);
+ if(port){
+  out+=line(x,top+73,x,top+h-28,'#354967');
+  out+=heading(sx,top+88,'FORWARD-MODEL FACTORS',skyC,13);
+  out+=fourierNote('f^α : shared-plane static-sky modes',top+142,14.8,sx,white);
+  out+=txt(sx,top+168,'common across all exposures.',14.2,muted);
+  out+=fourierNote('Aᵢα : native-pixel response weights',top+220,14.8,sx,white);
+  out+=txt(sx,top+246,'encoding pixel '+iItal+'’s WCS & response.',14.2,muted);
+  out+=txt(sx,top+304,'Linear in the sky modes; no resampling.',14.6,mint);
+  return groupId('sumCard',out)
  }
- out+=line(sx-153,base+72,sx+153,base+72,'#425270');
- out+=heading(sx,base+107,'CONJUGATE MODES',skyC,13);
- out+=equation(sx-130,base+146,[['±',26,white],'nu'],.79)+txt(sx+25,base+151,'cancel the imaginary parts.',17,white);
- out+=txt(sx,base+189,'The complete sum is real.',17,mint);
+ out+=line(l+30,top+334,l+w-30,top+334,'#354967');
+ out+=heading(x,top+374,'FORWARD-MODEL FACTORS',skyC,13);
+ out+=equation(l+62,top+420,['fi'],.84,200)+txt(l+96,top+425,'Shared-plane static-sky modes across all exposures',15.6,white,'ui','start');
+ out+=equation(l+62,top+466,['A'],.80,200)+txt(l+96,top+471,'Native-pixel weights for pixel '+iItal+'’s WCS & response',15.6,white,'ui','start');
+ out+=txt(x,top+518,'Linear in the sky modes with no pixel resampling.',15.2,mint);
  return groupId('sumCard',out)
 }
 function sumLabels(n){
@@ -2306,22 +2379,20 @@ function productDisk(view,q,stroke=1.6,dash='6 5',markerWidth=1.9){
 function sumReadouts(n,r,alpha){
  layers.analysisCard=sumCard(n,r);
  layers.seriesLabels=sumLabels(n);
- layers.seriesLaw=formula([...fullIntegral('fl'),'=',...terms[4],'=',total(),units],1,1.11);
+ layers.seriesLaw=formula(['E','=',...terms[1],'aprox',...terms[4],'=',total(),units],1,1.08);
  opacity.analysisCard=opacity.seriesLabels=opacity.seriesLaw=alpha
 }
 function sumView(){
- const triad=triadViews(),[x,u,y,v,s]=dimensions(),uTime=t-2;
- const retire=1-step(11.00,11.12,uTime),glide=step(11.04,11.22,uTime),ignite=step(11.15,11.26,uTime);
- const q=clamp((uTime-11.26)/(11.95-11.26)),r=cut*(.40*q+.60*q**3),n=q>0?upto(r):0;
+ const triad=triadViews(),f14=four14View();
+ const retire=1-step(13.00,13.16,t),glide=step(13.04,13.34,t),botSample=step(13.04,13.36,t),ignite=step(13.28,13.42,t);
+ const q=clamp((t-13.40)/(13.96-13.40)),r=cut*(.40*q+.60*q**3),n=q>0?upto(r):0;
  let art='';
  if(retire){
-  layers.matrix=matrixFrame(14);opacity.matrix=retire;
-  layers.seriesLaw=factorLaw();opacity.seriesLaw=retire;
-  layers.analysisCard=inspector();opacity.analysisCard=retire;
-  art+=grp(spacePanel([x,y,s],false,1,1,1)+spacePanel([x,v,s],true,1,1,0),retire)
+  layers.matrix=fourierOnlyFrame(f14.x,f14.y,f14.v,f14.s,f14.rowX,0);opacity.matrix=retire;
+  layers.analysisCard=inspector();opacity.analysisCard=retire
  }
- const fTop=frequencyPanel(mixView([u,y,s],triad.top,glide),false,1,1,1,1,1,0);
- const fBot=frequencyPanel(mixView([u,v,s],triad.bot,glide),true,1,1,1,1,1,0);
+ const fTop=frequencyPanel(mixView([f14.x,f14.y,f14.s],triad.top,glide),false,1,1,1,1,1,0);
+ const fBot=frequencyPanel(mixView([f14.x,f14.v,f14.s],triad.bot,glide),true,1,1,botSample,1,1,0);
  art+=fTop+fBot;
  if(ignite){
   const [cx,cy,ps]=triad.prod,half=ps/2,view=sumDisk();
@@ -2332,7 +2403,7 @@ function sumView(){
   registerDisk(view);
   sumReadouts(n,r,ignite)
  }
- trace.sweep={r,n,positive:P.plus[n],negative:P.minus[n],merge:glide,ignite};
+ trace.sweep={r,n,botSample,positive:P.plus[n],negative:P.minus[n],merge:glide,ignite};
  kept=n;readout=P.sum[n];
  return art
 }
@@ -2395,11 +2466,11 @@ const diagramTargets=[[2,7,12,13,14],[2,0,8,0,14],[3,9,12,15,15],[1,0,9,0,0]];
 const panelSymbols=[[['fa'],['f'],['fb'],['fl'],['fi']],[['ku'],null,['K'],null,['A']],[['ku','fa'],['K','f'],['K','fb'],['K','fl'],['A','fi']],[['ri'],null,['ri']]];
 function layout(){
  const cols=port?[124,297,470,643,816]:[224,472,720,968,1216];
- const size=port?136:108,first=port?193:82,gap=port?96:54;
+ const size=port?136:108,first=port?208:108,gap=port?94:52;
  const rows=[0,1,2].map(j=>first+size/2+j*(size+gap));
- const bus=rows[2]+size/2+(port?66:50);
- const formulaBox=port?[179,bus+35,702,146]:[286,bus+20,868,54];
- rows.push(formulaBox[1]+formulaBox[3]+(port?70:55)+size/2);
+ const bus=rows[2]+size/2+(port?62:45);
+ const formulaBox=port?[179,bus+32,702,146]:[286,bus+18,868,52];
+ rows.push(formulaBox[1]+formulaBox[3]+(port?64:48)+size/2);
  return {cols,rows,size,localSide,scaleLength:size*.3/(localSide*D.pixelScale),
   cells:[],operators:[],formulaBox,bus,shoulder:port?19:5}
 }
@@ -2601,39 +2672,42 @@ function teachingNote(j){
   'All exposure geometry moves into the transported response Kᵢ(x),\ncopied point-to-point onto Ω with no Jacobian area factor.',
   'Both integrals give the noiseless detector pixel expectation 𝔼[Rᵢ].',
   'Integrating Kᵢ(x) f(x) over the shared plane Ω gives the noiseless detector pixel expectation 𝔼[Rᵢ].',
-  'Taking the Fourier transform reveals the telescope’s optical bandlimit:\nK̂ᵢ vanishes outside ν_c, while Parseval equates spatial and frequency integrals.',
-  'Low-pass filtering f to |ν| ≤ ν_c yields the band-limited scene f̆\nwithout changing the frequency-domain response integral.',
-  'Periodic extension on T_L discretizes the band-limited scene into M = 10,845 retained modes.\nBecause Kᵢ is localized inside T_L, outer periodic copies barely affect the pixel integral.',
-  'Sample pixel i’s Fourier response at the M retained frequencies ν_α to obtain Aᵢα.\nPairing Aᵢα with f^α at each mode turns the spatial integral into a finite sum.',
-  'Each retained mode multiplies f^α by Aᵢα. The sum keeps the complex signs:\nconjugate modes ±ν_α cancel in the imaginary part, leaving 𝔼[Rᵢ].',
-  'Only the optical cutoff and periodic extension'+(port?'\n':' ')+'introduce approximations.'
+  '',
+  '',
+  '',
+  '',
+  'Summing Aᵢα f^α over the M = 10,845 retained modes gives pixel i’s noiseless sky expectation 𝔼[Rᵢ].',
+  ''
  ][j-1]
 }
 const escapeText=s=>s.replaceAll('&','&amp;');
 // Procedural Web Audio soundscape (warm D-Lydian harmonic bells, velvet hall
 // reverb, breathing observatory air pad, and physics-locked transition cues).
 let soundOn=true,actx=null,dryBus=null,wetBus=null,masterGain=null,padGain=null,padLP=null,noiseBuf=null;
-let lpVoice=null,liveStops=[],lastScrubTick=0,autoTimer=0;
+let lpVoice=null,liveStops=[],lastScrubTick=0,autoTimer=0,audioUnlockedAt=0,unlocking=false;
+const audioLive=()=>Boolean(soundOn&&actx&&actx.state==='running');
 const LYDIAN=[146.83,164.81,185.00,207.65,220.00,246.94,277.18,293.66,329.63,369.99,415.30,440.00,493.88,554.37,587.33,659.26,739.99,880.00];
 function soundControl(cx,cy){
- const w=port?96:90,h=port?34:30,col=soundOn?skyC:dim;
- const pill=rect(cx-w/2,cy-h/2,w,h,'#101829',soundOn?'#3b5576':'#2a354a',1,.92,h/2);
+ const waiting=soundOn&&!audioLive()&&(playing||t>0);
+ const w=port?96:90,h=port?34:30,col=!soundOn?dim:waiting?gold:skyC;
+ const rim=!soundOn?'#2a354a':waiting?'#9e7b42':'#3b5576';
+ const pill=rect(cx-w/2,cy-h/2,w,h,'#101829',rim,1,.92,h/2);
  const speaker='<path d="M-9 -3.5H-5.2L-.6 -7.5V7.5L-5.2 3.5H-9Z" fill="'+col+'"/>';
- const waves=soundOn?path('M2.4 -4.2C4.6 -2.2 4.6 2.2 2.4 4.2M5.5 -6.8C9.1 -3.3 9.1 3.3 5.5 6.8',col,1.45,.92):
+ const waves=soundOn?path('M2.4 -4.2C4.6 -2.2 4.6 2.2 2.4 4.2M5.5 -6.8C9.1 -3.3 9.1 3.3 5.5 6.8',col,1.45,waiting?.62:.92):
   line(-10.5,-7.5,8.5,7.5,'#ff8a84',1.6,.92);
  const icon=move(speaker+waves,cx-w/2+(port?23:21),cy);
- const text=label(cx+(port?13:12),cy+4,soundOn?'SOUND':'MUTED',soundOn?white:dim,'middle',port?10.5:9.8,1.35);
+ const text=label(cx+(port?13:12),cy+4,soundOn?'SOUND':'MUTED',!soundOn?dim:waiting?gold:white,'middle',port?10.5:9.8,1.35);
  buttons.sound=[cx-w/2,cy-h/2,w,h];
  const btn=$('sound');
  if(btn){
   btn.setAttribute('aria-pressed',soundOn?'true':'false');
-  btn.setAttribute('aria-label',soundOn?'Mute sound (M)':'Unmute sound (M)');
-  btn.title=soundOn?'Sound on — click or press M to mute':'Sound muted — click or press M to unmute'
+  btn.setAttribute('aria-label',!soundOn?'Unmute sound (M)':waiting?'Enable sound (M)':'Mute sound (M)');
+  btn.title=!soundOn?'Sound muted — click or press M to unmute':waiting?'Click to enable sound (browser paused autoplay audio)':'Sound on — click or press M to mute'
  }
  return groupId('soundToggle',pill+icon+text)
 }
 function top(){
- const y=port?48:41-7*step(14.2,14.6,t),margin=port?32:44;
+ const y=port?48:41,margin=port?32:44;
  let out=move('<use xlink:href="#undulaMark"/>',margin+18,y,port?1.12:1);
  out+=label(margin+52,y-2,'UNDULA',white,'start',port?17:14.5,2.2);
  out+=label(margin+52,y+17,'NATIVE-PIXEL MODEL',dim,'start',port?11.5:10,1.64);
@@ -2710,10 +2784,13 @@ function textWidth(text,size,weight=400){
 function fourierNote(line,y,size,x,color){
  // Use ordinary text for the prose and the same outlined accents as the
  // display equations. The two passes measure, then center the complete line.
- const symbols={'ν_c':['n'],'ν_α':['nu'],'f̆_L':['fl'],'f̆':['fb'],'f̂':['F'],'T_L':['tl'],
+ const symbols={'|ν_α| ≤ ν_c':['bar','nu','bar','≤','n'],'|ν| ≤ ν_c':bound,'|ν| = ν_c':['bar','V','bar','=','n'],
+   'K̂ᵢ*(ν)':['Kh','star','(','V',')'],'K̂ᵢ(ν)':factor('Kh','V'),'K̂ᵢ*':['Kh','star'],
+   'f̂(ν)':factor('F','V'),'f̆_L(x)':factor('fl','X'),'f̆(x)':factor('fb','X'),
+   'ν_c':['n'],'ν_α':['nu'],'f̆_L':['fl'],'f̆':['fb'],'f̂':['F'],'T_L':['tl'],
    'Kᵢ(x)':factor('K','X'),'f(x)':factor('f','X'),'Kᵢ':['K'],'Aᵢα':['A'],
    'K̂ᵢ':['Kh'],'f^α':['fi'],'𝔼[Rᵢ]':['E'],'Ω':[['Ω',26,mint,false]],'f':['f']};
- const parts=line.split(/(ν_c|ν_α|f̆_L|f̆|f̂|T_L|Kᵢ\(x\)|f\(x\)|Kᵢ|Aᵢα|K̂ᵢ|f\^α|𝔼\[Rᵢ\]|Ω|\bf\b)/);
+ const parts=line.split(/(\|ν_α\| ≤ ν_c|\|ν\| ≤ ν_c|\|ν\| = ν_c|K̂ᵢ\*\(ν\)|K̂ᵢ\(ν\)|K̂ᵢ\*|f̂\(ν\)|f̆_L\(x\)|f̆\(x\)|Kᵢ\(x\)|f\(x\)|ν_c|ν_α|f̆_L|f̆|f̂|T_L|Kᵢ|Aᵢα|K̂ᵢ|f\^α|𝔼\[Rᵢ\]|Ω|\bf\b)/);
  const z=size/32;
  let cursor=0,out='';
  for(const word of parts){
@@ -2757,7 +2834,7 @@ function footer(){
  const noteSize=port?16.6:current()===16?16.5:current()>=10?17:18;
  const lines=stepNote.split('\n');
  layers.note=!stepNote||t>=4.13&&t<=4.17?'':lines.map((line,i)=>noteLine(line,noteY+22*(i-(lines.length-1)/2)-(current()>=10&&current()<=15&&i===0?5:0),noteSize)).join('');
- opacity.note=t>4&&t<4.44?curtain():t>8&&t<8.40?chapterCut():t>=6&&t<=15?fade:.055+.945*fade;
+ opacity.note=t>4&&t<4.44?curtain():t>8&&t<8.40?chapterCut():t>9.05&&t<9.32?1-step(9.08,9.28,t):t>=13.16&&t<13.44?step(13.28,13.42,t):t>14&&t<14.38?1-step(14.00,14.14,t):t>=6&&t<=15?fade:.055+.945*fade;
  let progress='';
  for(const [start,end] of parts)if(t>start)progress+=line(at(start),y,at(min(t,end)),y,'#b6d4ed',2.6);
  layers.cursor=progress+dot(marker,y,9,'#a6d8ff',.18)+dot(marker,y,5.6,silver,1,ink,1.45);
@@ -2896,19 +2973,61 @@ function ensureAudio(){
    }
    dryBus.connect(masterLP);wetBus.connect(conv);conv.connect(masterLP);
    masterLP.connect(comp);comp.connect(masterGain);masterGain.connect(actx.destination);
-   // Feather-light Dmaj9 observatory pad (breathes up only during active playback).
+   // Feather-light Dmaj9 observatory pad (includes 293/370 Hz upper warmth so laptop/monitor speakers hear it clearly).
    padGain=actx.createGain();padGain.gain.value=0;
-   padLP=actx.createBiquadFilter();padLP.type='lowpass';padLP.frequency.value=320;padLP.Q.value=-3.01;
-   for(const [freq,type,lvl,det] of [[73.42,'sine',.38,-1.4],[110.00,'sine',.30,1.2],[164.81,'triangle',.16,-1.7],[185.00,'sine',.20,1.5]]){
+   padLP=actx.createBiquadFilter();padLP.type='lowpass';padLP.frequency.value=380;padLP.Q.value=-3.01;
+   for(const [freq,type,lvl,det] of [[73.42,'sine',.34,-1.4],[110.00,'sine',.28,1.2],[164.81,'triangle',.16,-1.7],[185.00,'sine',.20,1.5],[293.66,'sine',.13,-.9],[369.99,'sine',.09,1.1]]){
     const o=actx.createOscillator(),g=actx.createGain();
     o.type=type;o.frequency.value=freq;o.detune.value=det;g.gain.value=lvl;
     o.connect(g);g.connect(padLP);o.start()
    }
-   padLP.connect(padGain);padGain.connect(dryBus);padGain.connect(wetBus)
+   padLP.connect(padGain);padGain.connect(dryBus);padGain.connect(wetBus);
+   if(actx.state==='running')audioUnlockedAt=performance.now();
+   actx.addEventListener('statechange',()=>{
+    if(actx.state==='running'){
+     if(!audioUnlockedAt)audioUnlockedAt=performance.now();
+     if(soundOn){
+      masterGain.gain.setTargetAtTime(.25,actx.currentTime,.03);
+      syncPad(playing)
+     }
+    }
+    render()
+   })
   }
-  if(actx.state==='suspended'||actx.state==='interrupted')actx.resume().catch(()=>{});
-  return true
+  if(actx.state==='suspended'||actx.state==='interrupted'){
+   if(!unlocking){
+    unlocking=true;
+    actx.resume().then(()=>{unlocking=false;if(actx.state==='running'&&!audioUnlockedAt){audioUnlockedAt=performance.now();if(soundOn)syncPad(playing);render()}}).catch(()=>{unlocking=false})
+   }
+  }
+  return actx.state==='running'
  }catch{return false}
+}
+function unlockAudio(){
+ if(!soundOn)return false;
+ const wasLive=audioLive();
+ ensureAudio();
+ if(!actx)return false;
+ if(actx.state==='running'){
+  if(!wasLive){
+   syncPad(playing);
+   chime(293.66,{dur:.48,amp:.034,atk:.010,wet:.56});
+   chime(440.00,{dur:.54,amp:.028,atk:.012,delay:.045,wet:.62});
+   render()
+  }
+  return true
+ }
+ actx.resume().then(()=>{
+  if(actx.state==='running'&&soundOn){
+   if(!audioUnlockedAt)audioUnlockedAt=performance.now();
+   masterGain.gain.setTargetAtTime(.25,actx.currentTime,.03);
+   syncPad(playing);
+   chime(293.66,{dur:.48,amp:.034,atk:.010,wet:.56});
+   chime(440.00,{dur:.54,amp:.028,atk:.012,delay:.045,wet:.62});
+   render()
+  }
+ }).catch(()=>{});
+ return false
 }
 function routeVoice(node,pan=0,wet=.55){
  const p=actx.createStereoPanner?actx.createStereoPanner():null;
@@ -3030,11 +3149,11 @@ function syncPad(active){
   padGain.gain.cancelScheduledValues(now);
   padLP.frequency.cancelScheduledValues(now);
   if(active&&soundOn){
-   padGain.gain.setTargetAtTime(.032,now,.38);
-   padLP.frequency.setTargetAtTime(410,now,.45)
+   padGain.gain.setTargetAtTime(.038,now,.32);
+   padLP.frequency.setTargetAtTime(560,now,.38)
   }else{
    padGain.gain.setTargetAtTime(0,now,.46);
-   padLP.frequency.setTargetAtTime(280,now,.5)
+   padLP.frequency.setTargetAtTime(300,now,.5)
   }
  }catch{}
 }
@@ -3059,11 +3178,12 @@ function toneForMode(){
 function setSound(on){
  soundOn=Boolean(on);
  if(soundOn){
-  ensureAudio();
-  if(actx&&masterGain)masterGain.gain.setTargetAtTime(.23,actx.currentTime,.03);
-  syncPad(playing);
-  chime(440,{dur:.32,amp:.038,atk:.006,wet:.5});
-  chime(554.37,{dur:.42,amp:.032,atk:.008,delay:.055,wet:.58})
+  if(ensureAudio()){
+   if(actx&&masterGain)masterGain.gain.setTargetAtTime(.25,actx.currentTime,.03);
+   syncPad(playing);
+   chime(440,{dur:.32,amp:.038,atk:.006,wet:.5});
+   chime(554.37,{dur:.42,amp:.032,atk:.008,delay:.055,wet:.58})
+  }else unlockAudio()
  }else if(actx&&masterGain){
   const now=actx.currentTime;
   hushVoices();syncPad(false);
@@ -3072,7 +3192,10 @@ function setSound(on){
  }
  render();return state()
 }
-function toggleSound(){return setSound(!soundOn)}
+function toggleSound(){
+ if(soundOn&&(!audioLive()||performance.now()-audioUnlockedAt<450))return setSound(true);
+ return setSound(!soundOn)
+}
 
 // Build the complete timeline cue table once so frame(ts) dispatches in O(1).
 const AUDIO_CUES=(()=>{
@@ -3183,40 +3306,41 @@ const AUDIO_CUES=(()=>{
   chime(220.00,{dur:.84,amp:.028,pan:.06,atk:.024,delay:.025,bright:2.2,wet:.66});
   chime(369.99,{dur:.72,amp:.019,pan:0,atk:.028,delay:.05,bright:2.1,wet:.68})
  });
- // 12 -> 13: 9x zoom-out to Omega / T_L + discretization into gentle felt droplets
+ // 12 -> 13: Real-space zoom-out & periodic tiling on Omega / T_L, followed by Fourier discretization
  add(11.05,()=>{
-  air({dur:.75,freq:560,freqTo:240,amp:.024,q:1.0});
-  chime(146.83,{dur:1.2,amp:.046,glideTo:73.42,atk:.04,bright:2.8,wet:.72})
+  air({dur:.75,freq:560,freqTo:240,amp:.024,q:1.0,pan:-.18});
+  chime(146.83,{dur:1.15,amp:.046,glideTo:73.42,pan:-.22,atk:.04,bright:2.8,wet:.72})
  });
+ add(11.34,()=>chime(220.00,{dur:.65,amp:.030,pan:-.24,atk:.02,bright:2.6,wet:.68}));
  for(let j=0;j<10;j++){
-  const u=j/9,at=mix(11.42,11.93,u);
-  add(at,()=>chime(LYDIAN[4+j],{dur:.34,amp:.028,pan:mix(-.28,.34,(j*7)%10/9),atk:.008,bright:3.3,wet:.64}))
+  const u=j/9,at=mix(11.66,11.96,u);
+  add(at,()=>chime(LYDIAN[4+j],{dur:.34,amp:.028,pan:mix(-.10,.34,(j*7)%10/9),atk:.008,bright:3.3,wet:.64}))
  }
- // 13 -> 14: Calm in-place mode sampling onto A_{i,alpha}
+ // 13 -> 14: Retire Shared Plane (x) & glide into pure Fourier-domain algebraic focus
  add(12.06,()=>{
-  air({dur:.42,freq:460,freqTo:620,amp:.016,q:1.2,pan:.18});
-  chime(220,{dur:.75,amp:.032,pan:.18,atk:.03,bright:2.8})
+  air({dur:.48,freq:460,freqTo:620,amp:.018,q:1.2,pan:.16,panTo:-.08});
+  chime(220,{dur:.78,amp:.032,pan:.16,panTo:-.06,atk:.03,bright:2.8})
  });
+ add(12.72,()=>chime(554.37,{dur:.52,amp:.030,pan:-.06,atk:.010,bright:3.2,wet:.66}));
+ // 14 -> 15: Discretize |K_hat| -> A_{i,alpha}, ignite SCENE x RESPONSE product, & radial mode sum
  for(let j=0;j<8;j++){
-  const u=j/7,at=mix(12.35,12.82,u);
-  add(at,()=>chime(LYDIAN[5+j],{dur:.30,amp:.027,pan:.30,atk:.008,bright:3.3,wet:.62}))
+  const u=j/7,at=mix(13.05,13.34,u);
+  add(at,()=>chime(LYDIAN[5+j],{dur:.28,amp:.026,pan:-.24,atk:.008,bright:3.3,wet:.62}))
  }
- add(12.86,()=>chime(554.37,{dur:.52,amp:.032,pan:.26,atk:.010,bright:3.2,wet:.66}));
- // 14 -> 15: Vertical SCENE x RESPONSE merge + additive harmonic mode sum
- add(13.16,()=>{
+ add(13.34,()=>{
   chime(146.83,{dur:.75,amp:.045,pan:-.2});chime(220,{dur:.75,amp:.040,pan:.2});
   chime(369.99,{dur:.70,amp:.036,pan:0,delay:.02})
  });
  const partials=[146.83,220,293.66,369.99,440,493.88,554.37,659.26,739.99];
  for(let j=0;j<partials.length;j++){
-  const u=j/(partials.length-1),at=mix(13.28,13.90,u);
+  const u=j/(partials.length-1),at=mix(13.42,13.94,u);
   add(at,()=>chime(partials[j],{dur:.55,amp:.032-.0015*j,pan:mix(-.16,.16,u),atk:.006,bright:4.8,wet:.60}))
  }
- add(13.94,()=>{
+ add(13.95,()=>{
   chime(293.66,{dur:.95,amp:.054,pan:0});chime(440,{dur:.88,amp:.042,pan:0,delay:.02});
   chime(587.33,{dur:.78,amp:.030,pan:0,delay:.04})
  });
- // 15 -> 16: Complete Figure 1 serene Dmaj9 resolution
+ // 15 -> 16: Native-pixel forward model serene Dmaj9 resolution
  add(14.15,()=>air({dur:.60,freq:560,freqTo:360,amp:.022,q:1.0}));
  add(14.60,()=>{
   const chord=[[73.42,0,.052],[110,-.22,.044],[146.83,.22,.042],[185,-.30,.036],[220,.30,.035],[329.63,-.16,.032],[369.99,.16,.032],[440,0,.028]];
@@ -3273,9 +3397,15 @@ function frame(ts){
 function playTo(target,all=false,full=false){
  stop();
  if(t!==target){
-  ensureAudio();
+  const ready=ensureAudio();
   playTarget=target;playing=true;through=all;fullRun=full;
-  syncPad(true);
+  if(ready){
+   syncPad(true);
+   if(t===0&&target>0){
+    chime(220.00,{dur:.72,amp:.036,pan:-.16,atk:.018,wet:.64});
+    chime(329.63,{dur:.68,amp:.030,pan:.16,atk:.022,delay:.04,wet:.66})
+   }
+  }
   if(target<t)uiTick(523.25,-.12);
   frameId=requestAnimationFrame(frame)
  }
@@ -3377,18 +3507,25 @@ window.addEventListener('keydown',e=>{
 });
 window.addEventListener('resize',resize);
 document.addEventListener('visibilitychange',()=>{stamp=null;if(document.hidden){hushVoices();syncPad(false)}});
-window.__fig1=Object.freeze({duration,stepCount:duration+1,setTime,setPixel,setMode,setSound,toggleSound,getState:state,setStep,playStep,nextStep:playStep,prevStep,playAll,playPart,pause});
+window.__fig1=Object.freeze({duration,stepCount:duration+1,setTime,setPixel,setMode,setSound,toggleSound,unlockAudio,getState:state,setStep,playStep,nextStep:playStep,prevStep,playAll,playPart,pause});
 installResources();resize();preloadBench();
+const gestureEvents=['pointerdown','pointerup','click','touchend','keydown'];
+function onFirstGesture(e){
+ if(e.type==='keydown'&&(e.key==='m'||e.key==='M'||e.altKey||e.ctrlKey||e.metaKey))return;
+ if(audioLive()){
+  for(const ev of gestureEvents)window.removeEventListener(ev,onFirstGesture,true);
+  return
+ }
+ if(soundOn)unlockAudio()
+}
+for(const ev of gestureEvents)window.addEventListener(ev,onFirstGesture,true);
 window.addEventListener('load',()=>{
  prepareFields(idx);
  const autoPart=/(?:[?#&])autoplay=part\b/i.test(location.href);
  const autoAll=/(?:[?#&])autoplay=(?:1|true|all)\b|#autoplay\b/i.test(location.href);
  if(autoPart||autoAll){
-  const cancelWait=()=>{if(autoTimer){clearTimeout(autoTimer);autoTimer=0}};
-  const unlock=()=>{cancelWait();ensureAudio();syncPad(playing)};
-  window.addEventListener('pointerdown',unlock,{once:true});
-  window.addEventListener('keydown',unlock,{once:true});
-  autoTimer=setTimeout(()=>{autoTimer=0;if(!playing&&t===0)(autoPart?playPart:playAll)()},950)
+  ensureAudio();
+  autoTimer=setTimeout(()=>{autoTimer=0;if(!playing&&t===0)(autoPart?playPart:playAll)()},650)
  }
 },{once:true})
 })();
