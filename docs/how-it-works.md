@@ -39,7 +39,7 @@ An exact change of coordinates maps both the sky and the pixel's response kernel
 
 <section markdown="1">
 
-<span class="undula-kicker">Part III · Steps 10–16</span>
+<span class="undula-kicker">Part III · Steps 10–18</span>
 
 ### In a finite Fourier representation
 

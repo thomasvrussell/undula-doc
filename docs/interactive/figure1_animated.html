@@ -44,7 +44,7 @@ input::-moz-range-track{background:transparent;border:none}
 <button id="forward" aria-label="Next step" title="Next step (Space or →)"></button>
 <button id="play" aria-label="Play Part I" title="Play Part I"></button>
 <button id="playall" aria-label="Play entire film" title="Play entire film (A)"></button>
-<input id="timeline" aria-label="Scrub through the sixteen steps" type="range" min="0" max="15" value="0" step="any">
+<input id="timeline" aria-label="Scrub through the eighteen steps" type="range" min="0" max="17" value="0" step="any">
 <button id="s1" aria-label="1. Native pixel"></button>
 <button id="s2" aria-label="2. Response and projected sky"></button>
 <button id="s3" aria-label="3. Pointwise product"></button>
@@ -61,6 +61,8 @@ input::-moz-range-track{background:transparent;border:none}
 <button id="s14" aria-label="14. Discrete Fourier representation"></button>
 <button id="s15" aria-label="15. Mode product and finite sum"></button>
 <button id="s16" aria-label="16. Native-pixel forward model"></button>
+<button id="s17" aria-label="17. One pixel, one inner product"></button>
+<button id="s18" aria-label="18. One exposure, one matrix system"></button>
 </main>
 <script>
 'use strict';
@@ -191,18 +193,18 @@ function morph(u,v,t,xy){
  let c=cos(theta),s=sin(theta),a=mix(u-U0[0],dx*c+dy*s,t),b=mix(v-U0[1],-dx*s+dy*c,t);
  return [a*cos(t*theta)-b*sin(t*theta),a*sin(t*theta)+b*cos(t*theta)]
 }
-const duration=15;
+const duration=17;
 const stepTitles=['Native pixel','Response & projected sky','Pointwise product','Full-domain integral','Pixel value explained',
  'Sky sphere, telescope & tangent plane','Projected scene on two planes','Pixel response on two planes','Same integral form on both planes',
  'Scene & response on shared plane','Continuous Fourier transforms','Optical low-pass filter','Periodic extension',
- 'Discrete Fourier representation','Mode product & finite sum','Native-pixel forward model'];
-const stepNames=['Pixel','Response','Product','Integral','Observed','3D Sky','Scene','Response','Equal','Shared','Fourier','Low-pass','Periodic','Modes','Mode sum','Model'];
+ 'Discrete Fourier representation','Mode product & finite sum','Native-pixel forward model','One pixel, one inner product','One exposure, one matrix system'];
+const stepNames=['Pixel','Response','Product','Integral','Observed','3D Sky','Scene','Response','Equal','Shared','Fourier','Low-pass','Periodic','Modes','Mode sum','Model','Vector','Matrix'];
 const noiseInk='#ccd6e6',silver='#f6f8fc',black='#05070e';
 let idx=0,P=pixels[0],mode=nearestMode(.48*cut,.68*cut),t=0,playing=false,playTarget=null,stamp=null,frameId=0;
 let overview=null,stepNote='',through=false,fullRun=false;
 // Cue the captions when their new subject comes into view. Playback always
 // targets the next integer, regardless of which title is being shown.
-const cues=[.44,1.805,2.14,3.08,4.15,5.33,6.16,7.08,8.15,9.32,10.16,11.16,12.16,13.16,14.375];
+const cues=[.44,1.805,2.14,3.08,4.15,5.33,6.16,7.08,8.15,9.32,10.16,11.16,12.16,13.16,14.375,15.05,16.05];
 let trace={};
 const current=()=>1+cues.reduce((n,c)=>n+Number(t>=c),0);
 const localSide=2*min(...pixels[0].center.map((v,i)=>min(v-OR[i],OR[i]+span-v)));
@@ -367,6 +369,16 @@ function mathToken(s){
   return [serif(0,11,'e',34,white,'start')+(shift?serif(16,-8,'−',19,muted,'start',false):'')+move(arg,shift,0),84+shift]
  }
  if(s==='gap')return ['',5];
+ if(s==='widegap')return ['',24];
+ if(s==='langle')return [path('M11 -15L3 -.5L11 14',muted,1.75),14];
+ if(s==='rangle')return [path('M3 -15L11 -.5L3 14',muted,1.75),14];
+ if(s==='bbCm')return [path('M18.2 -8.6 C15.8 -12.1 11.4 -13.0 7.4 -11.6 C2.1 -9.8 0 -4.8 0 0 C0 5.0 2.2 10.0 7.6 11.6 C11.6 12.8 15.9 11.8 18.4 8.3 M5.2 -10.4 C3.4 -7.5 3.4 7.5 5.2 10.4',skyC,1.65)+serif(21.5,-5,'M',19,skyC,'start',true),42.5];
+ if(s==='vecF')return [serif(0,11,'f',34,skyC,'start',true),15.5];
+ if(s==='vecAi')return [serif(0,11,'A',34,ks,'start',true)+serif(21.5,17,'i',20,ks,'start',true),31];
+ if(s==='matA')return [serif(0,11,'A',34,ks,'start',true),24];
+ if(s==='vecR')return [serif(0,11,'R',34,white,'start',true),25];
+ if(s==='vecEp')return [serif(0,11,'ε',34,noiseInk,'start',true),19];
+ if(s==='Evec')return [path('M0 -12H17V-7 M0 -12H4V11H0 M8 -12V11H17V6 M4 11H8 M8 -1H15 M15 -4V2',gold,1.65)+serif(19,7.6,'[',32,gold,'start',false)+serif(31,11,'R',34,gold,'start',true)+serif(55,7.6,']',32,gold,'start',false),67];
  if(s==='('||s===')')return [serif(5.5,7.3,s,31,muted,'middle',false),11];
  let val={'=':'=','+':'+','x':'×','-':'−','/':'/','2':'2','0':'0','·':'·','→':'→','≤':'≤','>':'>',',':','}[s]||s;
  let width=s===','?12:s==='2'||s==='0'?21:s==='·'?18:35;
@@ -380,6 +392,12 @@ const tokKey=t=>Array.isArray(t)?String(t[0]):typeof t==='object'&&t?t.symbol:St
 function tokenGap(prev,next){
  const a=tokKey(prev),b=tokKey(next);
  if(a==='gap'||b==='gap')return 1;
+ if(a==='widegap'||b==='widegap')return 0;
+ if(b===','&&a==='vecAi')return -2;
+ if(a===',')return 9;
+ if(a==='matA'&&b==='vecF')return 6;
+ if(a==='langle')return 2;
+ if(b==='rangle')return a==='vecF'?0:1;
  if((a==='Kh'&&b==='star')||(a==='star'&&b==='('))return 0;
  if(FN_TOKS.has(a)&&(b==='('||b==='L('))return 1;
  if(a==='('||a==='L('||a==='L['||b===')'||b==='R)'||b==='R]')return 0;
@@ -387,6 +405,20 @@ function tokenGap(prev,next){
  if(BIG_OPS.has(a)&&b!=='='&&b!=='aprox')return 5;
  if(FAC_END.has(a)&&FAC_BEG.has(b))return 7;
  return 2
+}
+// 4x-supersampled Chromium glyph ink metrics at scale=1: [inkLeft, -inkTop, opticalTopDepth]
+const CORNER_INK={
+ 'f(X)':[.25,14.5,13.6],'fb(X)':[.25,22,14.2],'fl(X)':[.25,22,14.2],'K(X)':[-.5,14.5,13.2],
+ '|F(V)|':[2.5,26,18.2],'|Fb(V)|':[2.5,34,24.2],'|Kh(V)|':[2.5,26,18.2],
+ 'fi':[.25,14.5,13.4],'A':[-2,11.5,11.5],'A_fi':[-2,14.5,12.6],
+ 'fa':[.25,13,12.6],'f':[.25,13,12.6],'fb':[.25,22,13.4],'fl':[.25,22,13.4],
+ 'ku':[1.25,4.75,4.75],'K':[-.5,11.25,11.25],
+ 'ku_fa':[1.25,13,12.2],'K_f':[-.5,13,12.2],'K_fb':[-.5,22,13.0],'K_fl':[-.5,22,13.0],
+ 'ri':[-.25,11.25,11.25],'R':[-.25,11.25,11.25]
+};
+function cornerXY(left,top,pad,minTop,key,z){
+ const [il,it,ot]=CORNER_INK[key]||[0,12.5,12.5];
+ return [left+pad-z*il,top+max(pad+z*ot,minTop+z*it)]
 }
 function equation(x,y,tokens,sz=1,maxW=2000,align='middle'){
  let cursor=0,out='',prev=null;
@@ -639,10 +671,10 @@ function productMarks(sample){
 // The two cameras become identical before any product opacity is permitted.
 function opening(){
  const [a,b,c]=mainView(),[l,r,row,unit]=port?[234,666,500,48]:[400,1040,319,56];
- const split=step(.06,.815,t),join=pow(step(1.48,1.795,t),1.18);
+ const split=step(.008,.805,t),join=pow(step(1.48,1.795,t),1.18);
  const x=mix(mix(a,l,split),a,join),X=mix(mix(a,r,split),a,join);
  const y=mix(mix(b,row,split),b,join),z=mix(mix(c,unit,split),c,join);
- const lit=step(.06,.355,t),gap=(X-x)/z,labels=step(.63,.91,t)*(1-step(1.48,1.54,t));
+ const lit=step(.008,.34,t),gap=(X-x)/z,labels=step(.63,.91,t)*(1-step(1.48,1.54,t));
  const ignite=step(1.805,1.95,t),show=step(1.83,1.99,t);
  const shift=(P.x-U0[0])*.5*z,point=samplePoint();
  let out='',marks='';
@@ -1208,7 +1240,10 @@ function makeGlobe(w,rgba){
  g.putImageData(im,0,0);
  return c
 }
+let globeLoading=false;
+function ensureGlobe(){if(!globe&&!globeLoading){globeLoading=true;preloadBench()}}
 function celestial(alpha){
+ if(alpha&&!globe)ensureGlobe();
  if(!alpha||!globe||benchInk===alpha)return;
  const [x,y]=benchCenter(),r=globeRadius*benchScale();
  ctx.save();ctx.globalAlpha=alpha;ctx.drawImage(globe,x-r,y-r,2*r,2*r);ctx.restore();benchInk=alpha
@@ -2035,7 +2070,11 @@ function spacePanel(view,kernel,clip,zoom,dup,labels=1,localSeries=false){
    rect(px-w/2,py-w/2,w,w,'none',kernel?'#ecdfff':'#d3f5ff',1.1,.93)),open*labels)
  }
  const name=kernel?'K':localSeries||dup>=.5?'fl':{symbol:'fb',accent:clip};
- const caption=inked(equation(l+14,top+29,factor(name,'X'),.78,145,'start'))+
+ const spScale=.78,spPad=port?14.5:13.5,spMin=port?10:9.2;
+ const [spX,spY]=kernel?cornerXY(l,top,spPad,spMin,'K(X)',spScale):
+  (localSeries||dup>=.5)?cornerXY(l,top,spPad,spMin,'fl(X)',spScale):
+  (()=>{const a=cornerXY(l,top,spPad,spMin,'f(X)',spScale),b=cornerXY(l,top,spPad,spMin,'fb(X)',spScale);return [mix(a[0],b[0],clip),mix(a[1],b[1],clip)]})();
+ const caption=inked(equation(spX,spY,factor(name,'X'),spScale,145,'start'))+
   grp(bar(kernel?'kernelBar':'sceneBar',l+16,top+s-16,.3*z/D.pixelScale),local)+
   grp(compass(l+s-21,top+s-20,1,.89)+inked(equation(px,py+21,['xi'],.65)),local);
  return groupId(kernel?'kernelSpace':'skySpace',back+crop(groupId(kernel?'responseField':'sceneField',image)+detail,l,top,s,s)+
@@ -2086,8 +2125,11 @@ function frequencyPanel(view,kernel,clip,zoom,sample,selection=0,labels=1,merge=
  else if(kernel)legend=equation(l+13,top+s-22,[...factor('Kh','V'),'=','0',[' ',11],['for',38,muted,false],[' ',9],'bar','V','bar','>','n'],.61,s-26,'start');
  const softHalo=body=>grp(body,1,'','style="filter:drop-shadow(0 1px 2.4px #030712f0) drop-shadow(0 0 1.2px #030712e0)"');
  const name=sample===1?(kernel?'components':'coefficients'):(kernel?'kernelFourier':'skyFourier');
- const tagY=discrete?top+29:top+35;
- const tag=(!kernel&&clip<1&&!discrete?slimInk:softHalo)(equation(l+13,tagY,title,discrete?(s<215?.74:.85):.72,124,'start'));
+ const fpScale=discrete?(s<215?.76:.85):.72,fpPad=s<215?11.5:(port?14.5:13.5),fpMin=s<215?7.5:(port?12.2:11.4);
+ const [fpX,fpY]=discrete?cornerXY(l,top,fpPad,fpMin,kernel?'A':'fi',fpScale):
+  kernel?cornerXY(l,top,fpPad,fpMin,'|Kh(V)|',fpScale):
+  (()=>{const a=cornerXY(l,top,fpPad,fpMin,'|F(V)|',fpScale),b=cornerXY(l,top,fpPad,fpMin,'|Fb(V)|',fpScale);return [mix(a[0],b[0],clip),mix(a[1],b[1],clip)]})();
+ const tag=(!kernel&&clip<1&&!discrete?slimInk:softHalo)(equation(fpX,fpY,title,fpScale,124,'start'));
  const modeR=r+(s<215?21:24.5),modeX=x+modeR*.719,modeY=y-modeR*.695+4;
  const modeTag=(!kernel||!discrete)&&selection?grp(softHalo(equation(modeX,modeY,['nu'],s<215?.62:.70)),selection):'';
  return groupId(name,rect(l,top,s,s,'#030710')+crop(image,l,top,s,s)+grp(tag+(legend?softHalo(legend):'')+modeTag,labels)+
@@ -2344,10 +2386,9 @@ function sumCard(n,r){
  return groupId('sumCard',out)
 }
 function sumLabels(n){
- const {top:[fx,fy,fs],prod:[u,y,ps]}=triadViews(),r=ps/2,top=y-r-(port?78:72);
+ const {top:[fx,fy,fs],prod:[u,y,ps]}=triadViews(),r=ps/2;
  let out=heading(fx,fy-fs/2-22,'FOURIER FACTORS',muted,13)+
-  heading(u,top,'FOURIER DOMAIN  ·  MODE PRODUCT',gold,13.5);
- out+=equation(u,top+40,['A','fi'],.94);
+  heading(u,y-r-22,'FOURIER DOMAIN  ·  MODE PRODUCT',gold,13.5);
  const row=y+r+(port?48:50);
  out+=mono(u,row-2,count(n)+' / '+count(M),23,white)+heading(u,row+27,'RETAINED MODES',muted,12);
  return groupId('sumLabels',out)
@@ -2384,7 +2425,9 @@ function sumView(){
  art+=fTop+fBot;
  if(ignite){
   const [cx,cy,ps]=triad.prod,half=ps/2,view=sumDisk();
-  const field=rect(cx-half,cy-half,ps,ps,'#090d1a','none')+productDisk(view,r/cut)+
+  const mpScale=port?.96:.90,[mpX,mpY]=cornerXY(cx-half,cy-half,port?15.5:14.5,10,'A_fi',mpScale);
+  const mpTag=inkLabel('modeProdCap',equation(mpX,mpY,['A','fi'],mpScale,160,'start'));
+  const field=rect(cx-half,cy-half,ps,ps,'#090d1a','none')+productDisk(view,r/cut)+mpTag+
    rect(cx-half,cy-half,ps,ps,'none',gold,1.2,.51);
   const ops=groupId('triadOperators',triadOp('×',...triad.times)+triadOp('=',...triad.eq));
   art+=grp(ops+groupId('modeProduct',field),ignite);
@@ -2488,37 +2531,43 @@ function diagramCell(plan,i,j,q,a,qx=q,qy=q){
  const key='p'+j+'_'+i,target=diagramTargets[j][i],freq=i===4,tile=i===3&&j===0;
  const moving=(qx<1||qy<1)&&freq&&j<3;
  const box={id:key,row:j,col:i,x:left,y:top,w:size,h:size,step:target};
+ const z=port?.66:.54,pad=port?9.2:7.5,minTop=port?6.4:5.2,sym=panelSymbols[j][i],symKey=sym.join('_');
+ const [X,Y]=cornerXY(left,top,pad,minTop,symKey,z);
+ const advance=sym.reduce((sum,v)=>sum+mathToken(v)[1]+2,0);
+ box.caption={x:X,y:Y,scale:z,advance};
  let picture='',trim='';
  if(freq){
-  const r=size*.315,cx=x,cy=y;
+  const r=size*.288,cx=x,cy=y;
   const triad=triadViews(),src=[triad.top,triad.bot,triad.prod][j],srcR=src[2]*(j===2?.38:.335);
   const u=moving?mix(src[0],x,qx):x,v=moving?mix(src[1],y,qy):y,radius=moving?mix(srcR,r,qy):r;
   const halfSide=moving?mix(src[2]/2,half,qy):half;
   picture=groupId(key+'back',rect(u-halfSide,v-halfSide,2*halfSide,2*halfSide,'#090d1a'))+
     groupId(key+'disk',miniDisk(j,u,v,radius,moving?qy:1));
-  if(moving)picture+=rect(u-halfSide,v-halfSide,2*halfSide,2*halfSide,'none',[blue,violet,gold][j],1.2,.51);
+  if(moving){
+   const srcScale=j===2?(port?.96:.90):.76,srcPad=j===2?(port?15.5:14.5):11.5,srcMin=j===2?10:7.5;
+   const [sx0,sy0]=cornerXY(src[0]-src[2]/2,src[1]-src[2]/2,srcPad,srcMin,symKey,srcScale);
+   const mX=mix(sx0,X,qx),mY=mix(sy0,Y,qy),mZ=mix(srcScale,z,qy);
+   picture+=inkLabel(key+'movecap',equation(mX,mY,sym,mZ,160,'start'));
+   picture+=rect(u-halfSide,v-halfSide,2*halfSide,2*halfSide,'none',[blue,violet,gold][j],1.2,.51)
+  }
   box.disk={x:cx,y:cy,r,stroke:1.24};
   if(j===1)diskHit={x:cx,y:cy,r,modeX:cx+r*k[2*mode]/cut,modeY:cy-r*k[2*mode+1]/cut};
-  const unit=size/108;
-  const X=left+8.25*unit,Y=top+8.32*unit,z=.435*unit;
-  box.caption={x:X,y:Y,scale:z,advance:56};
-  trim+=groupId(key+'caption',move(fourierLabel(j),X,Y,z))
+  if(!moving)trim+=inkLabel(key+'caption',equation(X,Y,sym,z,96,'start'))
  }else{
   picture=detail(i,j,x,y,size,key);
+  if(tile||(j===3&&i===2)){
+   picture+=crop(dot(left+(port?17:14),top+(port?18:15),port?24:20,'url(#quietGrid)',.82),left,top,size,size)
+  }
   if(!tile){
    const bx=left+10,by=top+size-9;
    box.side=localSide;box.bar={x:bx,y:by,length:plan.scaleLength};
    trim+=bar(key+'bar',bx,by,plan.scaleLength)
   }
-  const z=port?.56:.49,X=left+(port?14:12),Y=top+(port?25:22),sym=panelSymbols[j][i];
-  const advance=sym.reduce((sum,v)=>sum+mathToken(v)[1]+2,0);
-  box.caption={x:X,y:Y,scale:z,advance};
-  if(j===3)trim+=measuredLabel(key+'caption','R',X,Y,z,true);
-  else trim+=inkLabel(key+'caption',equation(X,Y,sym,z,80,'start'))
+  trim+=inkLabel(key+'caption',equation(X,Y,sym,z,96,'start'))
  }
  trim+=groupId(key+'border',rect(left,top,size,size,'none',[blue,violet,gold,'#b3c8e2'][j],1.12,.47,1.2));
  plan.cells.push(box);
- if(t===duration)hits.push([left,top,size,size,target]);
+ if(abs(t-15)<1e-9)hits.push([left,top,size,size,target]);
  opacity[key+'trim']=a;
  const stamp=groupId(key,picture+groupId(key+'trim',trim));
  return stamp
@@ -2543,12 +2592,12 @@ function operator(plan,symbol,x,y,upper,lower){
  plan.operators.push({id:name,symbol,x,y,r,stroke:1,scale:z,upper,lower});
  return groupId(name,above+below+rim+mark)
 }
-function connections(plan){
+function connections(plan,skipFourierCol=false){
  const {cols:c,rows:y,size,bus,shoulder}=plan,r=size/2,py=y[1],u=y[0]+r,v=py-r,p=py+r,s=y[2]-r,base=y[2]+r;
  const a=u+shoulder,b=s-shoulder;
  const fork=(start,end)=>path('M'+c[1]+' '+start+' V'+end+' H'+c[3]+' V'+start,faint,1.16,.92);
  let out=fork(u,a)+fork(s,b)+line(c[2],u,c[2],a,faint,1.15)+line(c[2],b,c[2],s,faint,1.15);
- for(let i=0;i<5;i++){
+ for(let i=0;i<(skipFourierCol?4:5);i++){
   let x=c[i],mid=c[i]+(c[1]-c[0])/2;
   if(i<4){
    const x1=x+r+8,x2=c[i+1]-r-8;
@@ -2599,17 +2648,30 @@ function measuredRow(plan){
  out+=equation(x+31,plus,['ep'],.76);
  out+=arrow(x+r+14,o,c[2]-r-14,o,muted,1.25,6.2)+equation(mid,o-21,['ga'],.86);
  out+=txt(mid,o+26,'No pixel resampling',port?15:16,muted,'ui');
- const tx=(c[3]+c[4])/2;
- out+=equation(tx,o-(port?39:33),['ri','=','E','+','ep'],port?.87:.86);
- for(const [j,symbol,val,c] of [[0,'E',P.value,gold],[1,'ri',P.obs,white]]){
-  const dy=o+(port?4:3)+j*(port?40:34);
-  out+=equation(tx,dy,[symbol,'=',[fmt(val),128,c],[' MJy/sr',108,muted]],port?.86:.82)
- }
+ const tx=port?724:1106,eqY=o-(port?42:34),eqZ=port?.88:.94;
+ out+=equation(tx,eqY,['ri','=','E','+','ep'],eqZ);
+ // Exact token centers inside ['ri','=','E','+','ep'] (total unscaled cursor = 208): R_i at 15.5, E[R_i] at 109.5
+ const xStart=tx-104*eqZ,xRi=xStart+15.5*eqZ,xERi=xStart+109.5*eqZ;
+ const y0=eqY+(port?17:18),valY=o+(port?44:44),tipY=valY-(port?21:23),midY=(y0+tipY)/2;
+ const leftValX=port?632:968,rightValX=port?808:1188,digitShift=port?28:32;
+ const elbowPtr=(xa,xb,col)=>{
+  const dx=xb-xa,s=dx>=0?1:-1,r=min(6,abs(dx)/2,(midY-y0)*.8,(tipY-midY)*.8);
+  return path('M'+num(xa)+' '+num(y0)+' V'+num(midY-r)+' Q'+num(xa)+' '+num(midY)+' '+num(xa+s*r)+' '+num(midY)+
+   ' H'+num(xb-s*r)+' Q'+num(xb)+' '+num(midY)+' '+num(xb)+' '+num(midY+r)+' V'+num(tipY),col,1.28,.88)+
+   path('M'+num(xb-3.3)+' '+num(tipY-5.2)+' L'+num(xb)+' '+num(tipY)+' L'+num(xb+3.3)+' '+num(tipY-5.2),col,1.32,.94)
+ };
+ const valRun=(cxVal,val,col)=>{
+  const vSize=port?21:25.5,uSize=port?12.5:14.5;
+  const s=fmt(val)+'<tspan class="mono" font-size="'+uSize+'" fill="'+muted+'" dx="3" dy="-2"> MJy/sr</tspan>';
+  return serif(cxVal,valY,s,vSize,col,'middle',false)
+ };
+ out+=elbowPtr(xRi,leftValX-digitShift,white)+valRun(leftValX,P.obs,white);
+ out+=elbowPtr(xERi,rightValX-digitShift,gold)+valRun(rightValX,P.value,gold);
  return out
 }
-function summary(){
+function summary(outAlpha=1,skipFourierCol=false){
  const plan=layout(),{cols,rows,size}=plan,r=size/2;
- const time=t-14,qx=step(.10,.64,time),qy=step(.06,.38,time),b=step(.58,.87,time),a=step(.65,.98,time);
+ const time=min(1,t-14),qx=step(.10,.64,time),qy=step(.06,.38,time),b=step(.58,.87,time),a=step(.65,.98,time);
  const enter=step(0,.14,time);
  // All three Fourier panels stay fully opaque as they settle into Column 5.
  if(enter<1)sumReadouts(M,cut,1-enter);
@@ -2627,7 +2689,8 @@ function summary(){
  }
  for(let j=0;j<4;j++)for(let i=0;i<5;i++){
   if(!diagramTargets[j][i])continue;
-  const focus=i===4&&j<3,delay=j===3? .32:.032*i+j*.106;
+  const focus=i===4&&j<3,sharedObs=i===2&&j===3,delay=j===3? .32:.032*i+j*.106;
+  if((focus||sharedObs)&&skipFourierCol)continue;
   const alpha=focus?1:step(.35+delay,.67+delay,time);
   const body=diagramCell(plan,i,j,qx,a,qx,qy);
   if(focus)front+=body;
@@ -2638,13 +2701,1028 @@ function summary(){
  }
  // Only the three Fourier panels move. Fade the other panels and their
  // labels in place so Chromium can retain the grids and glyph outlines.
- layers.diagramBase=heads+connections(plan);opacity.diagramBase=b;
- layers.diagramPanels=cells;
- layers.diagramMotion=front;
- layers.diagramEnd=groupId('closure',measuredRow(plan));opacity.diagramEnd=a;
+ layers.diagramBase=heads+connections(plan,skipFourierCol);opacity.diagramBase=b*outAlpha;
+ layers.diagramPanels=cells;opacity.diagramPanels=outAlpha;
+ layers.diagramMotion=front;opacity.diagramMotion=outAlpha;
+ layers.diagramEnd=groupId('closure',measuredRow(plan));opacity.diagramEnd=a*outAlpha;
  overview=plan;readout=P.value;
  return ''
 }
+
+function vectorMatrixView() {
+  const px = pixels[idx];
+  const plan = layout();
+
+  const side = 512;
+  const tileN = side * side;
+  const tileM = 1612193;
+
+  // Align the column rules and the bottom of the shared-plane caption with the stage.
+  const bx = port ? 48 : 52;
+  const by = port ? 148 : 144;
+  const dividerX = port ? 450 : 816;
+  const stageBottom = port ? 1296 : 776;
+  const gutter = 46;
+  const paneLeft = port ? 54 : dividerX + gutter;
+  const paneRight = W - (port ? 54 : 58);
+  const ruleY = 38;
+
+  const bw18 = 704;
+  const bx18 = port ? (W - bw18) / 2 : 48;
+  const mid18 = port ? 286 : 322;
+  const splitY = port ? 748 : 512;
+
+  const colors = [blue, violet, gold];
+  const rowY = port ? [116, 268, 420] : [132, 314, 496];
+  const busTargetY = port ? 514 : 614;
+
+  // Portrait stacks the vector diagram and the same pair of readouts below the strips.
+  // Work up from the shared baseline so the stamp and observed card share both edges.
+  const cardWidth = port ? 520 : paneRight - paneLeft;
+  const cardLeft = port ? (W - cardWidth) / 2 : paneLeft;
+  const cardRight = cardLeft + cardWidth;
+  const panelSide = 108;
+  const captionOffset = 22;
+  const observedTop = stageBottom - captionOffset - panelSide;
+  const observedLeft = cardLeft + panelSide + 52;
+  const valueHeight = 52;
+  const expectationHeight = 84 + valueHeight;
+  const expectationBottom = observedTop - (port ? 58 : 66);
+  const expectationTop = expectationBottom - expectationHeight;
+  const equationScale = 0.80;
+
+  const rise = (a, b) => step(a, b, t);
+  const unit = v => Math.max(0, Math.min(1, v));
+  const comma = v => String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  const six = v => Number(v).toFixed(6).replace(/^-/, "−");
+
+  function placed(body, x, y, a = 1) {
+    if (!body || a <= 0) return "";
+    return grp(body, a, "translate(" + num(x) + " " + num(y) + ")");
+  }
+
+  function visible(body, a) {
+    if (!body || a <= 0) return "";
+    return a >= 1 ? body : grp(body, a);
+  }
+
+  function words(
+    x, y, value, room, size, color,
+    align = "middle", face = "ui", weight = 400, spacing = 0
+  ) {
+    const str = String(value);
+    const estimated = textWidth(str, size, weight);
+    const fixed = face === "mono" ? str.length * size * 0.64 : 0;
+    const advance = Math.max(1, estimated, fixed)
+      + Math.max(0, str.length - 1) * spacing + 3;
+    const scale = Math.min(1, room / advance);
+
+    return txt(
+      x, y, str, size * scale, color, face,
+      align, false, spacing * scale, weight
+    );
+  }
+
+  function cap(x, y, value, room, color = muted, align = "middle") {
+    return words(x, y, value, room, 12.4, color, align, "ui", 500, 1.65);
+  }
+
+  // Tightly kerned "[UPPERCASE HEADING] C^M" with exact single-space gap
+  function headingWithCm(anchorX, y, prefix, align = "middle", cmScale = 0.68) {
+    const sz = 12.4;
+    const sp = 1.65;
+    const wText = textWidth(prefix, sz, 500) + Math.max(0, prefix.length - 1) * sp;
+    const gap = 8.5;
+    const wCm = 42.5 * cmScale;
+    const total = wText + gap + wCm;
+    const x0 = align === "start" ? anchorX : align === "end" ? anchorX - total : anchorX - total / 2;
+    return txt(x0, y, prefix, sz, muted, "ui", "start", false, sp, 500)
+      + equation(x0 + wText + gap, y - 4.2, ["bbCm"], cmScale, 72, "start");
+  }
+
+  // Clean measured mixed prose + italic math line (explicit space offsets so SVG never collapses leading spaces!)
+  function mixedMathProse(cx, y, parts, room, baseSize = 17.6) {
+    const mathSize = baseSize * 1.30;
+    const spaceW = baseSize * 0.34;
+    const items = parts.map(p => {
+      if (p.math) {
+        const w = textWidth(p.text, mathSize, 400) + (p.pad || 2.5);
+        return { ...p, size: mathSize, lead: 0, drawW: w, trail: 0, w };
+      }
+      const lead = /^\s/.test(p.text) ? spaceW : 0;
+      const trail = /\s$/.test(p.text) ? spaceW : 0;
+      const core = p.text.trim();
+      const drawW = core ? textWidth(core, baseSize, 400) : 0;
+      const w = lead + drawW + trail;
+      return { ...p, core, size: baseSize, lead, drawW, trail, w };
+    });
+    const totalW = items.reduce((acc, it) => acc + it.w, 0);
+    const sc = Math.min(1, room / Math.max(1, totalW));
+    let cur = -totalW / 2;
+    let out = "";
+    for (const it of items) {
+      if (it.math) {
+        out += serif(cur + (it.dx || 0), 0.5, it.text, it.size, it.color, "start", true);
+      } else if (it.core) {
+        out += txt(cur + it.lead, 0, it.core, it.size, it.color || "#c2cde0", "ui", "start", false, 0, 400);
+      }
+      cur += it.w;
+    }
+    return grp(
+      out, 1,
+      "translate(" + num(cx) + " " + num(y) + ")" + (sc < 0.999 ? " scale(" + num(sc) + ")" : ""),
+      'data-math="true"'
+    );
+  }
+
+  function numberText(x, y, value, room, size, color, align = "middle") {
+    return words(x, y, value, room, size, color, align, "mono");
+  }
+
+  function bracket(x0, x1, y0, y1, c, w = 1.45, reach = 9) {
+    return path(
+      "M " + num(x0 + reach) + " " + num(y0)
+      + " H " + num(x0) + " V " + num(y1) + " H " + num(x0 + reach)
+      + " M " + num(x1 - reach) + " " + num(y0)
+      + " H " + num(x1) + " V " + num(y1) + " H " + num(x1 - reach),
+      c, w, 0.84
+    );
+  }
+
+  function threeDots(x, y, c, vertical = false, r = 1.5, gap = 5.5) {
+    let out = "";
+    for (let j = -1; j <= 1; ++j) {
+      out += dot(
+        x + (vertical ? 0 : j * gap),
+        y + (vertical ? j * gap : 0),
+        r, c, 0.86
+      );
+    }
+    return out;
+  }
+
+  function indexed(x, y, base, sub, c, size = 28) {
+    const s = size / 28;
+    const baseWidth = textWidth(base, size, 400);
+    const subWidth = textWidth(sub, 16 * s, 400);
+    const baseX = x - Math.max(4.5 * s, subWidth * 0.40);
+    const subX = baseX + Math.max(14.5 * s, baseWidth * 0.84);
+
+    let body = txt(
+      baseX, y + 7.5 * s, base, size, c,
+      "tex", "middle", true, 0, 400
+    );
+
+    body += txt(
+      subX, y + 13.5 * s, sub, 16.5 * s, c,
+      "tex", "middle", sub !== "1", 0, 400
+    );
+
+    return body;
+  }
+
+  // Exact complex Hermitian inner products and schematic mode samples in C^M
+  function prepareComplexModes() {
+    let dc = 0;
+    for (let j = 0; j < M; ++j) {
+      if (k[2 * j] === 0 && k[2 * j + 1] === 0) {
+        dc = j;
+        break;
+      }
+    }
+    const d = pixels[0].A[2 * dc] || 1;
+
+    function kahanSum(term) {
+      let total = 0;
+      let corr = 0;
+      for (let j = 0; j < M; ++j) {
+        const y = term(j) - corr;
+        const next = total + y;
+        corr = (next - total) - y;
+        total = next;
+      }
+      return total;
+    }
+
+    const sceneNorm = Math.sqrt(kahanSum(j => {
+      const re = d * f[2 * j];
+      const im = d * f[2 * j + 1];
+      return re * re + im * im;
+    }));
+
+    const sampleRanks = [
+      0, 14, 42, 95, 180,
+      780, 1650, 2900, 4200, 5600,
+      7400, 8600, 9500, 10250, M - 4
+    ];
+    const samples = sampleRanks.map(rk => {
+      const j = order[Math.min(M - 1, Math.max(0, rk))];
+      return { j, kx: k[2 * j], ky: k[2 * j + 1] };
+    });
+
+    const sceneBars = samples.map((s, n) => {
+      const mag = Math.hypot(d * f[2 * s.j], d * f[2 * s.j + 1]);
+      const ph = Math.atan2(f[2 * s.j + 1], f[2 * s.j]);
+      return { mag, sign: n === 0 ? 1 : (Math.cos(ph + 0.35 * n) >= 0 ? 1 : -1) };
+    });
+    const sceneBarMax = Math.max(1e-30, ...sceneBars.map(b => b.mag));
+
+    const models = [];
+    const checks = [];
+    let maxResponseNorm = 0;
+
+    for (let p = 0; p < pixels.length; ++p) {
+      const source = pixels[p];
+      const responseNorm = Math.sqrt(kahanSum(j => {
+        const re = source.A[2 * j] / d;
+        const im = source.A[2 * j + 1] / d;
+        return re * re + im * im;
+      }));
+      const inner = kahanSum(j =>
+        source.A[2 * j] * f[2 * j] - source.A[2 * j + 1] * f[2 * j + 1]
+      );
+      const denom = responseNorm * sceneNorm;
+      const cosine = Math.max(-1, Math.min(1, inner / denom));
+      const theta = Math.acos(cosine);
+      const recovered = denom * Math.cos(theta);
+      const err = Math.max(
+        Math.abs(inner - source.value),
+        Math.abs(recovered - source.value)
+      );
+      const tol = 8 * M * Number.EPSILON * Math.max(1, denom, Math.abs(source.value));
+
+      const respBars = samples.map((s, n) => {
+        const re = source.A[2 * s.j] / d;
+        const im = source.A[2 * s.j + 1] / d;
+        const mag = Math.hypot(re, im);
+        const ph = Math.atan2(im, re);
+        return { mag, sign: n === 0 ? 1 : (Math.cos(ph - 0.25 * n) >= 0 ? 1 : -1) };
+      });
+      const respBarMax = Math.max(1e-30, ...respBars.map(b => b.mag));
+
+      const prodBars = samples.map(s => {
+        const val = source.re[s.j];
+        return { mag: Math.abs(val), sign: val >= 0 ? 1 : -1 };
+      });
+      const prodBarMax = Math.max(1e-30, ...prodBars.map(b => b.mag));
+
+      const check = {
+        pixel: p,
+        x: source.x,
+        y: source.y,
+        sceneNorm,
+        responseNorm,
+        thetaDeg: theta * 180 / Math.PI,
+        fourierSum: inner,
+        geometricDot: recovered,
+        expected: source.value,
+        observed: source.obs,
+        noise: source.eps,
+        maxError: err,
+        ok: Number.isFinite(err) && err <= tol
+      };
+      checks.push(check);
+      models.push({
+        source: source.A,
+        responseNorm,
+        theta,
+        respBars,
+        respBarMax,
+        prodBars,
+        prodBarMax,
+        check
+      });
+      maxResponseNorm = Math.max(maxResponseNorm, responseNorm);
+    }
+
+    return {
+      fRef: f,
+      kRef: k,
+      orderRef: order,
+      pixelsRef: pixels,
+      dc,
+      d,
+      sceneNorm,
+      maxResponseNorm,
+      samples,
+      sceneBars,
+      sceneBarMax,
+      models,
+      checks
+    };
+  }
+
+  let data = vectorMatrixView.memo;
+  if (
+    !data
+    || data.fRef !== f
+    || data.kRef !== k
+    || data.orderRef !== order
+    || data.pixelsRef !== pixels
+    || !data.models[idx]
+    || data.models[idx].source !== px.A
+  ) {
+    data = prepareComplexModes();
+    vectorMatrixView.memo = data;
+  }
+
+  const model = data.models[idx];
+  const localOpacity = 1 - rise(16.00, 16.10);
+
+  // Clear the outgoing rule, captions and formula before the moving disks
+  // reach them. The Step 16 markup stays cached throughout this fade.
+  if (layers.diagramBase) {
+    opacity.diagramBase = 1 - rise(15.00, 15.06);
+    opacity.diagramEnd = 1 - rise(15.00, 15.08);
+    opacity.diagramPanels = 1 - rise(15.00, 15.11);
+  }
+  const glide = rise(15.00, 15.36);
+  const movingX = mix(plan.cols[4], bx + 62, glide * (0.25 + 0.75 * glide));
+  const panelSize = mix(plan.size, port ? 108 : 112, glide);
+  const diskRadius = panelSize * 0.288;
+  const centers = rowY.map((y, j) => mix(plan.rows[j] - by, y, glide));
+  const busStart = (plan.rows[2] + plan.size / 2 + plan.bus) / 2;
+  const busY = mix(busStart - by, busTargetY, glide);
+
+  // Mount the 3 heavy Fourier mode disks in persistent scene slots (parsed ONCE, animated via transform/opacity)
+  if (localOpacity > 0) {
+    const savedSerial = serial;
+    serial = 9100;
+    const s0 = plan.size;
+    const half0 = s0 / 2;
+    const sc = panelSize / s0;
+    const capZ = port ? 0.66 : 0.54, capPad = port ? 9.2 : 7.5, capMin = port ? 6.4 : 5.2;
+    const fSyms = [["fi"], ["A"], ["A", "fi"]];
+    for (let j = 0; j < 3; ++j) {
+      const [cX, cY] = cornerXY(-half0, -half0, capPad, capMin, fSyms[j].join("_"), capZ);
+      let diskStamp = rect(-half0, -half0, s0, s0, "#090d1a");
+      diskStamp += miniDisk(j, 0, 0, s0 * 0.288, 1);
+      diskStamp += inkLabel("s17dcap" + j, equation(cX, cY, fSyms[j], capZ, 96, "start"));
+      diskStamp += rect(-half0, -half0, s0, s0, "none", colors[j], 1.12, 0.47, 1.2);
+      const slot = "s17Disk" + j;
+      layers[slot] = diskStamp;
+      opacity[slot] = localOpacity;
+      transforms[slot] =
+        "translate(" + num(movingX) + " " + num(by + centers[j]) + ") "
+        + "scale(" + num(sc) + ")";
+    }
+    serial = savedSerial;
+  }
+
+  function operatorNode(x, y, kind) {
+    let body = dot(x, y, 14, "#0b1020", 1, "#8799b5", 1);
+    if (kind === 0) {
+      body += line(x - 4.2, y - 4.2, x + 4.2, y + 4.2, white, 1.65);
+      body += line(x + 4.2, y - 4.2, x - 4.2, y + 4.2, white, 1.65);
+    } else if (kind === 1) {
+      body += line(x - 5, y - 2.2, x + 5, y - 2.2, white, 1.5);
+      body += line(x - 5, y + 2.2, x + 5, y + 2.2, white, 1.5);
+    } else {
+      body += txt(x, y + 5.2, "Σ", 16, white, "tex", "middle");
+    }
+    return body;
+  }
+
+  function inheritedConnectors() {
+    let body = "";
+    const halfSize = panelSize / 2;
+    for (let j = 0; j < 2; ++j) {
+      const y = (centers[j] + centers[j + 1]) / 2;
+      body += line(62, centers[j] + halfSize, 62, y - 14, muted, 1.05, 0.73);
+      body += line(62, y + 14, 62, centers[j + 1] - halfSize, muted, 1.05, 0.73);
+      body += operatorNode(62, y, j);
+    }
+    body += line(62, centers[2] + halfSize, 62, busY - 14, muted, 1.05, 0.73);
+    body += operatorNode(62, busY, 2);
+    return body;
+  }
+
+  const xLeft = 188;
+  const xRight = (port ? paneRight : dividerX - gutter) - bx;
+  const stripSpan = xRight - xLeft;
+  const slotFracs = [
+    0.055, 0.098, 0.141, 0.184, 0.227,
+    0.382, 0.432, 0.482, 0.532, 0.582,
+    0.738, 0.785, 0.832, 0.879, 0.926
+  ];
+  const slotXs = slotFracs.map(u => xLeft + u * stripSpan);
+  const dotX1 = xLeft + 0.304 * stripSpan;
+  const dotX2 = xLeft + 0.660 * stripSpan;
+
+  function barHeight(bar, peak) {
+    if (bar.mag <= 0) return 0;
+    const amp = Math.log1p(4500 * bar.mag / peak) / Math.log1p(4500);
+    return bar.sign * (4.0 + 15.5 * amp);
+  }
+
+  function coordinateStrip(j, bars, peak) {
+    const cy = centers[j];
+    const c = colors[j];
+    const start = (port ? 15.25 : 15.16) + 0.07 * j;
+    const progress = unit((t - start) / 0.46);
+    if (progress <= 0) return "";
+
+    const frame = step(0.18, 0.52, progress);
+    let body = "";
+
+    if (frame > 0) {
+      let outline = bracket(xLeft, xRight, cy - 23, cy + 23, c, 1.4, 8);
+      outline += line(xLeft + 12, cy, xRight - 12, cy, c, 0.85, 0.30);
+      outline += threeDots(dotX1, cy, muted);
+      outline += threeDots(dotX2, cy, muted);
+      body += visible(outline, frame);
+    }
+
+    for (let n = 0; n < bars.length; ++n) {
+      const sMode = data.samples[n];
+      const delay = 0.34 * n / (bars.length - 1);
+      const flight = step(delay, delay + 0.46, progress);
+      const settled = step(delay + 0.34, delay + 0.60, progress);
+      const x = slotXs[n];
+
+      if (flight > 0 && flight < 1) {
+        const fromX = 62 + diskRadius * sMode.kx / cut;
+        const fromY = cy - diskRadius * sMode.ky / cut;
+        const arcLift = (n % 2 === 0 ? -1 : 1) * 12;
+        const xx = mix(fromX, x, flight);
+        const yy = mix(fromY, cy, flight) + 4 * flight * (1 - flight) * arcLift;
+        body += dot(xx, yy, 2.2, c, Math.sin(Math.PI * flight));
+      }
+
+      if (settled > 0) {
+        const h = barHeight(bars[n], peak) * settled;
+        const wBar = 10.5;
+        if (Math.abs(h) > 0.2) {
+          body += rect(
+            x - wBar / 2,
+            h > 0 ? cy - h : cy,
+            wBar,
+            Math.abs(h),
+            c, "none", 0,
+            settled * 0.78,
+            1.4
+          );
+        }
+      }
+    }
+
+    const bridge = step(0.46, 0.88, progress);
+    if (bridge > 0) {
+      body += arrow(134, cy, 173, cy, c, 1.35, 5.3, 0.78 * bridge);
+    }
+
+    const captions = Math.min(rise(15.34, 15.50), step(0.48, 0.92, progress));
+    if (captions > 0) {
+      let ann = "";
+      if (j === 0) {
+        ann += equation(xLeft + 8, cy - 45, ["vecF"], 0.76, 44, "start");
+        ann += words(xLeft + 34, cy - 39, "Static scene", 220, 17.2, blue, "start");
+      } else if (j === 1) {
+        ann += equation(xLeft + 6, cy - 45, ["vecAi"], 0.76, 52, "start");
+        ann += words(xLeft + 40, cy - 39, "Pixel response", 230, 17.2, violet, "start");
+      } else {
+        ann += equation(xLeft + 6, cy - 44, ["A", "fi"], 0.66, 110, "start");
+        ann += words(xLeft + 66, cy - 39, "Elementwise product", 250, 17.2, gold, "start");
+      }
+
+      ann += numberText(slotXs[0], cy + 44, "1", 26, 13.5, muted);
+      ann += serif(slotXs[7], cy + 44, "α", 16, muted);
+      ann += serif(slotXs[14], cy + 44, "M", 15.5, muted);
+      body += visible(ann, captions);
+    }
+
+    return body;
+  }
+
+  function localBoard() {
+    if (localOpacity <= 0) return "";
+    let body = inheritedConnectors();
+
+    const heading = rise(15.34, 15.50);
+    if (heading > 0) {
+      let h = cap(62, 20, "FOURIER", 116);
+      h += headingWithCm(xLeft + 4, 20, "VECTORS IN", "start", 0.68);
+      h += numberText(xRight, 20, "M = " + comma(M) + " modes", 210, 14.5, blue, "end");
+      h += line(6, ruleY, xRight, ruleY, muted, 0.8, 0.28);
+      body += visible(h, heading);
+    }
+
+    body += coordinateStrip(0, data.sceneBars, data.sceneBarMax);
+    body += coordinateStrip(1, model.respBars, model.respBarMax);
+    body += coordinateStrip(2, model.prodBars, model.prodBarMax);
+
+    const total = rise(15.66, 15.86);
+    if (total > 0) {
+      let res = arrow(78, busY, 173, busY, gold, 1.35, 5.3, 0.82);
+      res += words(xLeft + 2, busY + 6, "Summation", 112, 17.2, gold, "start");
+      res += equation(
+        xLeft + 112, busY,
+        ["E", "=", [six(px.value), 132, gold, false], [" MJy/sr", 102, muted, false]],
+        0.80, xRight - (xLeft + 112), "start"
+      );
+      body += visible(res, total);
+    }
+
+    return placed(body, movingX - 62, by, localOpacity);
+  }
+
+  // The selected response depends on the pixel. Keep the scene and the origin
+  // fixed across selections, with room for the steepest response and its subscript.
+  const vectorHeadingY = port ? 702 : by;
+  const fanHeadingY = port ? 798 : by;
+  const fanRight = port ? dividerX - 24 : paneRight;
+  const fanBottom = port ? stageBottom : splitY;
+
+  function vectorPlane() {
+    const appear = rise(15.38, 15.58);
+    if (appear <= 0) return "";
+
+    const old = localOpacity;
+    const tile = rise(16.18, 16.42);
+    const expandA = rise(16.10, 16.50);
+    const gy = mix(vectorHeadingY, fanHeadingY, expandA);
+    const right = mix(paneRight, fanRight, expandA);
+    const cx = (paneLeft + right) / 2;
+    const angF = 19 * Math.PI / 180;
+    const angA = angF - (0.36 + 0.40 * model.theta);
+    const lenF = port ? 200 : 244;
+    const lenA = (port ? 130 : 154) * model.responseNorm / data.maxResponseNorm;
+    const activeLenA = mix(lenA, port ? 178 : 190, expandA);
+    const fanLength = 154;
+    const fanEnd = -68 * Math.PI / 180;
+
+    // Center the visible span from O to the scene caption. In the matrix view
+    // center the ink from the top of italic f to the last faint arrowhead.
+    const labelSize = 14.8;
+    const sceneReach = lenF * Math.cos(angF) + 35 + textWidth("Static scene", labelSize);
+    const ox = cx - (sceneReach - 26) / 2;
+    const topReach = lenF * Math.sin(angF) + 14;
+    const bottomReach = -fanLength * Math.sin(fanEnd);
+    const vectorOrigin = vectorHeadingY + ruleY + 30 + topReach;
+    const fanOrigin = (fanHeadingY + ruleY + fanBottom + topReach - bottomReach) / 2;
+    const oy = mix(vectorOrigin, fanOrigin, expandA);
+    const fx = ox + lenF * Math.cos(angF);
+    const fy = oy - lenF * Math.sin(angF);
+    const ax = ox + activeLenA * Math.cos(angA);
+    const ay = oy - activeLenA * Math.sin(angA);
+    const sceneGrow = rise(15.44, 15.66);
+    const respGrow = rise(15.54, 15.76);
+
+    let heading = visible(headingWithCm(cx, gy + 20, "INNER PRODUCT IN"), old);
+    heading += visible(headingWithCm(cx, gy + 20, "PIXEL RESPONSES IN"), tile);
+    heading += line(paneLeft, gy + ruleY, right, gy + ruleY, muted, 0.8, 0.28);
+
+    // Eleven faint rays on each side of A_i leave an open angle around the
+    // selected ray without dropping a different number of arrows for each pixel.
+    let body = "";
+    if (t > 16.30) {
+      const fanStart = 4 * Math.PI / 180;
+      const gap = 0.095;
+      for (let j = 0; j < 22; ++j) {
+        const u = j / 21;
+        const ang = j < 11
+          ? mix(fanStart, angA + gap, j / 10)
+          : mix(angA - gap, fanEnd, (j - 11) / 10);
+        const sp = rise(16.30 + 0.14 * u, 16.66 + 0.16 * u);
+        const l = fanLength * sp;
+        if (l > 12) {
+          body += arrow(
+            ox, oy,
+            ox + l * Math.cos(ang),
+            oy - l * Math.sin(ang),
+            violet, j % 3 === 0 ? 1.30 : 0.88,
+            4.1, (j % 3 === 0 ? 0.36 : 0.20) * sp
+          );
+        }
+      }
+    }
+
+    // Upper ray: static scene vector f (sky blue)
+    if (sceneGrow > 0) {
+      const ex = mix(ox, fx, sceneGrow);
+      const ey = mix(oy, fy, sceneGrow);
+      if (Math.hypot(ex - ox, ey - oy) > 8) {
+        body += line(ox, oy, ex, ey, blue, 8, 0.055);
+        body += arrow(ox, oy, ex, ey, blue, 3.05, 8.6, sceneGrow);
+      }
+      let fLab = equation(fx + 12, fy - 2, ["vecF"], 0.90, 40, "start");
+      fLab += words(fx + 35, fy + 4, "Static scene", right - fx - 42, labelSize, blue, "start");
+      body += visible(fLab, rise(15.60, 15.74));
+    }
+
+    // The selected pixel keeps the same violet label throughout the expansion.
+    if (respGrow > 0) {
+      const ex = mix(ox, ax, respGrow);
+      const ey = mix(oy, ay, respGrow);
+      if (Math.hypot(ex - ox, ey - oy) > 8) {
+        body += line(ox, oy, ex, ey, violet, 8, 0.06);
+        body += arrow(ox, oy, ex, ey, violet, 3.05, 8.6, respGrow);
+      }
+      let aLab = equation(ax + 12, ay + 1, ["vecAi"], 0.88, 52, "start");
+      aLab += words(ax + 45, ay + 6, "Pixel response", right - ax - 52, labelSize, violet, "start");
+      body += visible(aLab, rise(15.66, 15.80));
+    }
+
+    // Subtle coupling arc between upper f and lower A_i on Step 17
+    const showArc = rise(15.70, 15.86) * old;
+    if (showArc > 0) {
+      const r = port ? 36 : 44;
+      const sx = ox + r * Math.cos(angF);
+      const sy = oy - r * Math.sin(angF);
+      const ex = ox + r * Math.cos(angA);
+      const ey = oy - r * Math.sin(angA);
+      body += path(
+        "M " + num(sx) + " " + num(sy)
+        + " A " + r + " " + r + " 0 0 1 " + num(ex) + " " + num(ey),
+        gold, 1.50, 0.84 * showArc
+      );
+    }
+
+    body += dot(ox, oy, 6.0, "#090d1a");
+    body += dot(ox, oy, 3.8, white);
+    body += serif(ox - 19, oy + 6, "O", 18.5, muted);
+
+    return visible(heading + groupId("s17Vectors", body), appear);
+  }
+
+  const s17DstX = cardLeft + panelSide / 2;
+  const s17DstY = observedTop + panelSide / 2;
+  const s18DstX = bx18 + panelSide / 2;
+  const s18DstY = by + mid18;
+
+  function mountSharedPlaneStamp() {
+    const srcX = plan.cols[2];
+    const srcY = plan.rows[3];
+    const srcS = plan.size;
+    const left0 = srcX - srcS / 2;
+    const top0 = srcY - srcS / 2;
+    const lblScale = port ? 0.66 : 0.54;
+    const [capRX, capRY] = cornerXY(left0, top0, port ? 9.2 : 7.5, port ? 6.4 : 5.2, "ri", lblScale);
+
+    const savedSerial = serial;
+    serial = 9500;
+    let stamp = detail(2, 3, srcX, srcY, srcS, "p3_2_s17");
+    stamp += crop(dot(left0 + (port ? 17 : 14), top0 + (port ? 18 : 15), port ? 24 : 20, "url(#quietGrid)", 0.82), left0, top0, srcS, srcS);
+    stamp += bar("p3_2_s17bar", left0 + 10, top0 + srcS - 9, plan.scaleLength);
+    stamp += groupId("s17CapRi", inkLabel("p3_2_s17capRi", equation(capRX, capRY, ["ri"], lblScale, 96, "start")));
+    stamp += groupId(
+      "s17CapR",
+      inkLabel("p3_2_s17capR", move(serif(0, 11, "R", 34, white, "start"), capRX, capRY, lblScale))
+    );
+    stamp += rect(left0, top0, srcS, srcS, "none", "#b3c8e2", 1.12, 0.54, 1.2);
+    serial = savedSerial;
+
+    const p16to17 = rise(15.00, 15.38);
+    const x17 = mix(srcX, s17DstX, p16to17);
+    const y17 = mix(srcY, s17DstY, p16to17);
+    // Move left before lifting the stamp, clear of the fading expectation
+    // and the vector origin as the portrait diagram moves into its quadrant.
+    const across = port ? rise(16.00, 16.30) : rise(16.02, 16.36);
+    const lift = rise(16.06, 16.36);
+    const curX = mix(x17, s18DstX, across);
+    const curY = mix(y17, s18DstY, lift);
+    const position = "translate(" + num(curX) + " " + num(curY) + ")";
+    const zoom = mix(srcS, panelSide, p16to17) / srcS;
+
+    layers.s17SharedObs = stamp;
+    opacity.s17SharedObs = 1;
+    opacity.s17CapRi = 1 - rise(15.06, 15.28);
+    opacity.s17CapR = rise(15.16, 15.40);
+    transforms.s17SharedObs = position + " scale(" + zoom + ") "
+      + "translate(" + num(-srcX) + " " + num(-srcY) + ")";
+
+    // Only transforms and opacities change while the stamp travels. The ring
+    // stays on the pixel, including during the change from white to violet.
+    layers.s17Overlay = groupId("s17Ring", ring(0, 0, 6.5, white, 1.35, 0.95))
+      + groupId("s18Ring", ring(0, 0, 6.5, violet, 1.35, 0.95))
+      + groupId("s17PlaneCaption", words(
+        0, panelSide / 2 + captionOffset, "Shared plane Ω", 150, 13.5, muted
+      ));
+    transforms.s17Overlay = position;
+    opacity.s17Overlay = rise(15.72, 15.90);
+    opacity.s17Ring = 1 - lift;
+    opacity.s18Ring = lift;
+    opacity.s17PlaneCaption = 1 - rise(16.00, 16.08) + rise(16.30, 16.46);
+  }
+
+  mountSharedPlaneStamp();
+
+  function readoutCard(left, top, height, tokens, value, color) {
+    const width = cardRight - left;
+    const cx = left + width / 2;
+    const formulaHeight = height - valueHeight;
+    const rule = top + formulaHeight;
+    // Anchor the number and smaller mono unit together as one SVG text run.
+    const amount = six(value)
+      + '<tspan class="mono" font-size="16" fill="' + muted + '" dx="3" dy="-3"> MJy/sr</tspan>';
+    return rect(left, top, width, height, "#10182b", "#587396", 1.08, 0.90, 8)
+      + equation(cx, top + formulaHeight / 2, tokens, equationScale)
+      + line(left + 18, rule, cardRight - 18, rule, "#4b6282", 0.8, 0.38)
+      + serif(cx, rule + valueHeight / 2 + 10, amount, 32, color, "middle", false);
+  }
+
+  function sharedObservedClosure() {
+    const show = rise(15.72, 15.88) * localOpacity;
+    if (show <= 0) return "";
+
+    const product = ["langle", "vecAi", ",", "vecF", "rangle"];
+    const expectation = readoutCard(
+      cardLeft, expectationTop, expectationHeight,
+      ["E", "=", ...product, "=", "sum", "A", "fi"], px.value, gold
+    );
+    const observed = readoutCard(
+      observedLeft, observedTop, panelSide,
+      ["ri", "=", ...product, "+", "ep"], px.obs, white
+    );
+
+    // Both arrowheads stop in the open gaps outside the frames.
+    const x = (observedLeft + cardRight) / 2;
+    const y = (expectationBottom + observedTop) / 2;
+    const [plus, stroke] = operatorShapes["+"];
+    const noise = line(x, expectationBottom + 1, x, y - 14, muted, 1.2)
+      + ring(x, y, 13.5, muted, 1)
+      + move(path(plus, white, stroke), x, y)
+      + equation(x + 31, y, ["ep"], equationScale)
+      + arrow(x, y + 14, x, observedTop - 5, muted, 1.2, 5.2);
+    const bridge = arrow(cardLeft + panelSide + 10, s17DstY, observedLeft - 10, s17DstY,
+      muted, 1.35, 5.5);
+    return visible(groupId("s17Expectation", expectation), show)
+      + visible(groupId("s17Observed", observed) + groupId("s17Noise", noise),
+        rise(15.76, 15.94) * localOpacity)
+      + visible(groupId("s17Bridge", bridge), rise(15.76, 15.94) * (1 - rise(16.00, 16.06)));
+  }
+
+  // Step 18 ("18: MATRIX"): One exposure on Shared Plane Omega -> A f + epsilon = R in C^M
+  function band(x, y, width, height, c, angle, a, partitions = 22) {
+    if (a <= 0 || width < 0.5 || height < 0.5) return "";
+    const left = -width / 2;
+    const top = -height / 2;
+    let body = rect(left, top, width, height, c, c, 0.95, 0.20, Math.min(3, height / 4));
+    body += line(left + 1.5, 0, -left - 1.5, 0, c, 1.2, 0.63);
+    if (width > 40) {
+      for (let j = 1; j < partitions; ++j) {
+        const xx = left + width * j / partitions;
+        body += line(xx, top + 2, xx, -top - 2, c, 0.82, j % 3 === 0 ? 0.47 : 0.27);
+      }
+    }
+    return grp(body, a, "translate(" + num(x) + " " + num(y) + ") rotate(" + num(angle) + ")");
+  }
+
+  function tileDiagram() {
+    const simplify = 1 - localOpacity;
+    if (simplify <= 0) return "";
+
+    const travel = rise(16.04, 16.34);
+    const rotate = rise(16.22, 16.44);
+    const title = rise(16.10, 16.30);
+    const omegaLink = rise(16.36, 16.50);
+    const singleRow = rise(16.32, 16.44);
+    const firstResult = rise(16.34, 16.44) * (1 - rise(16.48, 16.55));
+    const system = rise(16.54, 16.68);
+    const spread = rise(16.46, 16.86);
+    const dimensions = rise(16.72, 16.90);
+    const outerRows = rise(16.82, 16.96);
+
+    const mid = mid18;
+    const leftA = 144;
+    const rightA = 354;
+    const leftF = 392;
+    const rightF = 446;
+    const leftNoise = 496;
+    const rightNoise = 576;
+    const leftR = 624;
+    const rightR = 704;
+
+    const aCenter = (leftA + rightA) / 2;
+    const fCenter = (leftF + rightF) / 2;
+    const noiseCenter = (leftNoise + rightNoise) / 2;
+    const rCenter = (leftR + rightR) / 2;
+
+    const shift17 = bx - bx18;
+    let body = "";
+
+    if (title > 0) {
+      let h = cap(0, 20, "ONE EXPOSURE", 260, muted, "start");
+      h += numberText(bw18, 20, "L = " + side + "  ·  M = " + comma(tileM), 340, 14.5, blue, "end");
+      h += line(0, ruleY, bw18, ruleY, muted, 0.8, 0.28);
+      body += visible(h, title);
+    }
+
+    if (omegaLink > 0) {
+      body += groupId("s18Bridge", arrow(
+        panelSide + 9, mid, leftA - 9, mid, violet, 1.45, 5.2, 0.9 * omegaLink
+      ));
+    }
+
+    // Subtle color-consistent row-i guides (violet for A_i, slate for epsilon_i, silver-white for R_i)
+    if (singleRow > 0) {
+      let accents = rect(leftA + 6, mid - 22, rightA - leftA - 12, 44, violet, "none", 0, 0.085, 5);
+      accents += line(leftA + 9, mid + 22, rightA - 9, mid + 22, violet, 1, 0.42);
+      body += visible(accents, singleRow);
+    }
+
+    if (system > 0) {
+      let accents = rect(leftNoise + 6, mid - 22, rightNoise - leftNoise - 12, 44, "#8da2c0", "none", 0, 0.08, 5);
+      accents += line(leftNoise + 9, mid + 22, rightNoise - 9, mid + 22, muted, 1, 0.38);
+      accents += rect(leftR + 6, mid - 22, rightR - leftR - 12, 44, white, "none", 0, 0.065, 5);
+      accents += line(leftR + 9, mid + 22, rightR - 9, mid + 22, white, 1, 0.38);
+      body += visible(accents, system);
+    }
+
+    // Smooth morph from Step 17's horizontal strips into column f (blue) and row A_i (ALWAYS violet!)
+    const stripMid = shift17 + (xLeft + xRight) / 2;
+    const sceneX = mix(stripMid, fCenter, travel);
+    const sceneY = mix(mix(rowY[0], mid - 190, travel), mid, rotate);
+    const sceneWidth = mix(stripSpan, 256, travel);
+    const sceneHeight = mix(44, 21, travel);
+    body += band(sceneX, sceneY, sceneWidth, sceneHeight, blue, 90 * rotate, simplify, 33);
+
+    const rowX = mix(stripMid, 270, travel);
+    const rowCenter = mix(rowY[1], mid, travel);
+    const rowWidth = mix(stripSpan, 130, travel);
+    const rowHeight = mix(44, 16, travel);
+    body += band(rowX, rowCenter, rowWidth, rowHeight, violet, 0, simplify, 18);
+
+    const productGone = 1 - rise(16.26, 16.34);
+    if (productGone > 0) {
+      const x = mix(stripMid, rCenter, travel);
+      const y = mix(rowY[2], mid, travel);
+      body += band(x, y, mix(stripSpan, 11, travel), mix(44, 11, travel), gold, 0, simplify * productGone, 18);
+    }
+
+    const sceneFrame = rise(16.42, 16.52);
+    if (sceneFrame > 0) {
+      let frame = bracket(leftF, rightF, mid - 148, mid + 148, blue, 1.55, 8);
+      frame += equation(fCenter, mid - 186, ["vecF"], 0.84, 54);
+      body += visible(frame, sceneFrame);
+    }
+
+    const reach = 32 + 116 * spread;
+    if (singleRow > 0) {
+      let central = bracket(leftA, rightA, mid - reach, mid + reach, violet, 1.5, 10);
+      central += indexed(176, mid, "A", "i", violet);
+      central += dot((rightA + leftF) / 2, mid, 2.6, white, 0.9);
+      body += visible(central, singleRow);
+    }
+
+    if (firstResult > 0) {
+      let result = equation(noiseCenter, mid, ["="], 0.76, 32);
+      result += equation(rCenter, mid, ["E"], 0.75, 76);
+      body += visible(result, firstResult);
+    }
+
+    if (system > 0) {
+      let symbols = "";
+      symbols += bracket(leftNoise, rightNoise, mid - reach, mid + reach, muted, 1.4, 9);
+      symbols += bracket(leftR, rightR, mid - reach, mid + reach, white, 1.4, 9);
+      symbols += equation((rightF + leftNoise) / 2, mid, ["+"], 0.74, 25);
+      symbols += equation((rightNoise + leftR) / 2, mid, ["="], 0.74, 23);
+      symbols += indexed(noiseCenter, mid, "ε", "i", noiseInk);
+      symbols += indexed(rCenter, mid, "R", "i", white);
+      body += visible(symbols, system);
+    }
+
+    if (spread > 0) {
+      for (const sign of [-1, 1]) {
+        for (let j = 0; j < 5; ++j) {
+          const offset = 41 + j * 9.5;
+          const y = mid + sign * offset;
+          const a = step(offset + 3, offset + 17, reach);
+          if (a > 0) {
+            body += line(208, y, 336, y, violet, 2.1, a * 0.38);
+          }
+        }
+        const dots = step(84, 108, reach);
+        if (dots > 0) {
+          body += visible(threeDots(176, mid + sign * 60, violet, true, 1.5, 6.8), dots);
+          body += visible(threeDots(noiseCenter, mid + sign * 60, muted, true, 1.5, 6.8), dots * system);
+          body += visible(threeDots(rCenter, mid + sign * 60, white, true, 1.5, 6.8), dots * system);
+        }
+      }
+    }
+
+    if (outerRows > 0) {
+      let rows = "";
+      for (const sign of [-1, 1]) {
+        const y = mid + sign * 112;
+        const sub = sign < 0 ? "1" : "N";
+        rows += indexed(176, y, "A", sub, violet);
+        rows += band(270, y, 130, 16, violet, 0, 0.70, 18);
+        rows += indexed(noiseCenter, y, "ε", sub, muted);
+        rows += indexed(rCenter, y, "R", sub, white);
+      }
+      body += visible(rows, outerRows);
+    }
+
+    const matrixTitles = rise(16.64, 16.80);
+    if (matrixTitles > 0) {
+      let names = equation(aCenter, mid - 186, ["matA"], 0.87, 80);
+      names += equation(noiseCenter, mid - 186, ["vecEp"], 0.84, 70);
+      names += equation(rCenter, mid - 186, ["vecR"], 0.84, 70);
+      body += visible(names, matrixTitles);
+    }
+
+    if (dimensions > 0) {
+      let dims = "";
+      const dimY = mid + 186;
+      const roleY = mid + 214;
+      const subNoteY = mid + 258;
+      dims += numberText(aCenter, dimY, comma(tileN) + " × M", 200, 14.2, violet);
+      dims += numberText(fCenter, dimY, "M × 1", 92, 14.2, blue);
+      dims += numberText(noiseCenter, dimY, comma(tileN) + " × 1", 112, 13.6, muted);
+      dims += numberText(rCenter, dimY, comma(tileN) + " × 1", 112, 13.6, white);
+
+      dims += cap(aCenter, roleY, "RESPONSE ROWS", 200, violet);
+      dims += cap(fCenter, roleY, "STATIC SCENE", 106, blue);
+      dims += cap(noiseCenter, roleY, "NOISE", 92, muted);
+      dims += cap(rCenter, roleY, "DATA", 90, white);
+
+      // Subordinate footnote explaining N = 512 x 512 = 262,144 (demoted from headline!)
+      const matrixSpanMid = (leftA + rightR) / 2;
+      dims += numberText(
+        matrixSpanMid, subNoteY,
+        "N = 512 × 512 = " + comma(tileN) + " native pixels",
+        rightR - leftA, 13.4, muted
+      );
+      body += visible(dims, dimensions);
+    }
+
+    return placed(body, bx18, by);
+  }
+
+  function forwardInverse() {
+    const a = rise(16.62, 16.90);
+    if (a <= 0) return "";
+
+    const forward = ["vecF", "maps", "vecR", "=", "matA", "vecF", "+", "vecEp"];
+    const inverseParts = [
+      { text: "Noisy observed " },
+      { text: "R", math: true, color: white, pad: 3, dx: 0.5 },
+      { text: " constrains static scene " },
+      { text: "f", math: true, color: blue, pad: 3, dx: 1.0 }
+    ];
+
+    const left = port ? dividerX + 24 : paneLeft;
+    const width = paneRight - left;
+    const cx = (left + paneRight) / 2;
+    const middle = (splitY + (port ? 26 : 0) + stageBottom) / 2;
+    const offset = port ? 104 : (stageBottom - splitY) / 4;
+    const inset = port ? 14 : 46;
+    let body = "";
+    if (!port) body += line(left, splitY, paneRight, splitY, muted, 0.85, 0.26);
+    body += cap(cx, middle - offset - 22, "FORWARD MODEL", width - 20, blue);
+    body += equation(cx, middle - offset + 26, forward, port ? 0.78 : 0.82, width - 20);
+    body += line(left + inset, middle, paneRight - inset, middle, muted, 0.85, 0.25);
+    body += cap(cx, middle + offset - 22, "INVERSE PROBLEM", width - 20, violet);
+    body += mixedMathProse(cx, middle + offset + 26, inverseParts, width - 12, port ? 16.8 : 18);
+
+    return visible(body, a);
+  }
+
+  function separators() {
+    const a = port ? rise(16.32, 16.50) : rise(15.36, 15.56);
+    if (a <= 0) return "";
+    let body = "";
+    if (port) {
+      body += line(paneLeft, splitY, paneRight, splitY, muted, 0.9, 0.27);
+      body += line(dividerX, splitY + 26, dividerX, stageBottom, muted, 0.9, 0.25);
+    } else {
+      body += line(dividerX, by + 4, dividerX, stageBottom, muted, 0.9, 0.27);
+    }
+    return visible(body, a);
+  }
+
+  let field = "";
+  field += separators();
+  field += localBoard();
+  field += tileDiagram();
+  field += vectorPlane();
+  field += sharedObservedClosure();
+  field += forwardInverse();
+
+  layers.seriesLaw = "";
+  opacity.seriesLaw = 0;
+
+  const full = t > 16;
+  const checks = data.checks;
+  trace.vectorSystem = {
+    step: full ? 18 : 17,
+    domain: "C^M",
+    L: full ? side : L,
+    M: full ? tileM : M,
+    N: full ? tileN : 1,
+    pixelIndex: idx,
+    pixelX: px.x,
+    pixelY: px.y,
+    selected: model.check,
+    checks,
+    allFiveVerified: checks.length === 5 && checks.every(v => v.ok),
+    maxNumericalError: Math.max(...checks.map(v => v.maxError))
+  };
+
+  return field;
+}
+
 
 function teachingNote(j){
  const distance=hypot(P.offset,cutY-P.y);
@@ -2665,6 +3743,8 @@ function teachingNote(j){
   '',
   '',
   'Summing Aᵢα f^α over the M = 10,845 retained modes gives pixel i’s noiseless sky expectation 𝔼[Rᵢ].',
+  '',
+  '',
   ''
  ][j-1]
 }
@@ -2725,7 +3805,7 @@ function controls(){
  let out='';
  for(const [id,name,start,w,paused,off] of [
   ['back','Prev',0,74,false,t===0],
-  ['forward','Next',81,86,playing&&!through,t===duration&&!playing],
+  ['forward','Next',81,86,false,t===duration&&!playing],
   ['play',parts[playIndex()][3],174,94,playing&&through&&!fullRun,false],
   ['playall',t===duration?'Replay':'Play All',275,104,playing&&fullRun,false]
  ]){
@@ -2751,7 +3831,7 @@ function controls(){
 // Anchor both inverse bridge segments at their exact start times. A round
 // trip through either chapter stop must select the next play target.
 function track(){
- const left=port?28:454,right=W-(port?28:26),bridge=port?16:24;
+ const left=port?34:454,right=W-(port?36:38),bridge=port?16:24;
  const gap=(right-left-2*bridge)/duration;
  const at=u=>left+gap*u+clamp(u-4)*bridge+clamp(u-8)*bridge;
  const time=x=>x<at(4)?(x-left)/gap:
@@ -2820,13 +3900,13 @@ function footer(){
  const {left,right,gap,at}=track();
  const y=port?1364:880,cy=port?1392:904,r=port?14.5:12.5,marker=at(t);
  // Wait for the single-line landscape caption before clearing the Observed row.
- const noteY=port?1292:807+14*step(cues.at(-1),14.6,t);
+ const noteY=port?1292:807+14*step(14.375,14.6,t)*(1-step(15.06,15.22,t));
  stepNote=t>=8.13&&t<=8.17?'':teachingNote(current());
  const fade=step(0,.055,min(...cues.map(c=>abs(t-c))));
  const noteSize=port?16.6:current()===16?16.5:current()>=10?17:18;
  const lines=stepNote.split('\n');
  layers.note=!stepNote||t>=4.13&&t<=4.17?'':lines.map((line,i)=>noteLine(line,noteY+22*(i-(lines.length-1)/2)-(current()>=10&&current()<=15&&i===0?5:0),noteSize)).join('');
- opacity.note=t>4&&t<4.44?curtain():t>8&&t<8.40?chapterCut():t>9.05&&t<9.32?1-step(9.08,9.28,t):t>=13.16&&t<13.44?step(13.28,13.42,t):t>14&&t<14.38?1-step(14.00,14.14,t):t>=6&&t<=15?fade:.055+.945*fade;
+ opacity.note=t>4&&t<4.44?curtain():t>8&&t<8.40?chapterCut():t>9.05&&t<9.32?1-step(9.08,9.28,t):t>=13.16&&t<13.44?step(13.28,13.42,t):t>14&&t<14.38?1-step(14.00,14.14,t):t>=6&&t<=duration?fade:.055+.945*fade;
  let progress='';
  for(const [start,end] of parts)if(t>start)progress+=line(at(start),y,at(min(t,end)),y,'#b6d4ed',2.6);
  layers.cursor=progress+dot(marker,y,9,'#a6d8ff',.18)+dot(marker,y,5.6,silver,1,ink,1.45);
@@ -2855,7 +3935,7 @@ function footer(){
   const id='s'+(i+1);
   out+=dot(x,y,3.5,col,1,ink,1.1);
   out+=dot(x,cy,r,active?col:'#0c1221',1,col,1.18)+mono(x,cy+(port?5.5:4.8),i+1,port?16.5:14,active?ink:seen?white:muted);
-  out+=groupId('railLabel'+(i+1),label(x,cy+(port?31:26.5),stepNames[i].toUpperCase(),active?white:muted,'middle',port?8.5:9.1,.15));
+  out+=groupId('railLabel'+(i+1),label(x,cy+(port?31:26.5),stepNames[i].toUpperCase(),active?white:muted,'middle',port?7.3:8.1,.08));
   buttons[id]=[x-gap*.48,cy-r-1,gap*.96,r+(port?39:35)];
   $(id).setAttribute('aria-current',active?'step':'false')
  }
@@ -2865,26 +3945,27 @@ function footer(){
 // Keep stable math, captions and controls in place while their neighbours
 // animate. Slots have a fixed painter's order in both orientations.
 const sceneSlots=['matrix','field','seriesLabels','seriesLaw','analysisCard','departing','elementKey','tally','returning','closing','arrival','inset','law',
-                  'diagramBase','diagramPanels','diagramMotion','diagramEnd'];
+                  'diagramBase','diagramPanels','diagramMotion','diagramEnd','s17Disk0','s17Disk1','s17Disk2','s17SharedObs','s17Overlay'];
 const navSlots=['note','chapters','cursor'];
 const slots=[...sceneSlots,'header',...navSlots],last={};
 const placeholders=names=>names.map(n=>groupId(n,'')).join('');
 art.innerHTML=groupId('sceneArt',placeholders(sceneSlots))+groupId('header','')+
  groupId('navigation',placeholders(navSlots));
-let layers,opacity;
+let layers,opacity,transforms;
 function render(){
- layers={};opacity={};
+ layers={};opacity={};transforms={};
  serial=0;trace={};hits=[];diskHit=null;diskHits=[];kept=M;overview=null;readout=P.value;
  clearBench();
  clearRelief();
  const main=t<=2?opening():t<=4?integration():t<=5?transport():t<=8?unfold():t<=11?optical():
-            t<=12?parallel(13):t<=13?parallel(14):t<=14?sumView():summary();
+            t<=12?parallel(13):t<=13?parallel(14):t<=14?sumView():t<=15?summary():((t<15.22?summary(1-step(15.00,15.20,t),true):'')+vectorMatrixView());
  layers.field=main;layers.header=top();layers.chapters=footer();
  for(const name of slots){
   const html=layers[name]||'';
   if(last[name]!==html)$(name).innerHTML=last[name]=html
  }
- for(const [name,a] of Object.entries(opacity))$(name).setAttribute('opacity',num(a));
+ for(const [name,a] of Object.entries(opacity)){const el=$(name);if(el)el.setAttribute('opacity',num(a))}
+ for(const [name,tr] of Object.entries(transforms)){const el=$(name);if(el)el.setAttribute('transform',tr)}
  rail.value=String(t);
  rail.setAttribute('aria-valuetext','Step '+current()+' of '+(duration+1)+', '+stepTitles[current()-1]);
  // Button bounds only change when the stage is resized or the header
@@ -3209,6 +4290,12 @@ const AUDIO_CUES=(()=>{
   for(const [j,[f0,p,lvl]] of chord.entries())
    chime(f0,{dur:1.65-.08*j,amp:lvl,pan:p,atk:.03+.010*j,delay:.026*j})
  });
+ // 16 -> 17: Fourier disks unroll into complex vectors & inner product
+ add(15.04,()=>{chime(220,{dur:.80,amp:.034,pan:-.22});chime(329.63,{dur:.76,amp:.030,pan:.22,delay:.04})});
+ add(15.54,()=>{chime(293.66,{dur:.72,amp:.032,pan:-.15});chime(440,{dur:.68,amp:.028,pan:.15,delay:.04})});
+ // 17 -> 18: 1 pixel expands to 262,144-pixel exposure matrix system
+ add(16.04,()=>{chime(246.94,{dur:.78,amp:.033,pan:-.18});chime(369.99,{dur:.74,amp:.030,pan:.18,delay:.04})});
+ add(16.70,()=>{for(const [j,f0] of [220,293.66,369.99,440,554.37,587.33].entries())chime(f0,{dur:1.3-.08*j,amp:.036-.003*j,delay:.024*j,wet:.46})});
  return list.sort((a,b)=>a[0]-b[0])
 })();
 function updateAudio(prevT,nextT){
@@ -3220,23 +4307,25 @@ function updateAudio(prevT,nextT){
   for(const [at,fn] of AUDIO_CUES)if(at>prevT&&at<=nextT)fn()
  }else if(hi-lo<.18){
   // Subtle reverse cue when stepping backward cleanly.
-  for(const c of [1,2,3,4,5,6,7,8,9,10,11,12,13,14])if(c<prevT&&c>=nextT)uiTick(493.88)
+  for(const c of [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16])if(c<prevT&&c>=nextT)uiTick(493.88)
  }
 }
 
 // A single clock, with seconds per interval chosen for each demonstration.
 // Carry any excess frame time across checkpoints during uninterrupted playback.
-const seconds=[2.45,5,4.1,3.2,5.5,3.4,4.6,6.4,3.6,4.2,4.8,4.4,3.8,4.2,2.4];
+const seconds=[2.45,5,4.1,3.2,5.5,3.4,4.6,6.4,3.6,4.2,4.8,4.4,3.8,4.2,2.4,3.0,3.1];
+let playStartedAt=0,autoStarted=false;
 function stop(){
  if(autoTimer){clearTimeout(autoTimer);autoTimer=0}
  cancelAnimationFrame(frameId);
- playing=false;through=false;fullRun=false;stamp=null;playTarget=null
+ playing=false;through=false;fullRun=false;autoStarted=false;stamp=null;playTarget=null
 }
 function pause(){hushVoices();stop();render();return state()}
 function frame(ts){
  if(!playing)return;
- let dt=stamp===null?0:max(0,(ts-stamp)/1000);
+ let dt=stamp===null?0:clamp((ts-stamp)/1000,0,.12);
  stamp=ts;
+ if(t>3.2&&!globe)ensureGlobe();
  const prevT=t;
  while(dt>0&&t!==playTarget){
   const dir=Math.sign(playTarget-t),i=dir>0?floor(t):Math.ceil(t)-1;
@@ -3249,11 +4338,12 @@ function frame(ts){
  render();
  if(playing)frameId=requestAnimationFrame(frame)
 }
-function playTo(target,all=false,full=false){
+function playTo(target,all=false,full=false,isAuto=false){
  stop();
  if(t!==target){
   const ready=ensureAudio();
-  playTarget=target;playing=true;through=all;fullRun=full;
+  playTarget=target;playing=true;through=all;fullRun=full;autoStarted=isAuto;
+  playStartedAt=stamp=performance.now();
   if(ready&&t===0&&target>0){
    chime(293.66,{dur:.64,amp:.032,pan:-.14,atk:.016,wet:.38});
    chime(440.00,{dur:.60,amp:.026,pan:.14,atk:.020,delay:.04,wet:.42})
@@ -3263,10 +4353,33 @@ function playTo(target,all=false,full=false){
  }
  render();return state()
 }
-function playStep(){return playTo(min(duration,floor(t)+1))}
-function prevStep(){return playTo(max(0,Math.ceil(t)-1))}
-function playAll(){if(t===duration)t=0;return playTo(duration,true,true)}
-function playPart(){if(t===duration)t=parts[2][0];return playTo(parts[playIndex()][1],true,false)}
+function playStep(){
+ ensureAudio();
+ const now=performance.now();
+ if(playing){
+  // If silent autoplay just started near Step 1, smoothly narrow to Step 1->2 instead of stalling or skipping
+  if(autoStarted&&t<.35){through=false;fullRun=false;autoStarted=false;playTarget=1;playStartedAt=now;render();return state()}
+  // Ignore accidental <130 ms mouse bounce; otherwise complete current step immediately so repeated clicks step briskly!
+  if(now-playStartedAt<130)return state();
+  const nextEdge=min(duration,playTarget!==null&&playTarget>t?floor(t)+1:round(t)+1);
+  hushVoices();uiTick(659.26,.08);
+  return setTime(nextEdge)
+ }
+ const base=abs(t-round(t))<.02?round(t):floor(t);
+ return playTo(min(duration,base+1))
+}
+function prevStep(){
+ ensureAudio();
+ if(playing&&performance.now()-playStartedAt>=130){
+  const prevEdge=max(0,Math.ceil(t)-1);
+  hushVoices();uiTick(523.25,-.12);
+  return setTime(prevEdge)
+ }
+ const base=abs(t-round(t))<.02?round(t):Math.ceil(t);
+ return playTo(max(0,base-1))
+}
+function playAll(isAuto=false){if(t===duration)t=0;return playTo(duration,true,true,isAuto)}
+function playPart(isAuto=false){if(t===duration)t=parts[2][0];return playTo(parts[playIndex()][1],true,false,isAuto)}
 function setTime(v){
  if(!Number.isFinite(+v))return state();
  stop();t=clamp(+v,0,duration);render();return state()
@@ -3294,7 +4407,7 @@ function point(e,click){
  const b=svg.getBoundingClientRect(),x=(e.clientX-b.left)*W/b.width,y=(e.clientY-b.top)*H/b.height;
  for(const [left,top,w,h,target] of hits){
   if(x>=left&&x<=left+w&&y>=top&&y<=top+h){
-   if(click){uiTick(659.26);setStep(target)}
+   if(click){uiTick(659.26);typeof target==='function'?target():setStep(target)}
    return true
   }
  }
@@ -3309,11 +4422,24 @@ function point(e,click){
 }
 svg.addEventListener('click',e=>point(e,true));
 svg.addEventListener('pointermove',e=>svg.style.cursor=point(e,false)?'pointer':'default');
-const primary=()=>{ensureAudio();return playing?pause():playStep()};
-$('forward').addEventListener('click',primary);
-$('back').addEventListener('click',()=>{ensureAudio();prevStep()});
-$('play').addEventListener('click',()=>{ensureAudio();return playing&&through&&!fullRun?pause():playPart()});
-$('playall').addEventListener('click',()=>{ensureAudio();return playing&&fullRun?pause():playAll()});
+$('forward').addEventListener('click',()=>playStep());
+$('back').addEventListener('click',()=>prevStep());
+$('play').addEventListener('click',()=>{
+ ensureAudio();
+ if(playing&&through&&!fullRun){
+  if(autoStarted&&t<.35){autoStarted=false;return state()}
+  return pause()
+ }
+ return playPart()
+});
+$('playall').addEventListener('click',()=>{
+ ensureAudio();
+ if(playing&&fullRun){
+  if(autoStarted&&t<.35){autoStarted=false;return state()}
+  return pause()
+ }
+ return playAll()
+});
 $('sound').addEventListener('click',toggleSound);
 for(let n=1;n<=duration+1;n++)$('s'+n).addEventListener('click',()=>{
  ensureAudio();
@@ -3352,15 +4478,20 @@ window.addEventListener('keydown',e=>{
   if(!e.repeat){ensureAudio();(playing&&fullRun?pause:playAll)()}
   return
  }
- if(e.code==='Space'||e.key===' '||e.key==='ArrowRight'||e.key==='ArrowLeft'){
+ if(e.code==='Space'||e.key===' '){
   e.preventDefault();
-  if(!e.repeat){ensureAudio();(e.key==='ArrowLeft'?prevStep:primary)()}
+  if(!e.repeat){ensureAudio();(playing?pause:playStep)()}
+  return
+ }
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+  e.preventDefault();
+  if(!e.repeat)(e.key==='ArrowLeft'?prevStep:playStep)()
  }
 });
 window.addEventListener('resize',resize);
 document.addEventListener('visibilitychange',()=>{stamp=null;if(document.hidden)hushVoices()});
 window.__fig1=Object.freeze({duration,stepCount:duration+1,setTime,setPixel,setMode,setSound,toggleSound,unlockAudio,getState:state,setStep,playStep,nextStep:playStep,prevStep,playAll,playPart,pause});
-installResources();resize();preloadBench();
+installResources();resize();
 const gestureEvents=['pointerdown','pointerup','click','touchend','keydown'];
 function onFirstGesture(e){
  if(e.type==='keydown'&&(e.key==='m'||e.key==='M'||e.altKey||e.ctrlKey||e.metaKey))return;
@@ -3373,11 +4504,15 @@ function onFirstGesture(e){
 for(const ev of gestureEvents)window.addEventListener(ev,onFirstGesture,true);
 window.addEventListener('load',()=>{
  prepareFields(idx);
+ setTimeout(ensureGlobe,1400);
+ const mStep=location.href.match(/(?:[?#&])step=(\d+)\b/i),mTime=location.href.match(/(?:[?#&])t=([0-9.]+)\b/i);
+ if(mStep){setStep(+mStep[1]);return}
+ if(mTime){setTime(+mTime[1]);return}
  const autoPart=/(?:[?#&])autoplay=part\b/i.test(location.href);
  const autoAll=/(?:[?#&])autoplay=(?:1|true|all)\b|#autoplay\b/i.test(location.href);
  if(autoPart||autoAll){
   ensureAudio();
-  autoTimer=setTimeout(()=>{autoTimer=0;if(!playing&&t===0)(autoPart?playPart:playAll)()},650)
+  autoTimer=setTimeout(()=>{autoTimer=0;if(!playing&&t===0)(autoPart?()=>playPart(true):()=>playAll(true))()},420)
  }
 },{once:true})
 })();
