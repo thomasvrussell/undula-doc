@@ -33,7 +33,7 @@ input::-moz-range-track{background:transparent;border:none}
 </style>
 </head>
 <body>
-<main id="film" aria-label="UNDULA Chapter 1: How a native detector pixel measures the sky.">
+<main id="film" aria-label="UNDULA Chapter 1: How to interpret a native pixel.">
 <canvas id="relief" aria-hidden="true"></canvas>
 <svg id="overlay" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1440 940" role="img" aria-label="One native pixel. Scene times response, integrated over the sky or summed over Fourier modes.">
 <defs id="resources"></defs><g id="stage"></g></svg>
@@ -2074,23 +2074,23 @@ function frequencyPanel(view,kernel,clip,zoom,sample,selection=0,labels=1,merge=
  if(!kernel&&clip<1&&sample<1)image+=ring(x,y,r,'#050b18',3.3,.52*(1-clip)*(1-sample),'6 5');
  image+=ring(x,y,r,violet,1.65,.96,'6 5');
  if((sample===1||selection>.5)&&labels===1)registerDisk(disk);
- if(selection)image+=grp(modeMarker(disk)+(kernel&&discrete?radiusArrow(disk):''),selection);
+ if(kernel)image+=radiusArrow(disk,false,selection>.5,discrete);
+ if(selection)image+=grp(modeMarker(disk),selection);
  const symbol=kernel?'Kh':clip?{symbol:'Fb',accent:clip}:'F';
  const barTok=!kernel&&clip?{symbol:'bar',tall:clip}:'bar';
  const title=discrete?[kernel?'A':'fi']:[barTok,...factor(symbol,'V'),barTok];
  const slimInk=body=>grp(body,1,'','paint-order="stroke fill" stroke="#06101f" stroke-width="2.0" stroke-linejoin="round" style="filter:drop-shadow(0 1px 4px #030814f2) drop-shadow(0 0 2.2px #030814e6)"');
- let legend;
+ let legend='';
  if(discrete)legend=kernel?mono(x,top+s-13,'M = '+count(M)+' weights',s<215?13.5:15,ks):
   mono(x,top+s-13,'M = '+count(M)+' modes',s<215?13.5:15.5,skyC);
- else legend=kernel?
-  equation(x,top+s-17,[...factor('Kh','V'),'=','0',[' ',11],['for',38,muted,false],[' ',9],'bar','V','bar','>','n'],.64,s-18):
-  slimInk(equation(l+s-13,y+r+10,[{symbol:'bar',color:white},'V',{symbol:'bar',color:white},{symbol:'=',color:white},{symbol:'n',color:white}],.67,120,'end'));
+ else if(kernel)legend=equation(l+13,top+s-22,[...factor('Kh','V'),'=','0',[' ',11],['for',38,muted,false],[' ',9],'bar','V','bar','>','n'],.61,s-26,'start');
  const softHalo=body=>grp(body,1,'','style="filter:drop-shadow(0 1px 2.4px #030712f0) drop-shadow(0 0 1.2px #030712e0)"');
  const name=sample===1?(kernel?'components':'coefficients'):(kernel?'kernelFourier':'skyFourier');
  const tagY=discrete?top+29:top+35;
  const tag=(!kernel&&clip<1&&!discrete?slimInk:softHalo)(equation(l+13,tagY,title,discrete?(s<215?.74:.85):.72,124,'start'));
- const modeTag=(!kernel||!discrete)&&selection?grp(softHalo(equation(l+s-25,top+27,['nu'],s<215?.64:.72)),selection):'';
- return groupId(name,rect(l,top,s,s,'#030710')+crop(image,l,top,s,s)+grp(tag+(discrete||kernel?softHalo(legend):legend)+modeTag,labels)+
+ const modeR=r+(s<215?21:24.5),modeX=x+modeR*.719,modeY=y-modeR*.695+4;
+ const modeTag=(!kernel||!discrete)&&selection?grp(softHalo(equation(modeX,modeY,['nu'],s<215?.62:.70)),selection):'';
+ return groupId(name,rect(l,top,s,s,'#030710')+crop(image,l,top,s,s)+grp(tag+(legend?softHalo(legend):'')+modeTag,labels)+
    rect(l,top,s,s,'none',color,1.2,.51))
 }
 function matrixFrame(stage,fourierAlpha=1){
@@ -2199,16 +2199,17 @@ function modeMarker(view,width=1.9){
  const size=view[2]*lattice.stride/(2*cut);
  return dot(x,y,size,'none',1,'#ffffff',width,'data-mode="selected"')
 }
-function radiusArrow([x,y,r],small=false){
- // Reflect the guide when a selected ring intersects its usual ray.
- // Keeping the same slope avoids entering the caption at the lower edge.
+function radiusArrow([x,y,r],small=false,avoidMode=true,discrete=true){
+ // Reflect the guide only when a visible selected mode ring intersects its usual ray.
  const dx=k[2*mode],dy=-k[2*mode+1];
- const rad=dx*cos(.61)+dy*sin(.61)>0&&abs(dy*cos(.61)-dx*sin(.61))<6?-.61:.61;
+ const rad=avoidMode&&dx*cos(.61)+dy*sin(.61)>0&&abs(dy*cos(.61)-dx*sin(.61))<6?-.61:.61;
  const X=x+r*cos(rad),Y=y+r*sin(rad),size=small?3.7:8;
- const pad=radius[mode]===0?r*lattice.stride/cut*.75:0;
- let out=line(x+pad*cos(rad),y+pad*sin(rad),X,Y,white,small?1.12:1.7,.97,small?'2 2':'6 5');
- for(const dir of [-1,1])out+=line(X,Y,X-size*cos(rad+dir*.5),Y-size*sin(rad+dir*.5),white,small?1.1:1.7);
- out+=equation(X+(small?8:15),Y+Math.sign(rad)*(small?11:16),['n'],small?(port?.55:.49):.87);
+ const pad=avoidMode&&radius[mode]===0?r*lattice.stride/cut*.75:0;
+ const x0=x+pad*cos(rad),y0=y+pad*sin(rad),dash=small?'2 2':'6 5';
+ let shaft=line(x0,y0,X,Y,white,small?1.12:1.7,.97,dash);
+ for(const dir of [-1,1])shaft+=line(X,Y,X-size*cos(rad+dir*.5),Y-size*sin(rad+dir*.5),white,small?1.1:1.7);
+ if(!discrete&&!small)shaft=grp(shaft,1,'','style="filter:drop-shadow(0 0 2.4px #120826d9) drop-shadow(0 1px 2px #070412cc)"');
+ const out=shaft+equation(X+(small?8:15),Y+Math.sign(rad)*(small?11:16),['n'],small?(port?.55:.49):.87);
  return grp(out,1,'','data-radius="cutoff"')
 }
 const periodicEqual=[...fullIntegral('fb'),'aprox',...fullIntegral('fl')];
@@ -2697,7 +2698,7 @@ function top(){
  const y=port?48:41,margin=port?32:44;
  let out=move('<use xlink:href="#undulaMark"/>',margin+18,y,port?1.12:1);
  out+=label(margin+52,y-2,'UNDULA',white,'start',port?17:14.5,2.2);
- out+=label(margin+52,y+17,'NATIVE-PIXEL MODEL',dim,'start',port?11.5:10,1.64);
+ out+=label(margin+52,y+17,'HOW TO INTERPRET A PIXEL',dim,'start',port?11.2:10,port?1.48:1.52);
  const title=escapeText(stepTitles[current()-1]);
  const heading=groupId('currentTitle',serif(W/2,port?109:y+9,title,port?32:30,white,'middle',false));
  out+=t>4&&t<4.44?grp(heading,curtain()):t>8&&t<8.40?grp(heading,chapterCut()):t>5?grp(heading,step(0,.058,min(...cues.slice(5).map(v=>abs(t-v))))):heading;

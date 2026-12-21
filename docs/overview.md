@@ -71,9 +71,9 @@ See the [Q & A](QA.md) for the exact zero-bias condition in the unregularized li
 On a single **NVIDIA A100 GPU**, 512 × 512 tiles compile compressed pixel responses once in **18–81 s** and complete a cached core run through covariance-aware photometry in **50–96 s**, with the whitened difference image ready in **20–41 s**. A multi-threaded [CPU backend](installation.md) is also available out of the box, running the four [128 × 128 example tiles](tutorials.md#cpu-timings) in **19–42 s** for the core (**39–75 s** with setup) on 8 CPU threads using about 2–4 GB of RAM.</span>
 { .undula-fig }
 
-!!! tip "Optional workflow for wide-field surveys"
+!!! tip "Practical usage in wide-field surveys"
 
-    UNDULA can be used on its own or combined with faster registered-image differencing codes depending on computing budget and survey needs. When rapid wide-area turnaround is needed, one practical option is to run a fast GPU-accelerated code such as [SFFT](https://thomasvrussell.github.io/sfft-doc/) for initial candidate discovery across the full field, and then apply UNDULA locally around selected or host-contaminated targets for low-artifact subtraction and high-precision photometry.
+    UNDULA can be used on its own or combined with faster resampling-based differencing codes depending on computing budget and survey needs. When rapid wide-area turnaround is needed, one practical workflow is to run a fast GPU-accelerated code such as [SFFT](https://thomasvrussell.github.io/sfft-doc/) for initial candidate discovery across the full field, and then apply UNDULA locally around selected or host-contaminated targets for low-artifact subtraction and high-precision photometry.
 
 <script>
   (() => {
