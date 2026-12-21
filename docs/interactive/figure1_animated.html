@@ -372,7 +372,7 @@ function mathToken(s){
  if(s==='widegap')return ['',24];
  if(s==='langle')return [path('M11 -15L3 -.5L11 14',muted,1.75),14];
  if(s==='rangle')return [path('M3 -15L11 -.5L3 14',muted,1.75),14];
- if(s==='bbCm')return [path('M18.2 -8.6 C15.8 -12.1 11.4 -13.0 7.4 -11.6 C2.1 -9.8 0 -4.8 0 0 C0 5.0 2.2 10.0 7.6 11.6 C11.6 12.8 15.9 11.8 18.4 8.3 M5.2 -10.4 C3.4 -7.5 3.4 7.5 5.2 10.4',skyC,1.65)+serif(21.5,-5,'M',19,skyC,'start',true),42.5];
+ if(s==='bbCm')return [path('M18.2 -8.6 C15.8 -12.1 11.4 -13.0 7.4 -11.6 C2.1 -9.8 0 -4.8 0 0 C0 5.0 2.2 10.0 7.6 11.6 C11.6 12.8 15.9 11.8 18.4 8.3 M5.2 -10.4 C3.4 -7.5 3.4 7.5 5.2 10.4',muted,1.65)+serif(21.5,-5,'M',19,muted,'start',true),42.5];
  if(s==='vecF')return [serif(0,11,'f',34,skyC,'start',true),15.5];
  if(s==='vecAi')return [serif(0,11,'A',34,ks,'start',true)+serif(21.5,17,'i',20,ks,'start',true),31];
  if(s==='matA')return [serif(0,11,'A',34,ks,'start',true),24];
@@ -2120,8 +2120,8 @@ function frequencyPanel(view,kernel,clip,zoom,sample,selection=0,labels=1,merge=
  const title=discrete?[kernel?'A':'fi']:[barTok,...factor(symbol,'V'),barTok];
  const slimInk=body=>grp(body,1,'','paint-order="stroke fill" stroke="#06101f" stroke-width="2.0" stroke-linejoin="round" style="filter:drop-shadow(0 1px 4px #030814f2) drop-shadow(0 0 2.2px #030814e6)"');
  let legend='';
- if(discrete)legend=kernel?mono(x,top+s-13,'M = '+count(M)+' weights',s<215?13.5:15,ks):
-  mono(x,top+s-13,'M = '+count(M)+' modes',s<215?13.5:15.5,skyC);
+ if(discrete)legend=kernel?mono(x,top+s-13,'M = '+count(M)+' weights',s<215?13.5:15,muted):
+  mono(x,top+s-13,'M = '+count(M)+' modes',s<215?13.5:15.5,muted);
  else if(kernel)legend=equation(l+13,top+s-22,[...factor('Kh','V'),'=','0',[' ',11],['for',38,muted,false],[' ',9],'bar','V','bar','>','n'],.61,s-26,'start');
  const softHalo=body=>grp(body,1,'','style="filter:drop-shadow(0 1px 2.4px #030712f0) drop-shadow(0 0 1.2px #030712e0)"');
  const name=sample===1?(kernel?'components':'coefficients'):(kernel?'kernelFourier':'skyFourier');
@@ -2555,7 +2555,7 @@ function diagramCell(plan,i,j,q,a,qx=q,qy=q){
   if(!moving)trim+=inkLabel(key+'caption',equation(X,Y,sym,z,96,'start'))
  }else{
   picture=detail(i,j,x,y,size,key);
-  if(tile||(j===3&&i===2)){
+  if(tile){
    picture+=crop(dot(left+(port?17:14),top+(port?18:15),port?24:20,'url(#quietGrid)',.82),left,top,size,size)
   }
   if(!tile){
@@ -3202,7 +3202,7 @@ function vectorMatrixView() {
     if (heading > 0) {
       let h = cap(62, 20, "FOURIER", 116);
       h += headingWithCm(xLeft + 4, 20, "VECTORS IN", "start", 0.68);
-      h += numberText(xRight, 20, "M = " + comma(M) + " modes", 210, 14.5, blue, "end");
+      h += numberText(xRight, 20, "M = " + comma(M) + " modes", 210, 14.5, muted, "end");
       h += line(6, ruleY, xRight, ruleY, muted, 0.8, 0.28);
       body += visible(h, heading);
     }
@@ -3362,7 +3362,6 @@ function vectorMatrixView() {
     const savedSerial = serial;
     serial = 9500;
     let stamp = detail(2, 3, srcX, srcY, srcS, "p3_2_s17");
-    stamp += crop(dot(left0 + (port ? 17 : 14), top0 + (port ? 18 : 15), port ? 24 : 20, "url(#quietGrid)", 0.82), left0, top0, srcS, srcS);
     stamp += bar("p3_2_s17bar", left0 + 10, top0 + srcS - 9, plan.scaleLength);
     stamp += groupId("s17CapRi", inkLabel("p3_2_s17capRi", equation(capRX, capRY, ["ri"], lblScale, 96, "start")));
     stamp += groupId(
@@ -3503,7 +3502,7 @@ function vectorMatrixView() {
 
     if (title > 0) {
       let h = cap(0, 20, "ONE EXPOSURE", 260, muted, "start");
-      h += numberText(bw18, 20, "L = " + side + "  ·  M = " + comma(tileM), 340, 14.5, blue, "end");
+      h += numberText(bw18, 20, "L = " + side + "  ·  M = " + comma(tileM), 340, 14.5, muted, "end");
       h += line(0, ruleY, bw18, ruleY, muted, 0.8, 0.28);
       body += visible(h, title);
     }
@@ -3655,27 +3654,43 @@ function vectorMatrixView() {
     if (a <= 0) return "";
 
     const forward = ["vecF", "maps", "vecR", "=", "matA", "vecF", "+", "vecEp"];
-    const inverseParts = [
-      { text: "Noisy observed " },
-      { text: "R", math: true, color: white, pad: 3, dx: 0.5 },
-      { text: " constrains static scene " },
+    const invFull = [
+      { text: "Noisy observed ", color: "#eef2fa" },
+      { text: "R", math: true, color: white, pad: -1.5, dx: 1.0 },
+      { text: " constrains static scene ", color: "#eef2fa" },
+      { text: "f", math: true, color: blue, pad: 3, dx: 1.0 }
+    ];
+    const invLine1 = [
+      { text: "Noisy observed ", color: "#eef2fa" },
+      { text: "R", math: true, color: white, pad: -1.5, dx: 1.0 }
+    ];
+    const invLine2 = [
+      { text: "constrains static scene ", color: "#eef2fa" },
       { text: "f", math: true, color: blue, pad: 3, dx: 1.0 }
     ];
 
     const left = port ? dividerX + 24 : paneLeft;
     const width = paneRight - left;
     const cx = (left + paneRight) / 2;
-    const middle = (splitY + (port ? 26 : 0) + stageBottom) / 2;
-    const offset = port ? 104 : (stageBottom - splitY) / 4;
-    const inset = port ? 14 : 46;
     let body = "";
     if (!port) body += line(left, splitY, paneRight, splitY, muted, 0.85, 0.26);
-    body += cap(cx, middle - offset - 22, "FORWARD MODEL", width - 20, blue);
-    body += equation(cx, middle - offset + 26, forward, port ? 0.78 : 0.82, width - 20);
-    body += line(left + inset, middle, paneRight - inset, middle, muted, 0.85, 0.25);
-    body += cap(cx, middle + offset - 22, "INVERSE PROBLEM", width - 20, violet);
-    body += mixedMathProse(cx, middle + offset + 26, inverseParts, width - 12, port ? 16.8 : 18);
 
+    const fwdCapY = port ? 884 : 548;
+    const fwdEqY = port ? 938 : 592;
+    body += cap(cx, fwdCapY, "FORWARD MODEL", width - 20, blue);
+    body += equation(cx, fwdEqY, forward, port ? 0.78 : 0.82, width - 20);
+
+    const padX = port ? 12 : 14;
+    const cardX = left + padX, cardW = width - 2 * padX;
+    const cardY = port ? 1028 : 642, cardH = port ? 160 : 116;
+    body += rect(cardX, cardY, cardW, cardH, "#11192d", "#7568aa", 1.2, 0.90, 9);
+    body += cap(cx, cardY + (port ? 38 : 34), "INVERSE PROBLEM", cardW - 28, "#d8b4ff");
+    if (port) {
+      body += mixedMathProse(cx, cardY + 84, invLine1, cardW - 28, 18.4);
+      body += mixedMathProse(cx, cardY + 122, invLine2, cardW - 28, 18.4);
+    } else {
+      body += mixedMathProse(cx, cardY + 80, invFull, cardW - 28, 18.8);
+    }
     return visible(body, a);
   }
 
@@ -3992,7 +4007,7 @@ function resize(){
  render()
 }
 function state(){
- return {time:t,duration,playing,playTarget,step:current(),stepCount:duration+1,settled:!playing&&Number.isInteger(t),
+ return {time:t,duration,playing,playTarget,holdRemain:num(holdRemain),step:current(),stepCount:duration+1,settled:!playing&&Number.isInteger(t),
   transitioning:playing||!Number.isInteger(t),note:stepNote,title:stepTitles[current()-1],overview,
   pixel:[P.x,P.y],index:idx,pixelIndex:idx,pixels:pixels.map(a=>a.u.slice()),
   galaxyCore:[P.core,cutY],coreOffset:P.offset,coreRatio:P.ratio,
@@ -4313,12 +4328,14 @@ function updateAudio(prevT,nextT){
 
 // A single clock, with seconds per interval chosen for each demonstration.
 // Carry any excess frame time across checkpoints during uninterrupted playback.
-const seconds=[2.45,5,4.1,3.2,5.5,3.4,4.6,6.4,3.6,4.2,4.8,4.4,3.8,4.2,2.4,3.0,3.1];
-let playStartedAt=0,autoStarted=false;
+const seconds=[2.45,5,4.1,3.2,5.5,3.4,4.6,6.4,3.6,4.2,4.8,4.4,3.8,4.2,2.75,3.35,3.35];
+// Per-step hold (seconds) at completed Step k+1 (t === k) during continuous playback (Play All / Part).
+const DWELL=[.70,0,1.35,1.55,1.80,1.70,1.70,1.50,1.80,.10,.90,1.00,1.85,1.80,2.05,2.75,2.75];
+let playStartedAt=0,autoStarted=false,holdRemain=0;
 function stop(){
  if(autoTimer){clearTimeout(autoTimer);autoTimer=0}
  cancelAnimationFrame(frameId);
- playing=false;through=false;fullRun=false;autoStarted=false;stamp=null;playTarget=null
+ playing=false;through=false;fullRun=false;autoStarted=false;holdRemain=0;stamp=null;playTarget=null
 }
 function pause(){hushVoices();stop();render();return state()}
 function frame(ts){
@@ -4326,25 +4343,34 @@ function frame(ts){
  let dt=stamp===null?0:clamp((ts-stamp)/1000,0,.12);
  stamp=ts;
  if(t>3.2&&!globe)ensureGlobe();
- const prevT=t;
+ let subPrev=t;
  while(dt>0&&t!==playTarget){
+  if(holdRemain>0){
+   if(dt<holdRemain){holdRemain-=dt;dt=0;break}
+   dt-=holdRemain;holdRemain=0
+  }
   const dir=Math.sign(playTarget-t),i=dir>0?floor(t):Math.ceil(t)-1;
   const edge=dir>0?i+1:i,need=abs(edge-t)*seconds[i];
-  if(dt>=need){t=edge;dt-=need}
-  else{t+=dir*dt/seconds[i];dt=0}
+  if(dt>=need){
+   t=edge;dt-=need;
+   updateAudio(subPrev,t);subPrev=t;
+   if(through&&dir>0&&t!==playTarget)holdRemain=DWELL[t]||0
+  }else{
+   t+=dir*dt/seconds[i];dt=0;
+   updateAudio(subPrev,t);subPrev=t
+  }
  }
- updateAudio(prevT,t);
  if(t===playTarget)stop();
  render();
  if(playing)frameId=requestAnimationFrame(frame)
 }
-function playTo(target,all=false,full=false,isAuto=false){
+function playTo(target,all=false,full=false,isAuto=false,initialHold=0){
  stop();
  if(t!==target){
   const ready=ensureAudio();
-  playTarget=target;playing=true;through=all;fullRun=full;autoStarted=isAuto;
+  playTarget=target;playing=true;through=all;fullRun=full;autoStarted=isAuto;holdRemain=initialHold;
   playStartedAt=stamp=performance.now();
-  if(ready&&t===0&&target>0){
+  if(ready&&t===0&&target>0&&initialHold===0){
    chime(293.66,{dur:.64,amp:.032,pan:-.14,atk:.016,wet:.38});
    chime(440.00,{dur:.60,amp:.026,pan:.14,atk:.020,delay:.04,wet:.42})
   }
@@ -4357,10 +4383,13 @@ function playStep(){
  ensureAudio();
  const now=performance.now();
  if(playing){
-  // If silent autoplay just started near Step 1, smoothly narrow to Step 1->2 instead of stalling or skipping
-  if(autoStarted&&t<.35){through=false;fullRun=false;autoStarted=false;playTarget=1;playStartedAt=now;render();return state()}
-  // Ignore accidental <130 ms mouse bounce; otherwise complete current step immediately so repeated clicks step briskly!
+  if(autoStarted&&t<.35){through=false;fullRun=false;autoStarted=false;holdRemain=0;playTarget=1;playStartedAt=now;render();return state()}
   if(now-playStartedAt<130)return state();
+  if(holdRemain>0&&abs(t-round(t))<1e-6){
+   holdRemain=0;playStartedAt=now;
+   if(!through)playTarget=min(duration,round(t)+1);
+   uiTick(659.26,.08);render();return state()
+  }
   const nextEdge=min(duration,playTarget!==null&&playTarget>t?floor(t)+1:round(t)+1);
   hushVoices();uiTick(659.26,.08);
   return setTime(nextEdge)
@@ -4371,6 +4400,9 @@ function playStep(){
 function prevStep(){
  ensureAudio();
  if(playing&&performance.now()-playStartedAt>=130){
+  if(holdRemain>0&&abs(t-round(t))<1e-6){
+   const cur=round(t);stop();return playTo(max(0,cur-1))
+  }
   const prevEdge=max(0,Math.ceil(t)-1);
   hushVoices();uiTick(523.25,-.12);
   return setTime(prevEdge)
@@ -4378,8 +4410,16 @@ function prevStep(){
  const base=abs(t-round(t))<.02?round(t):Math.ceil(t);
  return playTo(max(0,base-1))
 }
-function playAll(isAuto=false){if(t===duration)t=0;return playTo(duration,true,true,isAuto)}
-function playPart(isAuto=false){if(t===duration)t=parts[2][0];return playTo(parts[playIndex()][1],true,false,isAuto)}
+function playAll(isAuto=false){
+ const wrapped=t===duration;
+ if(wrapped)t=0;
+ return playTo(duration,true,true,isAuto,isAuto||wrapped?DWELL[0]:0)
+}
+function playPart(isAuto=false){
+ const wrapped=t===duration;
+ if(wrapped)t=parts[2][0];
+ return playTo(parts[playIndex()][1],true,false,isAuto,wrapped?1.05:0)
+}
 function setTime(v){
  if(!Number.isFinite(+v))return state();
  stop();t=clamp(+v,0,duration);render();return state()
