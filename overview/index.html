@@ -1076,8 +1076,8 @@ Applied to real, severely undersampled JWST/NIRCam F090W exposures, UNDULA clean
 <span><span class="undula-kicker">Figure 6 · Matrix-free GPU &amp; CPU performance</span>
 On a single <strong>NVIDIA A100 GPU</strong>, 512 × 512 tiles compile compressed pixel responses once in <strong>18–81 s</strong> and complete a cached core run through covariance-aware photometry in <strong>50–96 s</strong>, with the whitened difference image ready in <strong>20–41 s</strong>. A multi-threaded <a href="../installation/">CPU backend</a> is also available out of the box, running the four <a href="../tutorials/#cpu-timings">128 × 128 example tiles</a> in <strong>19–42 s</strong> for the core (<strong>39–75 s</strong> with setup) on 8 CPU threads using about 2–4 GB of RAM.</span></p>
 <div class="admonition tip">
-<p class="admonition-title">Optional workflow for wide-field surveys</p>
-<p>UNDULA can be used on its own or combined with faster registered-image differencing codes depending on computing budget and survey needs. When rapid wide-area turnaround is needed, one practical option is to run a fast GPU-accelerated code such as <a href="https://thomasvrussell.github.io/sfft-doc/">SFFT</a> for initial candidate discovery across the full field, and then apply UNDULA locally around selected or host-contaminated targets for low-artifact subtraction and high-precision photometry.</p>
+<p class="admonition-title">Practical usage in wide-field surveys</p>
+<p>UNDULA can be used on its own or combined with faster resampling-based differencing codes depending on computing budget and survey needs. When rapid wide-area turnaround is needed, one practical workflow is to run a fast GPU-accelerated code such as <a href="https://thomasvrussell.github.io/sfft-doc/">SFFT</a> for initial candidate discovery across the full field, and then apply UNDULA locally around selected or host-contaminated targets for low-artifact subtraction and high-precision photometry.</p>
 </div>
 <script>
   (() => {
