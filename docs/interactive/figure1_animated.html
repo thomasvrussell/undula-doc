@@ -2456,11 +2456,23 @@ function inkLabel(key,s){
   groupId(glyphs,s)+'<use xlink:href="#'+glyphs+'" stroke="none"/></g>'
 }
 function measuredLabel(key,name,x,y,scale,atCorner=false){
- const isR=name==='R',col=isR?'#fbf9ff':silver,advance=(isR?23:17)*scale;
+ const isR=name==='R',col=isR?'#fbf9ff':silver,advance=(isR?21:17)*scale;
  const start=atCorner?x:x-(advance+6*scale)/2;
  const pair=serif(start,y+11*scale,name,34*scale,col,'start')+
    serif(start+advance,y+17*scale,'i',20.5*scale,col,'start');
  return inkLabel(key,pair)
+}
+// Option B1: seamless two-pass welded violet frame/ring + sharp-elbow R_i callout for pixel i.
+function observedHighlight(key,det,cx,cy,z){
+ const s=port?1.22:1,hi='#d0a6ff',rDot=max(1.35,.285*z),rRing=rDot+1.45*s;
+ const x0=det?cx+z/2:cx+rRing*Math.SQRT1_2,y0=det?cy-z/2:cy-rRing*Math.SQRT1_2;
+ const d=det?8.2*s:8.6*s,xk=x0+d,yk=y0-d,x1=xk+5.2*s;
+ const lead='M'+num(x0)+' '+num(y0)+'L'+num(xk)+' '+num(yk)+'H'+num(x1);
+ const halo=(det?rect(cx-z/2,cy-z/2,z,z,'none',black,3.1,.94):dot(cx,cy,rRing+.85*s,ink))+path(lead,ink,3.1);
+ const weld=(det?rect(cx-z/2,cy-z/2,z,z,'none',hi,1.55):ring(cx,cy,rRing,hi,1.50))+path(lead,hi,1.42)+
+   (det?'':dot(cx,cy,rDot,grey(P.obs)));
+ const tag=measuredLabel(key+'ri','R',x1+2.2*s,yk-6.2*s,port?.64:.54,true);
+ return groupId(key+'focus',halo+weld+tag)
 }
 // The measured stamps depend only on the current pixel and orientation.
 const measuredGrids=new Map();
@@ -2476,10 +2488,10 @@ function detail(col,row,x,y,side,key){
  else if(row===1)field+=ker(det,u,v,z);
  else if(row===0)field+=drawSky(col,u,v,z);
  else field+=prod(col,u,v,z);
- if(row===0||row===3){
+ if(row===0){
   if(det){
    const [cx,cy]=landmark(u,v,z);
-   field+=row===3?nativeCell(u,v,z,true):rect(cx-z/2,cy-z/2,z,z,'none',silver,1.45)
+   field+=rect(cx-z/2,cy-z/2,z,z,'none',silver,1.45)
   }else field+=centerMark(u,v,z,true)
  }
  if(row===0&&col<2)field+=measuredLabel(key+'coord',det?'u':'x',x,y+(port?21:17),port?.54:.48);
@@ -2488,17 +2500,18 @@ function detail(col,row,x,y,side,key){
   field+=inked(compass(x+half+offset[0],y+half+offset[1],det?0:1,port?.64:.53))
  }
  if(row===3){
-  const loc=morph(P.x,P.y,+!det,P.center),sx=u+loc[0]*z,sy=v-loc[1]*z;
-  field+=measuredLabel(key+'coord',det?'u':'x',sx,sy+(port?19:16),port?.61:.54)
+  const [sx,sy]=landmark(u,v,z,+!det);
+  field+=observedHighlight(key,det,sx,sy,z);
+  field+=measuredLabel(key+'coord',det?'u':'x',sx,sy+(port?20:17),port?.61:.54)
  }
  return crop(field,x-half,y-half,side,side)
 }
 function bar(id,x,y,len){
  const rule=line(x,y,x+len,y,white,1.5);
- return groupId(id,line(x,y,x+len,y,ink,3.7)+rule+inkLabel(id+'unit',mono(x+len/2,y-5,'0.3″',11.5,white)))
+ return groupId(id,line(x,y,x+len,y,ink,3.7)+rule+inkLabel(id+'unit',mono(x+len/2+1.65,y-5,'0.3″',11.5,white)))
 }
 const diagramTargets=[[2,7,12,13,14],[2,0,8,0,15],[3,9,12,13,15],[1,0,9,0,0]];
-const panelSymbols=[[['fa'],['f'],['fb'],['fl'],['fi']],[['ku'],null,['K'],null,['A']],[['ku','fa'],['K','f'],['K','fb'],['K','fl'],['A','fi']],[['ri'],null,['ri']]];
+const panelSymbols=[[['fa'],['f'],['fb'],['fl'],['fi']],[['ku'],null,['K'],null,['A']],[['ku','fa'],['K','f'],['K','fb'],['K','fl'],['A','fi']],[[],null,[]]];
 function layout(){
  const cols=port?[124,297,470,643,816]:[224,472,720,968,1216];
  const size=port?136:108,first=port?208:108,gap=port?94:52;
@@ -2536,8 +2549,8 @@ function diagramCell(plan,i,j,q,a,qx=q,qy=q){
  const moving=(qx<1||qy<1)&&freq&&j<3;
  const box={id:key,row:j,col:i,x:left,y:top,w:size,h:size,step:target};
  const z=port?.66:.54,pad=port?9.2:7.5,minTop=port?6.4:5.2,sym=panelSymbols[j][i],symKey=sym.join('_');
- const [X,Y]=cornerXY(left,top,pad,minTop,symKey,z);
- const advance=sym.reduce((sum,v)=>sum+mathToken(v)[1]+2,0);
+ const [X,Y]=sym.length?cornerXY(left,top,pad,minTop,symKey,z):[left+pad,top+minTop];
+ const advance=sym.length?sym.reduce((sum,v)=>sum+mathToken(v)[1]+2,0):0;
  box.caption={x:X,y:Y,scale:z,advance};
  let picture='',trim='';
  if(freq){
@@ -2568,7 +2581,7 @@ function diagramCell(plan,i,j,q,a,qx=q,qy=q){
    box.side=localSide;box.bar={x:bx,y:by,length:plan.scaleLength};
    trim+=bar(key+'bar',bx,by,plan.scaleLength)
   }
-  trim+=inkLabel(key+'caption',equation(X,Y,sym,z,96,'start'))
+  if(sym.length)trim+=inkLabel(key+'caption',equation(X,Y,sym,z,96,'start'))
  }
  trim+=groupId(key+'border',rect(left,top,size,size,'none',[blue,violet,gold,'#b3c8e2'][j],1.12,.47,1.2));
  plan.cells.push(box);
