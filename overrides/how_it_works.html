@@ -36,17 +36,12 @@
             </svg>
             <span>Focus Stage</span>
           </button>
-          {% for label, path in [
-            ('Open Standalone', 'interactive/figure1_animated.html?v=20261221f'),
-            ('Static Diagram', 'assets/images/fig_forward_model.png')
-          ] %}
-            <a href="{{ path | url }}" target="_blank" rel="noopener">
-              {{ label }}
-              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                <path d="M4 16 16 4M5 4h11v11"/>
-              </svg>
-            </a>
-          {% endfor %}
+          <a href="{{ ('interactive/figure1_animated.html' | url) ~ '?v=20261221f' }}" target="_blank" rel="noopener">
+            Open Standalone
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M4 16 16 4M5 4h11v11"/>
+            </svg>
+          </a>
         </div>
       </div>
       <div class="undula-stage__screen">
