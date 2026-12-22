@@ -1172,7 +1172,6 @@
     justify-content: center;
     min-height: 2rem;
   }
-  .md-typeset .undula-stage__actions button { grid-column: 1 / -1; }
   .undula-upcoming > * { flex-basis: 100%; }
 }
 
