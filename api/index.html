@@ -1635,7 +1635,7 @@
 <div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="run-a-construction-reference-only" name="__tabbed_1" type="radio" /><input id="run-a-construction-joint" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="run-a-construction-reference-only">Reference-only</label><label for="run-a-construction-joint">Joint</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<p><code>run_reference_only(cfg, references, target, out_dir, x0_plane=None)</code> fits transient-free references. The target stays outside the fit. A position is optional for subtraction and needed to measure a specified source.</p>
+<p><code>run_reference_only(cfg, references, target, out_dir, x0_plane=None)</code> fits transient-free references. The target stays outside the fit. A position is optional for subtraction and needed to measure a specified source (otherwise photometry is evaluated at the tile center).</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">cfg</span> <span class="o">=</span> <span class="n">WorkflowConfig</span><span class="p">(</span>
 </span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>    <span class="n">ra</span><span class="o">=</span><span class="n">ra_center</span><span class="p">,</span>
 </span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    <span class="n">dec</span><span class="o">=</span><span class="n">dec_center</span><span class="p">,</span>
@@ -1820,7 +1820,7 @@
 </span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="n">diff</span> <span class="o">=</span> <span class="n">undula</span><span class="o">.</span><span class="n">subtract</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">sci_exposure</span><span class="p">)</span>
 </span></code></pre></div>
 <p><code>fit_reference</code> returns a <code>SceneModel</code>. For scarce references and a known position, <code>fit_joint</code> builds a <code>JointSceneModel</code> with the transient template triplet projected out of the science visits. See the <a href="https://github.com/thomasvrussell/undula/blob/v0.8.0/examples/roman_joint.ipynb">Roman joint notebook</a> for the science inputs.</p>
-<p><code>subtract</code> renders the scene onto a science exposure. Keep the resulting <code>DifferenceResult</code> for the transform and covariance calculations. <code>DifferenceResult.x_adopted</code> identifies the adopted position. A failed solve can raise <code>ConvergenceError</code>.</p>
+<p><code>subtract</code> renders the scene onto a science exposure. Keep the resulting <code>DifferenceResult</code> for the transform and covariance calculations. <code>DifferenceResult.x_adopted</code> records the adopted position for joint-fit science members (<code>None</code> otherwise). A failed solve can raise <code>ConvergenceError</code>.</p>
 <h3 id="local-whitening">Local whitening<a class="headerlink" href="#local-whitening" title="Permanent link">&para;</a></h3>
 <p><code>SCIENCE_SIDE_TRANSFORMATIONS</code> contains two choices. Use the same transform for the image, source response, weights and propagated variance.</p>
 <table>
@@ -1976,7 +1976,7 @@
 </tbody>
 </table>
 <h3 id="stpsf-inputs">STPSF inputs<a class="headerlink" href="#stpsf-inputs" title="Permanent link">&para;</a></h3>
-<p>Supply precomputed PSF stamps or grids to the fit. <code>STPSF_CHECKED_VERSIONS</code> lists <code>("2.1.0", "2.3.0", "2.3.1")</code> for NIRCam and <code>("2.3.0", "2.3.1")</code> for Roman WFI. Use <code>check_stpsf_version</code> and <a href="../issue/#stpsf-version-consistency">match the simulation and kernel versions</a> for Roman WFI.</p>
+<p>Supply precomputed PSF stamps or grids to the fit. <code>STPSF_CHECKED_VERSIONS</code> lists <code>("2.1.0", "2.3.0", "2.3.1")</code> for both NIRCam and Roman WFI. Use <code>check_stpsf_version</code> and <a href="../issue/#stpsf-version-consistency">match the simulation and kernel versions</a> for Roman WFI.</p>
 <table>
 <thead>
 <tr>
@@ -2000,7 +2000,7 @@
 </tbody>
 </table>
 <h3 id="response-preparation">Response preparation<a class="headerlink" href="#response-preparation" title="Permanent link">&para;</a></h3>
-<p><code>prepare_response</code> packages oversampled effective PSF stamps and their detector positions into a <code>PreparedResponse</code> so PSF generation does not need to be repeated. In <code>undula.io.prepared</code>, use <code>write_prepared_response</code> to save it, <code>is_prepared_response</code> to identify a prepared input, and <code>read_prepared_response</code> and <code>validate_prepared_response</code> to reload and check it; tile-specific Fourier response compilation is then performed by <code>transfer.expansion()</code> and can be reused across runs sharing the same exposure and tile geometry.</p>
+<p><code>prepare_response</code> packages oversampled effective PSF stamps and their detector positions into a <code>PreparedResponse</code> so PSF generation does not need to be repeated. In <code>undula.io.prepared</code>, use <code>write_prepared_response</code> to save it, <code>is_prepared_response</code> to identify a prepared input, and <code>read_prepared_response</code> and <code>validate_prepared_response</code> to reload and check it; tile-specific Fourier response compilation is then performed by <code>transfer.expansion(L, nu_flat, geometry, band=None)</code> and cached in memory per <code>geometry</code> object across runs sharing the same exposure and tile geometry.</p>
 <p>For centering and response checks, the public interface includes <code>first_moment</code>, <code>windowed_centroid</code>, <code>consistent_transfer</code> and <code>exact_centered_transfer</code>. <code>measure_wcs_offset_vector</code> and <code>WCSOffsetVector</code> describe offsets associated with the WCS position convention.</p>
 <h2 id="runtime-controls">Runtime controls<a class="headerlink" href="#runtime-controls" title="Permanent link">&para;</a></h2>
 <p>Set environment variables before starting Python. The values below describe the examples or a specific action.</p>

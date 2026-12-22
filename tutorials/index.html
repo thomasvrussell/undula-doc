@@ -1174,7 +1174,7 @@
 <p><a href="../assets/images/examples/roman_reference_only_strip.png">Zoomed stamps and photometry</a> · <a href="https://github.com/thomasvrussell/undula/blob/v0.8.0/examples/roman_reference_only.ipynb">Full notebook on GitHub</a></p>
 </details>
 <h2 id="four-example-notebooks">Four example notebooks<a class="headerlink" href="#four-example-notebooks" title="Permanent link">&para;</a></h2>
-<p><a href="#downloading-all-four-example-datasets">Download the datasets</a> before running an additional case. Each notebook and command defaults to a 128 × 128 CPU tile using all exposures for that case; expand any block below to inspect the expected measurements and difference image.</p>
+<p><a href="#downloading-all-four-example-datasets">Download the datasets</a> before running an additional case (opening the <code>.ipynb</code> notebooks interactively also requires <code>pip install matplotlib jupyter</code>). Each notebook and command defaults to a 128 × 128 CPU tile using all exposures for that case; expand any block below to inspect the expected measurements and difference image.</p>
 <h3 id="roman-wfi-f106">Roman WFI F106<a class="headerlink" href="#roman-wfi-f106" title="Permanent link">&para;</a></h3>
 <p>The simulations use the <a href="../api/#core-array-interface">Modular Python API</a> to measure a Type Ia supernova at epoch 13.</p>
 <p><strong>Reference-only</strong> · <a href="https://github.com/thomasvrussell/undula/blob/v0.8.0/examples/roman_reference_only.ipynb"><code>roman_reference_only.ipynb</code></a> fits reference epochs 1–8. See the <a href="#cpu-quickstart">quickstart command and expected output ↑</a>.</p>
@@ -1332,7 +1332,7 @@
 </div>
 <h2 id="practical-tips">Practical tips<a class="headerlink" href="#practical-tips" title="Permanent link">&para;</a></h2>
 <ul>
-<li><a href="../api/#response-preparation">Save prepared ePSF grids</a> with <code>write_prepared_response</code> and reuse compiled <code>transfer.expansion()</code> responses across repeated fits on the same tile and exposure set.</li>
+<li><a href="../api/#response-preparation">Save prepared ePSF grids</a> with <code>write_prepared_response</code> and reuse in-memory <code>transfer.expansion(...)</code> compilations across repeated fits sharing the same exposure and tile <code>geometry</code> object.</li>
 <li>For forced photometry at a known position, <a href="../api/#local-whitening">skip whitening</a> with <code>science_side_transformation="identity"</code>. Keep the covariance and weights in the same frame.</li>
 <li>Replace masked <code>NaN</code> values in <code>photometric_weight.fits</code> with zero before calculating <a href="../api/#detection-and-monte-carlo">retention or ensemble flux variance</a>.</li>
 </ul>
