@@ -395,7 +395,7 @@ function tokenGap(prev,next){
  if(a==='widegap'||b==='widegap')return 0;
  if(b===','&&a==='vecAi')return -2;
  if(a===',')return 9;
- if(a==='matA'&&b==='vecF')return 6;
+ if((a==='matA'||a==='vecAi')&&b==='vecF')return 6;
  if(a==='langle')return 2;
  if(b==='rangle')return a==='vecF'?0:1;
  if((a==='Kh'&&b==='star')||(a==='star'&&b==='('))return 0;
@@ -482,7 +482,7 @@ function grid(x,y,z,tau,alpha=1,paint=null,small=false,full=false){
  return grp(orig+path(lines,paint?(tau?'#75a1cb':'#0b0b0b'):'#829bc0',small?.8:1.12,paint?(tau?.33:.80):.42)+grp(dots,paint?1:.82),alpha)
 }
 function compass(x,y,tau,scale=1){
- let a=(1-tau)*theta,c=cos(a),s=sin(a);
+ let a=-(1-tau)*theta,c=cos(a),s=sin(a);
  let out=arrow(0,0,-28*s,-28*c,muted,1.4,5)+arrow(0,0,-27*c,27*s,muted,1.4,5);
  return move(out+mono(-41*s,4-41*c,'N',13,muted)+mono(-41*c,4+41*s,'E',13,muted),x,y,scale)
 }
@@ -928,7 +928,7 @@ function meshLabels(cam,H){
  axis+=arrow(A+6*uxDx,B+6*uxDy,A+30*uxDx,B+30*uxDy,cool,1.6,5.8)+
   equation(A+38*uxDx,B+38*uxDy+6,[{symbol:'ux',color:cool}],.79,100,'start')+
   arrow(C+6*uyDx,E+6*uyDy,C+30*uyDx,E+30*uyDy,cool,1.6,5.8)+
-  equation(C+38*uyDx+2,E+38*uyDy+2,[{symbol:'uy',color:cool}],.79,100,'start');
+  equation(C+(port?31:38)*uyDx+(port?-4:2),E+(port?31:38)*uyDy+(port?12:2),[{symbol:'uy',color:cool}],port?.74:.79,100,'start');
  const [u,v]=at(-.5,-.5),tx=cam.x-205,ty2=cam.y+166;
  const lead=poly([[u,v],[tx+58,ty2-24],[tx,ty2-24]]);
  let key=path(lead,black,3.6,.78)+path(lead,silver,1.25)+dot(tx,ty2-24,2.7,silver);
@@ -943,7 +943,7 @@ function cellVolumeKey(){
  for(const i of [0,1])out+=face([base[i],base[i+1],lid[i+1],lid[i]],i?'#b64e19':'url(#amber)',1,'#ffc063',1.25);
  out+=face(lid,'#ffdf81',1,'#fff2bc',1.5);
  out+=label(44,-43,'DIFFERENTIAL ELEMENT',gold,'middle',13.4,1.76);
- out+=equation(44,-2,[['dΦ',48,gold],'=',...factor('gi','U'),'gap','du'],.92);
+ out+=equation(44,-2,[['d',19,gold,false],'E','=',...factor('gi','U'),'gap','du'],.90);
  out+=txt(44,43,sub+' × '+sub+' fine cells per pixel',18,muted);
  return groupId('cellVolume',out)
 }
@@ -1173,8 +1173,8 @@ function bench(){
  const shared=plane(n0,n0,mul(chart.east,-1),chart.north,.158,half,half,X,plus(x,X0,-1));
  // Solve for the pixel basis in the locked compass convention. Both
  // directions invert through O, so N × E remains -na after the roll.
- const H=plus(mul(axis.east,cos(theta)),axis.north,sin(theta));
- const V=plus(mul(axis.east,sin(theta)),axis.north,-cos(theta));
+ const H=plus(mul(axis.east,cos(theta)),axis.north,-sin(theta));
+ const V=plus(mul(axis.east,-sin(theta)),axis.north,-cos(theta));
  const det=plane(C,na,H,V,.1,4.5,3.5,U,plus(u,U0,-1));
  return {s,pole,sky,n0,na,u,x,X,U,shared,det,focus}
 }
@@ -1327,7 +1327,7 @@ function sphereCompass(){
  return compassArrows('sphereCompass',plus(screen(s),[75,-4]),direction(north),direction(east),cool,1.12)
 }
 function planeCompass(cam,det,q){
- const {a,b,center}=cam,angle=det?theta:0,flat=step(.72,1,q),scale=benchScale();
+ const {a,b,center}=cam,angle=det?-theta:0,flat=step(.72,1,q),scale=benchScale();
  // Carry the actual plane directions all the way into compass(..., 0/1).
  // Only the annotation's origin and size move independently of the field.
  const north=plus(mul(b,cos(angle)),a,-sin(angle)),east=plus(mul(a,-cos(angle)),b,-sin(angle));
@@ -1897,7 +1897,7 @@ function pairOfPlanes(q){
   if(amber)out+=twinIntegration([native,shared],amber);
   const spread=step(7.01,7.11,t)*(1-step(7.23,7.30,t));
   const proof=step(7.10,7.15,t)*(1-step(7.62,7.70,t)),y=port?879:mix(392,484,spread);
-  if(proof)out+=grp(groupId('patchEquality',label(W/2,y-45,'INVARIANT FLUX ELEMENT',gold)+
+  if(proof)out+=grp(groupId('patchEquality',label(W/2,y-45,'INVARIANT RESPONSE ELEMENT',gold)+
    equation(W/2,y,[...patchU,'=',...patchX],port?1.19:1.02,port?660:434)),proof)
  }else out=planeMap(true,native,sky,left,open)+planeMap(false,shared,sky,right,open);
  if(open){
@@ -2017,7 +2017,7 @@ function optical(){
  trace.sharedStage={x,y,v,slide,soloAlpha,arrowAlpha,fourierAlpha,cardAlpha,clip};
  return grp(panels,alpha)
 }
-const filtered=()=>[fmt(P.integrals[2]),130,gold];
+const filtered=()=>[fmt(P.value),130,gold];
 function lowpassLaw(){
  return formula([...fullIntegral('f'),'aprox',...fullIntegral('fb'),'=',filtered(),units],1,1.08)
 }
@@ -2102,8 +2102,9 @@ function frequencyPanel(view,kernel,clip,zoom,sample,selection=0,labels=1,merge=
    const name=kernel?'imkhat'+(idx||''):'imfhat_lp';
    image=cropCircle(outline(name,x,y,spectrumWidth(r)),x,y,r)
   }else{
-   const raw=outline('imfhat',x,y,spectrumWidth(r)),edge=mix(s/Math.SQRT2,r,clip);
-   image=clip?cropCircle(raw,x,y,edge)+ring(x,y,edge,white,1.7,.85*sin(PI*clip)):raw
+   const raw=outline('imfhat',x,y,spectrumWidth(r)),edge=r*mix(D.maskRadii[0]/nu,1,clip);
+   const ringAlpha=edge<=s/Math.SQRT2+1.5?.85*sin(PI*clip):0;
+   image=clip?cropCircle(raw,x,y,edge)+(ringAlpha?ring(x,y,edge,white,1.7,ringAlpha):''):raw
   }
  }
  if(sample){
@@ -2131,7 +2132,7 @@ function frequencyPanel(view,kernel,clip,zoom,sample,selection=0,labels=1,merge=
   (()=>{const a=cornerXY(l,top,fpPad,fpMin,'|F(V)|',fpScale),b=cornerXY(l,top,fpPad,fpMin,'|Fb(V)|',fpScale);return [mix(a[0],b[0],clip),mix(a[1],b[1],clip)]})();
  const tag=(!kernel&&clip<1&&!discrete?slimInk:softHalo)(equation(fpX,fpY,title,fpScale,124,'start'));
  const modeR=r+(s<215?21:24.5),modeX=x+modeR*.719,modeY=y-modeR*.695+4;
- const modeTag=(!kernel||!discrete)&&selection?grp(softHalo(equation(modeX,modeY,['nu'],s<215?.62:.70)),selection):'';
+ const modeTag=!kernel&&selection?grp(softHalo(equation(modeX,modeY,['nu'],s<215?.62:.70)),selection):'';
  return groupId(name,rect(l,top,s,s,'#030710')+crop(image,l,top,s,s)+grp(tag+(legend?softHalo(legend):'')+modeTag,labels)+
    rect(l,top,s,s,'none',color,1.2,.51))
 }
@@ -2165,16 +2166,16 @@ function fourierOnlyFrame(fx,y,v,fs,rowX,realFade=0){
 function resultStrip(j,mode=0){
  const [l,top,w,h]=cardBox(mode),x=l+w/2,y=top+h-(port?116:138);
  return line(l+25,y,l+w-25,y,'#354967')+
-  equation(port?l+208:x,y+(port?58:48),[...terms[j],'=',[fmt(P.integrals[j]),130,gold],units],.98,port?365:w-40)+
+  equation(port?l+208:x,y+(port?58:48),[...terms[j],'=',[fmt(P.value),130,gold],units],.98,port?365:w-40)+
   txt(port?l+608:x,y+(port?64:100),'Relative change  '+shiftText(j),port?16:17.5,mint)
 }
 function unfilteredStrip(mode=2){
  const [l,top,w,h]=cardBox(mode),x=l+w/2,y=top+h-(port?116:138);
  return line(l+25,y,l+w-25,y,'#354967')+
-  equation(port?l+208:x,y+(port?58:48),[...terms[1],'=',[fmt(P.integrals[1]),130,gold],units],.98,port?365:w-40)+
+  equation(port?l+208:x,y+(port?58:48),[...terms[1],'=',[fmt(P.value),130,gold],units],.98,port?365:w-40)+
   txt(port?l+608:x,y+(port?64:100),'Spatial & Fourier integrals match exactly',port?15.5:17,mint)
 }
-const lowpassChain=['=','intV','Kh','star','(','V',')',...factor('Fb','V'),'dnu','aprox',...fullIntegral('fb')];
+const lowpassChain=['aprox','intV','Kh','star','(','V',')',...factor('Fb','V'),'dnu','=',...fullIntegral('fb')];
 function parseval(clip=1){
  const [l,top,w,h]=cardBox(2),x=l+w/2,cx=port?l+206:x,rx=port?l+606:x,filt=step(.18,.82,clip);
  const head=grp(heading(cx,top+46,"PARSEVAL’S IDENTITY",skyC,15),1-filt)+
@@ -2332,21 +2333,23 @@ const weightDef=['A','define','Kh','star','(','nu',')','=','intX',...factor('K',
 function inspector(){
  const [l,top,w,h]=cardBox(),x=l+w/2;
  const cx=port?l+206:x,sx=port?l+606:x;
+ const kxStr=String(k[2*mode]).replace('-','−'),kyStr=String(k[2*mode+1]).replace('-','−');
+ const modeReadout='Selected mode  k_α = ('+kxStr+', '+kyStr+')   ·   click any mode to inspect';
  if(port){
   let out=glass(l,top,w,h)+line(x,top+26,x,top+h-26,'#354967');
   out+=heading(cx,top+48,'INTEGRAL TO FINITE SUM',skyC,13.5);
-  out+=fourierNote('With f̆_L discrete at ν_α, pointwise product',top+102,14.5,cx,white);
+  out+=fourierNote('With f̆̂_L(ν) discrete at ν_α, pointwise product',top+102,14.5,cx,white);
   out+=fourierNote('samples K̂ᵢ*(ν) only at ν_α:',top+132,14.5,cx,mint);
   out+=equation(cx,top+214,siftingLine1,.78,374);
   out+=equation(cx,top+292,siftingLine2,.82,374);
-  out+=fourierNote('Click any mode on the disks to inspect ν_α.',top+408,13.5,cx,dim);
+  out+=fourierNote('Selected k_α = ('+kxStr+', '+kyStr+') · click disk to inspect',top+408,13.2,cx,dim);
   out+=heading(sx,top+48,'RESPONSE WEIGHTS',ks,13.5);
   out+=equation(sx,top+182,weightDef,.76,376);
   out+=fourierNote('Evaluated directly in Fourier space.',top+276,14.4,sx,muted);
   return groupId('inspector',out)
  }
  let out=glass(l,top,w,h)+heading(x,top+48,'INTEGRAL TO FINITE SUM',skyC,14.5);
- out+=fourierNote('With f̆_L discrete at ν_α, pointwise multiplication samples K̂ᵢ*(ν)',top+100,16.1,x,white);
+ out+=fourierNote('With f̆̂_L(ν) discrete at ν_α, pointwise multiplication samples K̂ᵢ*(ν)',top+100,16.1,x,white);
  out+=fourierNote('only at the M retained frequencies, reducing the integral to a sum:',top+134,16.1,x,mint);
  out+=line(l+26,top+176,l+w-26,top+176,'#354967');
  out+=equation(x,top+244,siftingLine1,.88,w-42);
@@ -2354,7 +2357,7 @@ function inspector(){
  out+=line(l+26,top+392,l+w-26,top+392,'#354967');
  out+=heading(x,top+436,'RESPONSE WEIGHTS',ks,14);
  out+=equation(x,top+506,weightDef,.87,w-40);
- out+=fourierNote('Click any mode on the disks to inspect ν_α.',top+584,13.8,x,dim);
+ out+=fourierNote(modeReadout,top+584,13.6,x,dim);
  return groupId('inspector',out)
 }
 function convergence(x,y,w,h,r,n){
@@ -2493,7 +2496,7 @@ function bar(id,x,y,len){
  const rule=line(x,y,x+len,y,white,1.5);
  return groupId(id,line(x,y,x+len,y,ink,3.7)+rule+inkLabel(id+'unit',mono(x+len/2,y-5,'0.3″',11.5,white)))
 }
-const diagramTargets=[[2,7,12,13,14],[2,0,8,0,14],[3,9,12,15,15],[1,0,9,0,0]];
+const diagramTargets=[[2,7,12,13,14],[2,0,8,0,15],[3,9,12,13,15],[1,0,9,0,0]];
 const panelSymbols=[[['fa'],['f'],['fb'],['fl'],['fi']],[['ku'],null,['K'],null,['A']],[['ku','fa'],['K','f'],['K','fb'],['K','fl'],['A','fi']],[['ri'],null,['ri']]];
 function layout(){
  const cols=port?[124,297,470,643,816]:[224,472,720,968,1216];
@@ -2689,8 +2692,8 @@ function summary(outAlpha=1,skipFourierCol=false){
  }
  for(let j=0;j<4;j++)for(let i=0;i<5;i++){
   if(!diagramTargets[j][i])continue;
-  const focus=i===4&&j<3,sharedObs=i===2&&j===3,delay=j===3? .32:.032*i+j*.106;
-  if((focus||sharedObs)&&skipFourierCol)continue;
+  const focus=i===4&&j<3,delay=j===3? .32:.032*i+j*.106;
+  if(focus&&skipFourierCol)continue;
   const alpha=focus?1:step(.35+delay,.67+delay,time);
   const body=diagramCell(plan,i,j,qx,a,qx,qy);
   if(focus)front+=body;
@@ -2717,39 +2720,24 @@ function vectorMatrixView() {
   const tileN = side * side;
   const tileM = 1612193;
 
-  // Align the column rules and the bottom of the shared-plane caption with the stage.
   const bx = port ? 48 : 52;
   const by = port ? 148 : 144;
   const dividerX = port ? 450 : 816;
-  const stageBottom = port ? 1296 : 776;
+  const stageBottom = port ? 1288 : 776;
   const gutter = 46;
   const paneLeft = port ? 54 : dividerX + gutter;
   const paneRight = W - (port ? 54 : 58);
   const ruleY = 38;
 
   const bw18 = 704;
-  const bx18 = port ? (W - bw18) / 2 : 48;
-  const mid18 = port ? 286 : 322;
-  const splitY = port ? 748 : 512;
+  const bx18 = port ? (W - bw18) / 2 : 56;
+  const mid18 = port ? 276 : 322;
+  const splitY = port ? 720 : 512;
+  const portBottomSplitY = 1104;
 
   const colors = [blue, violet, gold];
-  const rowY = port ? [116, 268, 420] : [132, 314, 496];
-  const busTargetY = port ? 514 : 614;
-
-  // Portrait stacks the vector diagram and the same pair of readouts below the strips.
-  // Work up from the shared baseline so the stamp and observed card share both edges.
-  const cardWidth = port ? 520 : paneRight - paneLeft;
-  const cardLeft = port ? (W - cardWidth) / 2 : paneLeft;
-  const cardRight = cardLeft + cardWidth;
-  const panelSide = 108;
-  const captionOffset = 22;
-  const observedTop = stageBottom - captionOffset - panelSide;
-  const observedLeft = cardLeft + panelSide + 52;
-  const valueHeight = 52;
-  const expectationHeight = 84 + valueHeight;
-  const expectationBottom = observedTop - (port ? 58 : 66);
-  const expectationTop = expectationBottom - expectationHeight;
-  const equationScale = 0.80;
+  const rowY = port ? [112, 258, 404] : [132, 314, 496];
+  const busTargetY = port ? 498 : 614;
 
   const rise = (a, b) => step(a, b, t);
   const unit = v => Math.max(0, Math.min(1, v));
@@ -2849,6 +2837,36 @@ function vectorMatrixView() {
     );
   }
 
+  // Slender right-pointing grouping curly brace } — zero arrowheads anywhere outside C^M vectors.
+  function curlyBrace(x, yTop, yMid, yBot, w, c = gold, lw = 1.9, a = 0.84) {
+    const r = Math.min(
+      12,
+      Math.max(2, (yMid - yTop) * 0.32),
+      Math.max(2, (yBot - yMid) * 0.32),
+      w * 0.78
+    );
+    const xm = x + w * 0.5;
+    const d = "M " + num(x) + " " + num(yTop)
+      + " C " + num(xm) + " " + num(yTop) + " " + num(xm) + " " + num(yTop + r * 0.35) + " " + num(xm) + " " + num(yTop + r)
+      + " L " + num(xm) + " " + num(yMid - r)
+      + " C " + num(xm) + " " + num(yMid - r * 0.22) + " " + num(x + w * 0.82) + " " + num(yMid) + " " + num(x + w) + " " + num(yMid)
+      + " C " + num(x + w * 0.82) + " " + num(yMid) + " " + num(xm) + " " + num(yMid + r * 0.22) + " " + num(xm) + " " + num(yMid + r)
+      + " L " + num(xm) + " " + num(yBot - r)
+      + " C " + num(xm) + " " + num(yBot - r * 0.35) + " " + num(xm) + " " + num(yBot) + " " + num(x) + " " + num(yBot);
+    return path(d, c, lw, a);
+  }
+
+  // Vector-outlined blackboard-bold E[R_sub] matching mathToken('E') across all indices (1, i, N).
+  function expTag(x, y, sub = "i", col = gold, sc = 0.70) {
+    const end = sub === "N" ? 69 : 61;
+    const g = path("M0 -12H17V-7 M0 -12H4V11H0 M8 -12V11H17V6 M4 11H8 M8 -1H15 M15 -4V2", col, 1.65)
+      + serif(19, 7.6, "[", 32, col, "start", false)
+      + serif(31, 11, "R", 34, col, "start", true)
+      + serif(53, 17, sub, 20, col, "start", sub !== "1")
+      + serif(end, 7.6, "]", 32, col, "start", false);
+    return grp(move(g, x, y, sc), 1, "", 'data-math="true"');
+  }
+
   function threeDots(x, y, c, vertical = false, r = 1.5, gap = 5.5) {
     let out = "";
     for (let j = -1; j <= 1; ++j) {
@@ -2913,17 +2931,16 @@ function vectorMatrixView() {
     const sampleRanks = [
       0, 14, 42, 95, 180,
       780, 1650, 2900, 4200, 5600,
-      7400, 8600, 9500, 10250, M - 4
+      7400, 8600, 9500, 10250, M - 1
     ];
     const samples = sampleRanks.map(rk => {
       const j = order[Math.min(M - 1, Math.max(0, rk))];
       return { j, kx: k[2 * j], ky: k[2 * j + 1] };
     });
 
-    const sceneBars = samples.map((s, n) => {
+    const sceneBars = samples.map(s => {
       const mag = Math.hypot(d * f[2 * s.j], d * f[2 * s.j + 1]);
-      const ph = Math.atan2(f[2 * s.j + 1], f[2 * s.j]);
-      return { mag, sign: n === 0 ? 1 : (Math.cos(ph + 0.35 * n) >= 0 ? 1 : -1) };
+      return { mag, sign: 1 };
     });
     const sceneBarMax = Math.max(1e-30, ...sceneBars.map(b => b.mag));
 
@@ -2951,12 +2968,11 @@ function vectorMatrixView() {
       );
       const tol = 8 * M * Number.EPSILON * Math.max(1, denom, Math.abs(source.value));
 
-      const respBars = samples.map((s, n) => {
+      const respBars = samples.map(s => {
         const re = source.A[2 * s.j] / d;
         const im = source.A[2 * s.j + 1] / d;
         const mag = Math.hypot(re, im);
-        const ph = Math.atan2(im, re);
-        return { mag, sign: n === 0 ? 1 : (Math.cos(ph - 0.25 * n) >= 0 ? 1 : -1) };
+        return { mag, sign: 1 };
       });
       const respBarMax = Math.max(1e-30, ...respBars.map(b => b.mag));
 
@@ -3029,16 +3045,19 @@ function vectorMatrixView() {
   const model = data.models[idx];
   const localOpacity = 1 - rise(16.00, 16.10);
 
-  // Clear the outgoing rule, captions and formula before the moving disks
-  // reach them. The Step 16 markup stays cached throughout this fade.
   if (layers.diagramBase) {
     opacity.diagramBase = 1 - rise(15.00, 15.06);
     opacity.diagramEnd = 1 - rise(15.00, 15.08);
     opacity.diagramPanels = 1 - rise(15.00, 15.11);
   }
+  layers.s17SharedObs = "";
+  opacity.s17SharedObs = 0;
+  layers.s17Overlay = "";
+  opacity.s17Overlay = 0;
+
   const glide = rise(15.00, 15.36);
   const movingX = mix(plan.cols[4], bx + 62, glide * (0.25 + 0.75 * glide));
-  const panelSize = mix(plan.size, port ? 108 : 112, glide);
+  const panelSize = mix(plan.size, port ? 104 : 112, glide);
   const diskRadius = panelSize * 0.288;
   const centers = rowY.map((y, j) => mix(plan.rows[j] - by, y, glide));
   const busStart = (plan.rows[2] + plan.size / 2 + plan.bus) / 2;
@@ -3109,15 +3128,17 @@ function vectorMatrixView() {
   const dotX1 = xLeft + 0.304 * stripSpan;
   const dotX2 = xLeft + 0.660 * stripSpan;
 
-  function barHeight(bar, peak) {
+  function barHeight(bar, peak, signedRow) {
     if (bar.mag <= 0) return 0;
     const amp = Math.log1p(4500 * bar.mag / peak) / Math.log1p(4500);
-    return bar.sign * (4.0 + 15.5 * amp);
+    return signedRow ? bar.sign * (4.0 + 15.5 * amp) : (4.2 + 23.5 * amp);
   }
 
   function coordinateStrip(j, bars, peak) {
     const cy = centers[j];
     const c = colors[j];
+    const signedRow = j === 2;
+    const baseLineY = signedRow ? cy : cy + 12;
     const start = (port ? 15.25 : 15.16) + 0.07 * j;
     const progress = unit((t - start) / 0.46);
     if (progress <= 0) return "";
@@ -3127,9 +3148,9 @@ function vectorMatrixView() {
 
     if (frame > 0) {
       let outline = bracket(xLeft, xRight, cy - 23, cy + 23, c, 1.4, 8);
-      outline += line(xLeft + 12, cy, xRight - 12, cy, c, 0.85, 0.30);
-      outline += threeDots(dotX1, cy, muted);
-      outline += threeDots(dotX2, cy, muted);
+      outline += line(xLeft + 12, baseLineY, xRight - 12, baseLineY, c, 0.85, 0.30);
+      outline += threeDots(dotX1, signedRow ? cy : cy - 1, muted);
+      outline += threeDots(dotX2, signedRow ? cy : cy - 1, muted);
       body += visible(outline, frame);
     }
 
@@ -3145,17 +3166,17 @@ function vectorMatrixView() {
         const fromY = cy - diskRadius * sMode.ky / cut;
         const arcLift = (n % 2 === 0 ? -1 : 1) * 12;
         const xx = mix(fromX, x, flight);
-        const yy = mix(fromY, cy, flight) + 4 * flight * (1 - flight) * arcLift;
+        const yy = mix(fromY, baseLineY, flight) + 4 * flight * (1 - flight) * arcLift;
         body += dot(xx, yy, 2.2, c, Math.sin(Math.PI * flight));
       }
 
       if (settled > 0) {
-        const h = barHeight(bars[n], peak) * settled;
+        const h = barHeight(bars[n], peak, signedRow) * settled;
         const wBar = 10.5;
         if (Math.abs(h) > 0.2) {
           body += rect(
             x - wBar / 2,
-            h > 0 ? cy - h : cy,
+            h > 0 ? baseLineY - h : baseLineY,
             wBar,
             Math.abs(h),
             c, "none", 0,
@@ -3182,7 +3203,7 @@ function vectorMatrixView() {
         ann += words(xLeft + 40, cy - 39, "Pixel response", 230, 17.2, violet, "start");
       } else {
         ann += equation(xLeft + 6, cy - 44, ["A", "fi"], 0.66, 110, "start");
-        ann += words(xLeft + 66, cy - 39, "Elementwise product", 250, 17.2, gold, "start");
+        ann += words(xLeft + 66, cy - 39, "Mode contributions", 250, 17.2, gold, "start");
       }
 
       ann += numberText(slotXs[0], cy + 44, "1", 26, 13.5, muted);
@@ -3214,11 +3235,11 @@ function vectorMatrixView() {
     const total = rise(15.66, 15.86);
     if (total > 0) {
       let res = arrow(78, busY, 173, busY, gold, 1.35, 5.3, 0.82);
-      res += words(xLeft + 2, busY + 6, "Summation", 112, 17.2, gold, "start");
+      res += words(xLeft + 2, busY + 6, "Summation", 108, 17.0, gold, "start");
       res += equation(
         xLeft + 112, busY,
-        ["E", "=", [six(px.value), 132, gold, false], [" MJy/sr", 102, muted, false]],
-        0.80, xRight - (xLeft + 112), "start"
+        ["E", "=", "vecAi", "vecF", "=", [six(px.value), 132, gold, false], [" MJy/sr", 102, muted, false]],
+        0.78, xRight - (xLeft + 112), "start"
       );
       body += visible(res, total);
     }
@@ -3226,12 +3247,14 @@ function vectorMatrixView() {
     return placed(body, movingX - 62, by, localOpacity);
   }
 
-  // The selected response depends on the pixel. Keep the scene and the origin
-  // fixed across selections, with room for the steepest response and its subscript.
-  const vectorHeadingY = port ? 702 : by;
-  const fanHeadingY = port ? 798 : by;
-  const fanRight = port ? dividerX - 24 : paneRight;
-  const fanBottom = port ? stageBottom : splitY;
+  // Stationary origin O and immovable blue vector f (0.00 px drift across Steps 17 & 18!),
+  // grouped via a slender right curly brace } into 1 pixel (Step 17) -> vertical N-pixel stream (Step 18).
+  const gy = port ? splitY + 14 : by;
+  const ox = port ? 128 : 896;
+  const oy = port ? 928 : 336;
+  const braceX = port ? 416 : 1102;
+  const braceW = port ? 26 : 24;
+  const colCx = port ? 526 : 1196;
 
   function vectorPlane() {
     const appear = rise(15.38, 15.58);
@@ -3240,27 +3263,18 @@ function vectorMatrixView() {
     const old = localOpacity;
     const tile = rise(16.18, 16.42);
     const expandA = rise(16.10, 16.50);
-    const gy = mix(vectorHeadingY, fanHeadingY, expandA);
-    const right = mix(paneRight, fanRight, expandA);
-    const cx = (paneLeft + right) / 2;
-    const angF = 19 * Math.PI / 180;
-    const angA = angF - (0.36 + 0.40 * model.theta);
-    const lenF = port ? 200 : 244;
-    const lenA = (port ? 130 : 154) * model.responseNorm / data.maxResponseNorm;
-    const activeLenA = mix(lenA, port ? 178 : 190, expandA);
-    const fanLength = 154;
-    const fanEnd = -68 * Math.PI / 180;
+    const swShrink = rise(16.10, 16.40);
+    const streamOpen = rise(16.38, 16.82);
+    const cx = (paneLeft + paneRight) / 2;
 
-    // Center the visible span from O to the scene caption. In the matrix view
-    // center the ink from the top of italic f to the last faint arrowhead.
-    const labelSize = 14.8;
-    const sceneReach = lenF * Math.cos(angF) + 35 + textWidth("Static scene", labelSize);
-    const ox = cx - (sceneReach - 26) / 2;
-    const topReach = lenF * Math.sin(angF) + 14;
-    const bottomReach = -fanLength * Math.sin(fanEnd);
-    const vectorOrigin = vectorHeadingY + ruleY + 30 + topReach;
-    const fanOrigin = (fanHeadingY + ruleY + fanBottom + topReach - bottomReach) / 2;
-    const oy = mix(vectorOrigin, fanOrigin, expandA);
+    const angF = 21 * Math.PI / 180;
+    const angA = angF - (0.36 + 0.40 * model.theta);
+    const lenF = port ? 218 : 178;
+    const lenA17 = (port ? 174 : 146) * (0.76 + 0.24 * model.responseNorm / data.maxResponseNorm);
+    const activeLenA = mix(lenA17, port ? 186 : 156, expandA);
+    const fanLength = port ? 152 : 136;
+    const fanEnd = -66 * Math.PI / 180;
+
     const fx = ox + lenF * Math.cos(angF);
     const fy = oy - lenF * Math.sin(angF);
     const ax = ox + activeLenA * Math.cos(angA);
@@ -3270,12 +3284,10 @@ function vectorMatrixView() {
 
     let heading = visible(headingWithCm(cx, gy + 20, "INNER PRODUCT IN"), old);
     heading += visible(headingWithCm(cx, gy + 20, "PIXEL RESPONSES IN"), tile);
-    heading += line(paneLeft, gy + ruleY, right, gy + ruleY, muted, 0.8, 0.28);
+    heading += line(paneLeft, gy + ruleY, paneRight, gy + ruleY, muted, 0.8, 0.28);
 
-    // Eleven faint rays on each side of A_i leave an open angle around the
-    // selected ray without dropping a different number of arrows for each pixel.
     let body = "";
-    if (t > 16.30) {
+    if (t > 16.26) {
       const fanStart = 4 * Math.PI / 180;
       const gap = 0.095;
       for (let j = 0; j < 22; ++j) {
@@ -3283,7 +3295,7 @@ function vectorMatrixView() {
         const ang = j < 11
           ? mix(fanStart, angA + gap, j / 10)
           : mix(angA - gap, fanEnd, (j - 11) / 10);
-        const sp = rise(16.30 + 0.14 * u, 16.66 + 0.16 * u);
+        const sp = rise(16.26 + 0.14 * u, 16.64 + 0.16 * u);
         const l = fanLength * sp;
         if (l > 12) {
           body += arrow(
@@ -3297,7 +3309,7 @@ function vectorMatrixView() {
       }
     }
 
-    // Upper ray: static scene vector f (sky blue)
+    // Immovable upper ray: static scene vector f (sky blue)
     if (sceneGrow > 0) {
       const ex = mix(ox, fx, sceneGrow);
       const ey = mix(oy, fy, sceneGrow);
@@ -3305,12 +3317,12 @@ function vectorMatrixView() {
         body += line(ox, oy, ex, ey, blue, 8, 0.055);
         body += arrow(ox, oy, ex, ey, blue, 3.05, 8.6, sceneGrow);
       }
-      let fLab = equation(fx + 12, fy - 2, ["vecF"], 0.90, 40, "start");
-      fLab += words(fx + 35, fy + 4, "Static scene", right - fx - 42, labelSize, blue, "start");
+      let fLab = equation(ox + 44, fy - 16, ["vecF"], 0.84, 38, "start");
+      fLab += words(ox + 66, fy - 10, "Static scene", 136, 15.2, blue, "start");
       body += visible(fLab, rise(15.60, 15.74));
     }
 
-    // The selected pixel keeps the same violet label throughout the expansion.
+    // Selected pixel response ray A_i (violet)
     if (respGrow > 0) {
       const ex = mix(ox, ax, respGrow);
       const ey = mix(oy, ay, respGrow);
@@ -3318,15 +3330,25 @@ function vectorMatrixView() {
         body += line(ox, oy, ex, ey, violet, 8, 0.06);
         body += arrow(ox, oy, ex, ey, violet, 3.05, 8.6, respGrow);
       }
-      let aLab = equation(ax + 12, ay + 1, ["vecAi"], 0.88, 52, "start");
-      aLab += words(ax + 45, ay + 6, "Pixel response", right - ax - 52, labelSize, violet, "start");
-      body += visible(aLab, rise(15.66, 15.80));
+      let aLab17 = equation(ox + 30, ay + 20, ["vecAi"], 0.82, 48, "start");
+      aLab17 += words(ox + 62, ay + 25, "Pixel response", 148, 15.0, violet, "start");
+      body += visible(aLab17, rise(15.66, 15.80) * old);
+
+      const fanBottomY = oy - fanLength * Math.sin(fanEnd);
+      const fanLabX = ox + (port ? 64 : 52);
+      const fanLabY = Math.min((port ? portBottomSplitY : splitY) - 16, fanBottomY + (port ? 18 : 13));
+      let aLab18 = indexed(fanLabX, fanLabY - 6, "A", "1", violet, 20);
+      aLab18 += threeDots(fanLabX + 26, fanLabY - 2, violet, false, 1.3, 4.4);
+      aLab18 += indexed(fanLabX + 52, fanLabY - 6, "A", "i", violet, 21);
+      aLab18 += threeDots(fanLabX + 78, fanLabY - 2, violet, false, 1.3, 4.4);
+      aLab18 += indexed(fanLabX + 106, fanLabY - 6, "A", "N", violet, 20);
+      body += visible(aLab18, rise(16.52, 16.78));
     }
 
-    // Subtle coupling arc between upper f and lower A_i on Step 17
-    const showArc = rise(15.70, 15.86) * old;
+    // Gold inner-product coupling arc on Step 17
+    const showArc = rise(15.68, 15.84) * old;
     if (showArc > 0) {
-      const r = port ? 36 : 44;
+      const r = port ? 48 : 44;
       const sx = ox + r * Math.cos(angF);
       const sy = oy - r * Math.sin(angF);
       const ex = ox + r * Math.cos(angA);
@@ -3334,7 +3356,7 @@ function vectorMatrixView() {
       body += path(
         "M " + num(sx) + " " + num(sy)
         + " A " + r + " " + r + " 0 0 1 " + num(ex) + " " + num(ey),
-        gold, 1.50, 0.84 * showArc
+        gold, 1.65, 0.88 * showArc
       );
     }
 
@@ -3342,116 +3364,119 @@ function vectorMatrixView() {
     body += dot(ox, oy, 3.8, white);
     body += serif(ox - 19, oy + 6, "O", 18.5, muted);
 
+    // Zero-arrow grouping curly brace } + 1-pixel swatch -> vertical N-pixel stream
+    const showPayoff = rise(15.70, 15.88);
+    if (showPayoff > 0) {
+      const streamTop = port ? 808 : 212;
+      const streamBot = port ? 1072 : 478;
+      const streamMid = (streamTop + streamBot) / 2;
+
+      const bTop = mix(fy + 4, streamTop + 6, streamOpen);
+      const bMid = mix(oy, streamMid, swShrink);
+      const bBot = mix(ay - 4, streamBot - 6, streamOpen);
+      let out = curlyBrace(braceX, bTop, bMid, bBot, braceW, gold, 1.95, 0.86);
+
+      // Step 18 vertical pixel stream bracket & neighboring swatches
+      if (streamOpen > 0) {
+        const colHalf = 23;
+        let stream = bracket(colCx - colHalf, colCx + colHalf, streamTop, streamBot, white, 1.65, 8);
+        stream += cap(colCx, streamTop - 13, "N PIXELS", 116, gold);
+
+        // Top endpoint pixel 1
+        const y1 = streamTop + 26;
+        stream += rect(colCx - 10.5, y1 - 10.5, 21, 21, grey(0.055), "#b8c7dd", 1.05, 0.88);
+        stream += expTag(colCx + 35, y1 - 2, "1", muted, 0.58);
+        stream += threeDots(colCx, y1 + 29, muted, true, 1.5, 5.4);
+
+        // Real contiguous detector neighbor expectations around pixel i (excluding center dx=0 drawn below)
+        const ix0 = px.x - 584;
+        const iy0 = px.y - 92;
+        const pitch = 29;
+        for (const dx of [-2, -1, 1, 2]) {
+          const ix = Math.max(0, Math.min(16, ix0 + dx));
+          const iy = Math.max(0, Math.min(16, iy0));
+          const nVal = noiseless[iy * 17 + ix];
+          const vy = streamMid + dx * pitch;
+          const delay = Math.abs(dx) === 1 ? 0.12 : 0.28;
+          const cellAlpha = unit((streamOpen - delay) / (1 - delay));
+          if (cellAlpha > 0) {
+            stream += visible(
+              rect(colCx - 10.5, vy - 10.5, 21, 21, grey(nVal), "#9fb2ce", 0.95, 0.92),
+              cellAlpha
+            );
+          }
+        }
+
+        // Bottom endpoint pixel N
+        const yN = streamBot - 26;
+        stream += threeDots(colCx, yN - 29, muted, true, 1.5, 5.4);
+        stream += rect(colCx - 10.5, yN - 10.5, 21, 21, grey(0.085), "#b8c7dd", 1.05, 0.88);
+        stream += expTag(colCx + 35, yN - 2, "N", muted, 0.58);
+
+        out += visible(groupId("s18PixelStream", stream), streamOpen);
+      }
+
+      // Continuous center pixel i swatch: shrinks 60x60 -> 26x26 first so neighbors open with zero overlap
+      const swSize = mix(60, 26, swShrink);
+      const swCy = mix(oy, streamMid, swShrink);
+      out += groupId(
+        "s17PixelSwatch",
+        rect(colCx - swSize / 2, swCy - swSize / 2, swSize, swSize, grey(px.value), gold, 2.3, 1, 1.2)
+      );
+      out += visible(cap(colCx, oy - 42, "1 PIXEL", 96, gold), old);
+
+      // Clean unified E[R_i] + 0.258639 readout right of the pixel / pixel stream
+      const rx = mix(colCx + 46, colCx + 35, swShrink);
+      const ey = mix(oy - 16, streamMid - 11, swShrink);
+      const ny = mix(oy + 11, streamMid + 13, swShrink);
+      const nSize = mix(20.5, 18.2, swShrink);
+      const eScale = mix(0.70, 0.63, swShrink);
+      const room = paneRight - rx + 4;
+      out += expTag(rx, ey, "i", gold, eScale);
+      out += numberText(rx, ny, six(px.value), room, nSize, gold, "start");
+      out += visible(numberText(rx, oy + 31, "MJy/sr", 92, 13.5, muted, "start"), old);
+
+      body += visible(out, showPayoff);
+    }
+
     return visible(heading + groupId("s17Vectors", body), appear);
   }
 
-  const s17DstX = cardLeft + panelSide / 2;
-  const s17DstY = observedTop + panelSide / 2;
-  const s18DstX = bx18 + panelSide / 2;
-  const s18DstY = by + mid18;
-
-  function mountSharedPlaneStamp() {
-    const srcX = plan.cols[2];
-    const srcY = plan.rows[3];
-    const srcS = plan.size;
-    const left0 = srcX - srcS / 2;
-    const top0 = srcY - srcS / 2;
-    const lblScale = port ? 0.66 : 0.54;
-    const [capRX, capRY] = cornerXY(left0, top0, port ? 9.2 : 7.5, port ? 6.4 : 5.2, "ri", lblScale);
-
-    const savedSerial = serial;
-    serial = 9500;
-    let stamp = detail(2, 3, srcX, srcY, srcS, "p3_2_s17");
-    stamp += bar("p3_2_s17bar", left0 + 10, top0 + srcS - 9, plan.scaleLength);
-    stamp += groupId("s17CapRi", inkLabel("p3_2_s17capRi", equation(capRX, capRY, ["ri"], lblScale, 96, "start")));
-    stamp += groupId(
-      "s17CapR",
-      inkLabel("p3_2_s17capR", move(serif(0, 11, "R", 34, white, "start"), capRX, capRY, lblScale))
-    );
-    stamp += rect(left0, top0, srcS, srcS, "none", "#b3c8e2", 1.12, 0.54, 1.2);
-    serial = savedSerial;
-
-    const p16to17 = rise(15.00, 15.38);
-    const x17 = mix(srcX, s17DstX, p16to17);
-    const y17 = mix(srcY, s17DstY, p16to17);
-    // Move left before lifting the stamp, clear of the fading expectation
-    // and the vector origin as the portrait diagram moves into its quadrant.
-    const across = port ? rise(16.00, 16.30) : rise(16.02, 16.36);
-    const lift = rise(16.06, 16.36);
-    const curX = mix(x17, s18DstX, across);
-    const curY = mix(y17, s18DstY, lift);
-    const position = "translate(" + num(curX) + " " + num(curY) + ")";
-    const zoom = mix(srcS, panelSide, p16to17) / srcS;
-
-    layers.s17SharedObs = stamp;
-    opacity.s17SharedObs = 1;
-    opacity.s17CapRi = 1 - rise(15.06, 15.28);
-    opacity.s17CapR = rise(15.16, 15.40);
-    transforms.s17SharedObs = position + " scale(" + zoom + ") "
-      + "translate(" + num(-srcX) + " " + num(-srcY) + ")";
-
-    // Only transforms and opacities change while the stamp travels. The ring
-    // stays on the pixel, including during the change from white to violet.
-    layers.s17Overlay = groupId("s17Ring", ring(0, 0, 6.5, white, 1.35, 0.95))
-      + groupId("s18Ring", ring(0, 0, 6.5, violet, 1.35, 0.95))
-      + groupId("s17PlaneCaption", words(
-        0, panelSide / 2 + captionOffset, "Shared plane Ω", 150, 13.5, muted
-      ));
-    transforms.s17Overlay = position;
-    opacity.s17Overlay = rise(15.72, 15.90);
-    opacity.s17Ring = 1 - lift;
-    opacity.s18Ring = lift;
-    opacity.s17PlaneCaption = 1 - rise(16.00, 16.08) + rise(16.30, 16.46);
-  }
-
-  mountSharedPlaneStamp();
-
-  function readoutCard(left, top, height, tokens, value, color) {
-    const width = cardRight - left;
-    const cx = left + width / 2;
-    const formulaHeight = height - valueHeight;
-    const rule = top + formulaHeight;
-    // Anchor the number and smaller mono unit together as one SVG text run.
-    const amount = six(value)
-      + '<tspan class="mono" font-size="16" fill="' + muted + '" dx="3" dy="-3"> MJy/sr</tspan>';
-    return rect(left, top, width, height, "#10182b", "#587396", 1.08, 0.90, 8)
-      + equation(cx, top + formulaHeight / 2, tokens, equationScale)
-      + line(left + 18, rule, cardRight - 18, rule, "#4b6282", 0.8, 0.38)
-      + serif(cx, rule + valueHeight / 2 + 10, amount, 32, color, "middle", false);
-  }
-
   function sharedObservedClosure() {
-    const show = rise(15.72, 15.88) * localOpacity;
+    const show = rise(15.76, 15.94) * localOpacity;
     if (show <= 0) return "";
 
-    const product = ["langle", "vecAi", ",", "vecF", "rangle"];
-    const expectation = readoutCard(
-      cardLeft, expectationTop, expectationHeight,
-      ["E", "=", ...product, "=", "sum", "A", "fi"], px.value, gold
-    );
-    const observed = readoutCard(
-      observedLeft, observedTop, panelSide,
-      ["ri", "=", ...product, "+", "ep"], px.obs, white
-    );
+    const cardLeft = port ? 176 : paneLeft + 4;
+    const cardRight = port ? 724 : paneRight - 2;
+    const cardW = cardRight - cardLeft;
+    const cx = (cardLeft + cardRight) / 2;
+    const cardTop = port ? portBottomSplitY + 22 : 548;
+    const cardH = port ? 146 : 156;
 
-    // Both arrowheads stop in the open gaps outside the frames.
-    const x = (observedLeft + cardRight) / 2;
-    const y = (expectationBottom + observedTop) / 2;
-    const [plus, stroke] = operatorShapes["+"];
-    const noise = line(x, expectationBottom + 1, x, y - 14, muted, 1.2)
-      + ring(x, y, 13.5, muted, 1)
-      + move(path(plus, white, stroke), x, y)
-      + equation(x + 31, y, ["ep"], equationScale)
-      + arrow(x, y + 14, x, observedTop - 5, muted, 1.2, 5.2);
-    const bridge = arrow(cardLeft + panelSide + 10, s17DstY, observedLeft - 10, s17DstY,
-      muted, 1.35, 5.5);
-    return visible(groupId("s17Expectation", expectation), show)
-      + visible(groupId("s17Observed", observed) + groupId("s17Noise", noise),
-        rise(15.76, 15.94) * localOpacity)
-      + visible(groupId("s17Bridge", bridge), rise(15.76, 15.94) * (1 - rise(16.00, 16.06)));
+    // Zero-arrow vertical stem + "+ epsilon_i" pill linking pixel expectation to recorded pixel
+    const stemX = colCx;
+    const stemTop = oy + 38;
+    const pillY = ((port ? portBottomSplitY : splitY) + stemTop) / 2 + (port ? 20 : 6);
+    let stem = line(stemX, stemTop, stemX, cardTop, muted, 1.35, 0.68);
+    stem += dot(stemX, cardTop, 2.8, muted, 0.85);
+    stem += rect(stemX - 38, pillY - 16, 76, 32, "#10182b", "#4f688a", 1.15, 0.96, 15);
+    stem += equation(stemX, pillY, [{ symbol: "+", color: white }, "ep"], 0.72, 64);
+
+    // Clean recorded detector pixel card
+    const rule = cardTop + (port ? 86 : 92);
+    const amount = six(px.obs)
+      + '<tspan class="mono" font-size="15.5" fill="' + muted + '" dx="4" dy="-3"> MJy/sr</tspan>';
+    let card = rect(cardLeft, cardTop, cardW, cardH, "#10182b", "#587396", 1.12, 0.92, 9);
+    card += cap(cx, cardTop + 28, "RECORDED DETECTOR PIXEL", cardW - 36, muted);
+    card += equation(cx, cardTop + 62, ["ri", "=", "E", "+", "ep"], 0.80, cardW - 44);
+    card += line(cardLeft + 22, rule, cardRight - 22, rule, "#4b6282", 0.85, 0.38);
+    card += rect(cx - 128, rule + 18, 25, 25, grey(px.obs), white, 1.5, 1, 1.0);
+    card += serif(cx + 14, rule + 40, amount, 30, white, "middle", false);
+
+    return visible(groupId("s17Noise", stem) + groupId("s17Observed", card), show);
   }
 
-  // Step 18 ("18: MATRIX"): One exposure on Shared Plane Omega -> A f + epsilon = R in C^M
+  // Step 18 ("18: MATRIX"): One exposure -> A f + epsilon = R (centered cleanly, matching pixel swatch inside R)
   function band(x, y, width, height, c, angle, a, partitions = 22) {
     if (a <= 0 || width < 0.5 || height < 0.5) return "";
     const left = -width / 2;
@@ -3474,7 +3499,6 @@ function vectorMatrixView() {
     const travel = rise(16.04, 16.34);
     const rotate = rise(16.22, 16.44);
     const title = rise(16.10, 16.30);
-    const omegaLink = rise(16.36, 16.50);
     const singleRow = rise(16.32, 16.44);
     const firstResult = rise(16.34, 16.44) * (1 - rise(16.48, 16.55));
     const system = rise(16.54, 16.68);
@@ -3483,14 +3507,14 @@ function vectorMatrixView() {
     const outerRows = rise(16.82, 16.96);
 
     const mid = mid18;
-    const leftA = 144;
-    const rightA = 354;
-    const leftF = 392;
-    const rightF = 446;
-    const leftNoise = 496;
-    const rightNoise = 576;
-    const leftR = 624;
-    const rightR = 704;
+    const leftA = 24;
+    const rightA = 264;
+    const leftF = 308;
+    const rightF = 370;
+    const leftNoise = 426;
+    const rightNoise = 514;
+    const leftR = 570;
+    const rightR = 682;
 
     const aCenter = (leftA + rightA) / 2;
     const fCenter = (leftF + rightF) / 2;
@@ -3507,13 +3531,6 @@ function vectorMatrixView() {
       body += visible(h, title);
     }
 
-    if (omegaLink > 0) {
-      body += groupId("s18Bridge", arrow(
-        panelSide + 9, mid, leftA - 9, mid, violet, 1.45, 5.2, 0.9 * omegaLink
-      ));
-    }
-
-    // Subtle color-consistent row-i guides (violet for A_i, slate for epsilon_i, silver-white for R_i)
     if (singleRow > 0) {
       let accents = rect(leftA + 6, mid - 22, rightA - leftA - 12, 44, violet, "none", 0, 0.085, 5);
       accents += line(leftA + 9, mid + 22, rightA - 9, mid + 22, violet, 1, 0.42);
@@ -3528,7 +3545,6 @@ function vectorMatrixView() {
       body += visible(accents, system);
     }
 
-    // Smooth morph from Step 17's horizontal strips into column f (blue) and row A_i (ALWAYS violet!)
     const stripMid = shift17 + (xLeft + xRight) / 2;
     const sceneX = mix(stripMid, fCenter, travel);
     const sceneY = mix(mix(rowY[0], mid - 190, travel), mid, rotate);
@@ -3536,9 +3552,10 @@ function vectorMatrixView() {
     const sceneHeight = mix(44, 21, travel);
     body += band(sceneX, sceneY, sceneWidth, sceneHeight, blue, 90 * rotate, simplify, 33);
 
-    const rowX = mix(stripMid, 270, travel);
+    const rowBandCenter = leftA + 148;
+    const rowX = mix(stripMid, rowBandCenter, travel);
     const rowCenter = mix(rowY[1], mid, travel);
-    const rowWidth = mix(stripSpan, 130, travel);
+    const rowWidth = mix(stripSpan, 148, travel);
     const rowHeight = mix(44, 16, travel);
     body += band(rowX, rowCenter, rowWidth, rowHeight, violet, 0, simplify, 18);
 
@@ -3559,7 +3576,7 @@ function vectorMatrixView() {
     const reach = 32 + 116 * spread;
     if (singleRow > 0) {
       let central = bracket(leftA, rightA, mid - reach, mid + reach, violet, 1.5, 10);
-      central += indexed(176, mid, "A", "i", violet);
+      central += indexed(leftA + 34, mid, "A", "i", violet);
       central += dot((rightA + leftF) / 2, mid, 2.6, white, 0.9);
       body += visible(central, singleRow);
     }
@@ -3577,7 +3594,8 @@ function vectorMatrixView() {
       symbols += equation((rightF + leftNoise) / 2, mid, ["+"], 0.74, 25);
       symbols += equation((rightNoise + leftR) / 2, mid, ["="], 0.74, 23);
       symbols += indexed(noiseCenter, mid, "ε", "i", noiseInk);
-      symbols += indexed(rCenter, mid, "R", "i", white);
+      symbols += indexed(leftR + 36, mid, "R", "i", white);
+      symbols += rect(rightR - 38, mid - 11, 22, 22, grey(px.obs), gold, 1.75, 1, 1.0);
       body += visible(symbols, system);
     }
 
@@ -3588,12 +3606,12 @@ function vectorMatrixView() {
           const y = mid + sign * offset;
           const a = step(offset + 3, offset + 17, reach);
           if (a > 0) {
-            body += line(208, y, 336, y, violet, 2.1, a * 0.38);
+            body += line(leftA + 74, y, rightA - 18, y, violet, 2.1, a * 0.38);
           }
         }
         const dots = step(84, 108, reach);
         if (dots > 0) {
-          body += visible(threeDots(176, mid + sign * 60, violet, true, 1.5, 6.8), dots);
+          body += visible(threeDots(leftA + 34, mid + sign * 60, violet, true, 1.5, 6.8), dots);
           body += visible(threeDots(noiseCenter, mid + sign * 60, muted, true, 1.5, 6.8), dots * system);
           body += visible(threeDots(rCenter, mid + sign * 60, white, true, 1.5, 6.8), dots * system);
         }
@@ -3605,8 +3623,8 @@ function vectorMatrixView() {
       for (const sign of [-1, 1]) {
         const y = mid + sign * 112;
         const sub = sign < 0 ? "1" : "N";
-        rows += indexed(176, y, "A", sub, violet);
-        rows += band(270, y, 130, 16, violet, 0, 0.70, 18);
+        rows += indexed(leftA + 34, y, "A", sub, violet);
+        rows += band(rowBandCenter, y, 148, 16, violet, 0, 0.70, 18);
         rows += indexed(noiseCenter, y, "ε", sub, muted);
         rows += indexed(rCenter, y, "R", sub, white);
       }
@@ -3625,18 +3643,17 @@ function vectorMatrixView() {
       let dims = "";
       const dimY = mid + 186;
       const roleY = mid + 214;
-      const subNoteY = mid + 258;
+      const subNoteY = mid + 256;
       dims += numberText(aCenter, dimY, comma(tileN) + " × M", 200, 14.2, violet);
       dims += numberText(fCenter, dimY, "M × 1", 92, 14.2, blue);
       dims += numberText(noiseCenter, dimY, comma(tileN) + " × 1", 112, 13.6, muted);
-      dims += numberText(rCenter, dimY, comma(tileN) + " × 1", 112, 13.6, white);
+      dims += numberText(rCenter, dimY, comma(tileN) + " × 1", 116, 13.6, white);
 
       dims += cap(aCenter, roleY, "RESPONSE ROWS", 200, violet);
       dims += cap(fCenter, roleY, "STATIC SCENE", 106, blue);
       dims += cap(noiseCenter, roleY, "NOISE", 92, muted);
       dims += cap(rCenter, roleY, "DATA", 90, white);
 
-      // Subordinate footnote explaining N = 512 x 512 = 262,144 (demoted from headline!)
       const matrixSpanMid = (leftA + rightR) / 2;
       dims += numberText(
         matrixSpanMid, subNoteY,
@@ -3669,40 +3686,51 @@ function vectorMatrixView() {
       { text: "f", math: true, color: blue, pad: 3, dx: 1.0 }
     ];
 
-    const left = port ? dividerX + 24 : paneLeft;
+    let body = "";
+    if (port) {
+      const fLeft = paneLeft, fRight = dividerX - 18, fW = fRight - fLeft, fCx = (fLeft + fRight) / 2;
+      body += cap(fCx, portBottomSplitY + 54, "FORWARD MODEL", fW - 12, blue);
+      body += equation(fCx, portBottomSplitY + 108, forward, 0.78, fW - 12);
+
+      const iLeft = dividerX + 18, iRight = paneRight, iW = iRight - iLeft, iCx = (iLeft + iRight) / 2;
+      const cardY = portBottomSplitY + 26, cardH = 142;
+      body += rect(iLeft, cardY, iW, cardH, "#11192d", "#7568aa", 1.2, 0.90, 9);
+      body += cap(iCx, cardY + 34, "INVERSE PROBLEM", iW - 24, "#d8b4ff");
+      body += mixedMathProse(iCx, cardY + 76, invLine1, iW - 24, 17.6);
+      body += mixedMathProse(iCx, cardY + 112, invLine2, iW - 24, 17.6);
+      return visible(body, a);
+    }
+
+    const left = paneLeft;
     const width = paneRight - left;
     const cx = (left + paneRight) / 2;
-    let body = "";
-    if (!port) body += line(left, splitY, paneRight, splitY, muted, 0.85, 0.26);
 
-    const fwdCapY = port ? 884 : 548;
-    const fwdEqY = port ? 938 : 592;
-    body += cap(cx, fwdCapY, "FORWARD MODEL", width - 20, blue);
-    body += equation(cx, fwdEqY, forward, port ? 0.78 : 0.82, width - 20);
+    body += cap(cx, 548, "FORWARD MODEL", width - 20, blue);
+    body += equation(cx, 592, forward, 0.82, width - 20);
 
-    const padX = port ? 12 : 14;
+    const padX = 14;
     const cardX = left + padX, cardW = width - 2 * padX;
-    const cardY = port ? 1028 : 642, cardH = port ? 160 : 116;
+    const cardY = 642, cardH = 116;
     body += rect(cardX, cardY, cardW, cardH, "#11192d", "#7568aa", 1.2, 0.90, 9);
-    body += cap(cx, cardY + (port ? 38 : 34), "INVERSE PROBLEM", cardW - 28, "#d8b4ff");
-    if (port) {
-      body += mixedMathProse(cx, cardY + 84, invLine1, cardW - 28, 18.4);
-      body += mixedMathProse(cx, cardY + 122, invLine2, cardW - 28, 18.4);
-    } else {
-      body += mixedMathProse(cx, cardY + 80, invFull, cardW - 28, 18.8);
-    }
+    body += cap(cx, cardY + 34, "INVERSE PROBLEM", cardW - 28, "#d8b4ff");
+    body += mixedMathProse(cx, cardY + 80, invFull, cardW - 28, 18.8);
     return visible(body, a);
   }
 
   function separators() {
-    const a = port ? rise(16.32, 16.50) : rise(15.36, 15.56);
+    const a = rise(15.36, 15.56);
     if (a <= 0) return "";
     let body = "";
     if (port) {
       body += line(paneLeft, splitY, paneRight, splitY, muted, 0.9, 0.27);
-      body += line(dividerX, splitY + 26, dividerX, stageBottom, muted, 0.9, 0.25);
+      body += line(paneLeft, portBottomSplitY, paneRight, portBottomSplitY, muted, 0.85, 0.24);
+      const vDiv = rise(16.58, 16.84);
+      if (vDiv > 0) {
+        body += visible(line(dividerX, portBottomSplitY + 18, dividerX, stageBottom - 6, muted, 0.9, 0.25), vDiv);
+      }
     } else {
       body += line(dividerX, by + 4, dividerX, stageBottom, muted, 0.9, 0.27);
+      body += line(paneLeft, splitY, paneRight, splitY, muted, 0.85, 0.25);
     }
     return visible(body, a);
   }
@@ -3726,6 +3754,9 @@ function vectorMatrixView() {
     L: full ? side : L,
     M: full ? tileM : M,
     N: full ? tileN : 1,
+    origin: [ox, oy],
+    braceX,
+    streamCenterX: colCx,
     pixelIndex: idx,
     pixelX: px.x,
     pixelY: px.y,
@@ -3767,7 +3798,7 @@ const escapeText=s=>s.replaceAll('&','&amp;');
 // Procedural Web Audio soundscape (clean, noise-free D-Lydian harmonic bells;
 // zero background drone, zero pink/white noise, zero sub-bass rumble).
 let soundOn=true,actx=null,dryBus=null,wetBus=null,masterGain=null;
-let liveStops=[],lastScrubTick=0,autoTimer=0,audioUnlockedAt=0,unlocking=false;
+let liveStops=[],lastScrubTick=0,autoTimer=0,audioUnlockedAt=0,unlocking=false,unlockChimed=false;
 const audioLive=()=>Boolean(soundOn&&actx&&actx.state==='running');
 const LYDIAN=[220.00,246.94,277.18,293.66,329.63,369.99,415.30,440.00,493.88,554.37,587.33,659.26,739.99,880.00];
 function soundControl(cx,cy){
@@ -3869,11 +3900,11 @@ function fourierNote(line,y,size,x,color){
  // display equations. The two passes measure, then center the complete line.
  const symbols={'|ν_α| ≤ ν_c':['bar','nu','bar','≤','n'],'|ν| ≤ ν_c':bound,'|ν| = ν_c':['bar','V','bar','=','n'],
    'K̂ᵢ*(ν)':['Kh','star','(','V',')'],'K̂ᵢ(ν)':factor('Kh','V'),'K̂ᵢ*':['Kh','star'],
-   'f̂(ν)':factor('F','V'),'f̆_L(x)':factor('fl','X'),'f̆(x)':factor('fb','X'),
-   'ν_c':['n'],'ν_α':['nu'],'f̆_L':['fl'],'f̆':['fb'],'f̂':['F'],'T_L':['tl'],
+   'f̆̂_L(ν)':factor('Fl','V'),'f̂(ν)':factor('F','V'),'f̆_L(x)':factor('fl','X'),'f̆(x)':factor('fb','X'),
+   'ν_c':['n'],'ν_α':['nu'],'k_α':['k'],'f̆_L':['fl'],'f̆':['fb'],'f̂':['F'],'T_L':['tl'],
    'Kᵢ(x)':factor('K','X'),'f(x)':factor('f','X'),'Kᵢ':['K'],'Aᵢα':['A'],
    'K̂ᵢ':['Kh'],'f^α':['fi'],'𝔼[Rᵢ]':['E'],'Ω':[['Ω',26,mint,false]],'f':['f']};
- const parts=line.split(/(\|ν_α\| ≤ ν_c|\|ν\| ≤ ν_c|\|ν\| = ν_c|K̂ᵢ\*\(ν\)|K̂ᵢ\(ν\)|K̂ᵢ\*|f̂\(ν\)|f̆_L\(x\)|f̆\(x\)|Kᵢ\(x\)|f\(x\)|ν_c|ν_α|f̆_L|f̆|f̂|T_L|Kᵢ|Aᵢα|K̂ᵢ|f\^α|𝔼\[Rᵢ\]|Ω|\bf\b)/);
+ const parts=line.split(/(\|ν_α\| ≤ ν_c|\|ν\| ≤ ν_c|\|ν\| = ν_c|K̂ᵢ\*\(ν\)|K̂ᵢ\(ν\)|K̂ᵢ\*|f̆̂_L\(ν\)|f̂\(ν\)|f̆_L\(x\)|f̆\(x\)|Kᵢ\(x\)|f\(x\)|ν_c|ν_α|k_α|f̆_L|f̆|f̂|T_L|Kᵢ|Aᵢα|K̂ᵢ|f\^α|𝔼\[Rᵢ\]|Ω|\bf\b)/);
  const z=size/32;
  let cursor=0,out='';
  for(let pIdx=0;pIdx<parts.length;pIdx++){
@@ -4070,7 +4101,8 @@ function unlockAudio(){
  ensureAudio();
  if(!actx)return false;
  if(actx.state==='running'){
-  if(!wasLive){
+  if(!wasLive&&!unlockChimed){
+   unlockChimed=true;
    chime(293.66,{dur:.48,amp:.032,atk:.010,wet:.4});
    chime(440.00,{dur:.54,amp:.026,atk:.012,delay:.045,wet:.45});
    render()
@@ -4078,14 +4110,16 @@ function unlockAudio(){
   return true
  }
  actx.resume().then(()=>{
-  if(actx.state==='running'&&soundOn){
+  unlocking=false;
+  if(actx.state==='running'&&soundOn&&!unlockChimed){
+   unlockChimed=true;
    if(!audioUnlockedAt)audioUnlockedAt=performance.now();
    masterGain.gain.setTargetAtTime(.22,actx.currentTime,.03);
    chime(293.66,{dur:.48,amp:.032,atk:.010,wet:.4});
    chime(440.00,{dur:.54,amp:.026,atk:.012,delay:.045,wet:.45});
    render()
   }
- }).catch(()=>{});
+ }).catch(()=>{unlocking=false});
  return false
 }
 function routeVoice(node,pan=0,wet=.55){
@@ -4161,6 +4195,7 @@ function setSound(on){
    chime(554.37,{dur:.42,amp:.028,atk:.008,delay:.055,wet:.42})
   }else unlockAudio()
  }else if(actx&&masterGain){
+  unlockChimed=false;
   const now=actx.currentTime;
   hushVoices();
   masterGain.gain.cancelScheduledValues(now);
@@ -4169,7 +4204,7 @@ function setSound(on){
  render();return state()
 }
 function toggleSound(){
- if(soundOn&&(!audioLive()||performance.now()-audioUnlockedAt<450))return setSound(true);
+ if(soundOn&&!audioLive()&&playing)return setSound(true);
  return setSound(!soundOn)
 }
 
@@ -4322,7 +4357,7 @@ function updateAudio(prevT,nextT){
   for(const [at,fn] of AUDIO_CUES)if(at>prevT&&at<=nextT)fn()
  }else if(hi-lo<.18){
   // Subtle reverse cue when stepping backward cleanly.
-  for(const c of [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16])if(c<prevT&&c>=nextT)uiTick(493.88)
+  for(const c of [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17])if(c<prevT&&c>=nextT)uiTick(493.88)
  }
 }
 
@@ -4466,18 +4501,12 @@ $('forward').addEventListener('click',()=>playStep());
 $('back').addEventListener('click',()=>prevStep());
 $('play').addEventListener('click',()=>{
  ensureAudio();
- if(playing&&through&&!fullRun){
-  if(autoStarted&&t<.35){autoStarted=false;return state()}
-  return pause()
- }
+ if(playing&&through&&!fullRun)return pause();
  return playPart()
 });
 $('playall').addEventListener('click',()=>{
  ensureAudio();
- if(playing&&fullRun){
-  if(autoStarted&&t<.35){autoStarted=false;return state()}
-  return pause()
- }
+ if(playing&&fullRun)return pause();
  return playAll()
 });
 $('sound').addEventListener('click',toggleSound);
@@ -4535,6 +4564,7 @@ installResources();resize();
 const gestureEvents=['pointerdown','pointerup','click','touchend','keydown'];
 function onFirstGesture(e){
  if(e.type==='keydown'&&(e.key==='m'||e.key==='M'||e.altKey||e.ctrlKey||e.metaKey))return;
+ if(e.target&&e.target.closest&&e.target.closest('#sound'))return;
  if(audioLive()){
   for(const ev of gestureEvents)window.removeEventListener(ev,onFirstGesture,true);
   return

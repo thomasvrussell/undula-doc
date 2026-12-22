@@ -86,7 +86,7 @@ target = ExposureSpec(
 
 === "Reference-only"
 
-    `run_reference_only(cfg, references, target, out_dir, x0_plane=None)` fits transient-free references. The target stays outside the fit. A position is optional for subtraction and needed to measure a specified source.
+    `run_reference_only(cfg, references, target, out_dir, x0_plane=None)` fits transient-free references. The target stays outside the fit. A position is optional for subtraction and needed to measure a specified source (otherwise photometry is evaluated at the tile center).
 
     ```python
     cfg = WorkflowConfig(
@@ -183,7 +183,7 @@ diff = undula.subtract(model, sci_exposure)
 
 `fit_reference` returns a `SceneModel`. For scarce references and a known position, `fit_joint` builds a `JointSceneModel` with the transient template triplet projected out of the science visits. See the [Roman joint notebook](https://github.com/thomasvrussell/undula/blob/v0.8.0/examples/roman_joint.ipynb) for the science inputs.
 
-`subtract` renders the scene onto a science exposure. Keep the resulting `DifferenceResult` for the transform and covariance calculations. `DifferenceResult.x_adopted` identifies the adopted position. A failed solve can raise `ConvergenceError`.
+`subtract` renders the scene onto a science exposure. Keep the resulting `DifferenceResult` for the transform and covariance calculations. `DifferenceResult.x_adopted` records the adopted position for joint-fit science members (`None` otherwise). A failed solve can raise `ConvergenceError`.
 
 ### Local whitening
 
@@ -271,7 +271,7 @@ weight = np.where(np.isfinite(weight), weight, 0.0)
 
 ### STPSF inputs
 
-Supply precomputed PSF stamps or grids to the fit. `STPSF_CHECKED_VERSIONS` lists `("2.1.0", "2.3.0", "2.3.1")` for NIRCam and `("2.3.0", "2.3.1")` for Roman WFI. Use `check_stpsf_version` and [match the simulation and kernel versions](issue.md#stpsf-version-consistency) for Roman WFI.
+Supply precomputed PSF stamps or grids to the fit. `STPSF_CHECKED_VERSIONS` lists `("2.1.0", "2.3.0", "2.3.1")` for both NIRCam and Roman WFI. Use `check_stpsf_version` and [match the simulation and kernel versions](issue.md#stpsf-version-consistency) for Roman WFI.
 
 | Module | Helpers |
 | --- | --- |
@@ -281,7 +281,7 @@ Supply precomputed PSF stamps or grids to the fit. `STPSF_CHECKED_VERSIONS` list
 
 ### Response preparation
 
-`prepare_response` packages oversampled effective PSF stamps and their detector positions into a `PreparedResponse` so PSF generation does not need to be repeated. In `undula.io.prepared`, use `write_prepared_response` to save it, `is_prepared_response` to identify a prepared input, and `read_prepared_response` and `validate_prepared_response` to reload and check it; tile-specific Fourier response compilation is then performed by `transfer.expansion()` and can be reused across runs sharing the same exposure and tile geometry.
+`prepare_response` packages oversampled effective PSF stamps and their detector positions into a `PreparedResponse` so PSF generation does not need to be repeated. In `undula.io.prepared`, use `write_prepared_response` to save it, `is_prepared_response` to identify a prepared input, and `read_prepared_response` and `validate_prepared_response` to reload and check it; tile-specific Fourier response compilation is then performed by `transfer.expansion(L, nu_flat, geometry, band=None)` and cached in memory per `geometry` object across runs sharing the same exposure and tile geometry.
 
 For centering and response checks, the public interface includes `first_moment`, `windowed_centroid`, `consistent_transfer` and `exact_centered_transfer`. `measure_wcs_offset_vector` and `WCSOffsetVector` describe offsets associated with the WCS position convention.
 

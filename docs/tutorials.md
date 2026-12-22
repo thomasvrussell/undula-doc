@@ -37,7 +37,7 @@ Check for `fit converged True` and find the FITS products and `example_result.js
 
 ## Four example notebooks
 
-[Download the datasets](#downloading-all-four-example-datasets) before running an additional case. Each notebook and command defaults to a 128 × 128 CPU tile using all exposures for that case; expand any block below to inspect the expected measurements and difference image.
+[Download the datasets](#downloading-all-four-example-datasets) before running an additional case (opening the `.ipynb` notebooks interactively also requires `pip install matplotlib jupyter`). Each notebook and command defaults to a 128 × 128 CPU tile using all exposures for that case; expand any block below to inspect the expected measurements and difference image.
 
 ### Roman WFI F106
 
@@ -167,6 +167,6 @@ python examples/run_example.py roman_reference_only --backend gpu
 
 ## Practical tips
 
-- [Save prepared ePSF grids](api.md#response-preparation) with `write_prepared_response` and reuse compiled `transfer.expansion()` responses across repeated fits on the same tile and exposure set.
+- [Save prepared ePSF grids](api.md#response-preparation) with `write_prepared_response` and reuse in-memory `transfer.expansion(...)` compilations across repeated fits sharing the same exposure and tile `geometry` object.
 - For forced photometry at a known position, [skip whitening](api.md#local-whitening) with `science_side_transformation="identity"`. Keep the covariance and weights in the same frame.
 - Replace masked `NaN` values in `photometric_weight.fits` with zero before calculating [retention or ensemble flux variance](api.md#detection-and-monte-carlo).
