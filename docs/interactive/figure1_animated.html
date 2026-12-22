@@ -2638,7 +2638,7 @@ function connections(plan,skipFourierCol=false){
 }
 function measuredRow(plan){
  const {cols:c,rows:y,size,formulaBox:[l,top,w,h]}=plan,r=size/2;
- const x=c[0],o=y[3],mid=c[1],low=o-r,up=top+h/2,plus=top+h+(port?32:24);
+ const x=c[0],o=y[3],mid=c[1],low=o-r,up=top+h/2,plus=top+h+(port?20:14);
  let out=groupId('formulaBox',rect(l,top,w,h,'#10182b','#627e9e',1.1,.8,7));
  const math=port?equation(l+w/2,top+41,['E','=',...terms[0],'=',...terms[1]],.99,w-24)+
    equation(l+w/2,top+102,['aprox',...terms[2],'aprox',...terms[3],'=',...terms[4]],.97,w-24):
@@ -2648,7 +2648,7 @@ function measuredRow(plan){
  out+=path('M'+l+' '+up+' H'+(x+8)+' Q'+x+' '+up+' '+x+' '+(up+8),muted,1.2);
  out+=operator(plan,'+',x,plus,up+8,tip);
  out+=path('M'+(x-2.4)+' '+(tip-4)+' L'+x+' '+tip+' L'+(x+2.4)+' '+(tip-4),muted,1.25);
- out+=equation(x+31,plus,['ep'],.76);
+ out+=equation(x+30,plus-(port?3.5:3),['ep'],.76);
  out+=arrow(x+r+14,o,c[2]-r-14,o,muted,1.25,6.2)+equation(mid,o-21,['ga'],.86);
  out+=txt(mid,o+26,'No pixel resampling',port?15:16,muted,'ui');
  const tx=port?724:1106,eqY=o-(port?42:34),eqZ=port?.88:.94;
@@ -2856,14 +2856,14 @@ function vectorMatrixView() {
     return path(d, c, lw, a);
   }
 
-  // Vector-outlined blackboard-bold E[R_sub] matching mathToken('E') across all indices (1, i, N).
+  // Vector-outlined blackboard-bold E[R_sub] with brackets optically centered on E and R.
   function expTag(x, y, sub = "i", col = gold, sc = 0.70) {
     const end = sub === "N" ? 69 : 61;
     const g = path("M0 -12H17V-7 M0 -12H4V11H0 M8 -12V11H17V6 M4 11H8 M8 -1H15 M15 -4V2", col, 1.65)
-      + serif(19, 7.6, "[", 32, col, "start", false)
+      + serif(19, 9.0, "[", 32, col, "start", false)
       + serif(31, 11, "R", 34, col, "start", true)
-      + serif(53, 17, sub, 20, col, "start", sub !== "1")
-      + serif(end, 7.6, "]", 32, col, "start", false);
+      + serif(53, 16.5, sub, 20, col, "start", sub !== "1")
+      + serif(end, 9.0, "]", 32, col, "start", false);
     return grp(move(g, x, y, sc), 1, "", 'data-math="true"');
   }
 
@@ -3250,11 +3250,11 @@ function vectorMatrixView() {
   // Stationary origin O and immovable blue vector f (0.00 px drift across Steps 17 & 18!),
   // grouped via a slender right curly brace } into 1 pixel (Step 17) -> vertical N-pixel stream (Step 18).
   const gy = port ? splitY + 14 : by;
-  const ox = port ? 128 : 896;
+  const ox = port ? 228 : 920;
   const oy = port ? 928 : 336;
-  const braceX = port ? 416 : 1102;
-  const braceW = port ? 26 : 24;
-  const colCx = port ? 526 : 1196;
+  const braceX = port ? 490 : 1128;
+  const braceW = port ? 25 : 24;
+  const colCx = port ? 590 : 1218;
 
   function vectorPlane() {
     const appear = rise(15.38, 15.58);
@@ -3262,7 +3262,6 @@ function vectorMatrixView() {
 
     const old = localOpacity;
     const tile = rise(16.18, 16.42);
-    const expandA = rise(16.10, 16.50);
     const swShrink = rise(16.10, 16.40);
     const streamOpen = rise(16.38, 16.82);
     const cx = (paneLeft + paneRight) / 2;
@@ -3270,9 +3269,9 @@ function vectorMatrixView() {
     const angF = 21 * Math.PI / 180;
     const angA = angF - (0.36 + 0.40 * model.theta);
     const lenF = port ? 218 : 178;
-    const lenA17 = (port ? 174 : 146) * (0.76 + 0.24 * model.responseNorm / data.maxResponseNorm);
-    const activeLenA = mix(lenA17, port ? 186 : 156, expandA);
-    const fanLength = port ? 152 : 136;
+    const lenA17 = (port ? 156 : 146) * (0.76 + 0.24 * model.responseNorm / data.maxResponseNorm);
+    const activeLenA = lenA17;
+    const fanLength = lenA17;
     const fanEnd = -66 * Math.PI / 180;
 
     const fx = ox + lenF * Math.cos(angF);
@@ -3367,8 +3366,8 @@ function vectorMatrixView() {
     // Zero-arrow grouping curly brace } + 1-pixel swatch -> vertical N-pixel stream
     const showPayoff = rise(15.70, 15.88);
     if (showPayoff > 0) {
-      const streamTop = port ? 808 : 212;
-      const streamBot = port ? 1072 : 478;
+      const streamTop = port ? 816 : 224;
+      const streamBot = port ? 1082 : 490;
       const streamMid = (streamTop + streamBot) / 2;
 
       const bTop = mix(fy + 4, streamTop + 6, streamOpen);
@@ -3380,13 +3379,14 @@ function vectorMatrixView() {
       if (streamOpen > 0) {
         const colHalf = 23;
         let stream = bracket(colCx - colHalf, colCx + colHalf, streamTop, streamBot, white, 1.65, 8);
-        stream += cap(colCx, streamTop - 13, "N PIXELS", 116, gold);
+        stream += words(colCx, streamTop - 27, "NOISELESS", 110, 10.8, gold, "middle", "ui", 500, 1.45);
+        stream += words(colCx, streamTop - 13, "PIXELS", 96, 10.8, gold, "middle", "ui", 500, 1.45);
 
-        // Top endpoint pixel 1
-        const y1 = streamTop + 26;
+        // Top endpoint pixel 1 (E[R_1] optically centered on y1)
+        const y1 = streamTop + 25;
         stream += rect(colCx - 10.5, y1 - 10.5, 21, 21, grey(0.055), "#b8c7dd", 1.05, 0.88);
-        stream += expTag(colCx + 35, y1 - 2, "1", muted, 0.58);
-        stream += threeDots(colCx, y1 + 29, muted, true, 1.5, 5.4);
+        stream += expTag(colCx + 35, y1 + 0.3, "1", muted, 0.58);
+        stream += threeDots(colCx, y1 + 28, muted, true, 1.5, 5.4);
 
         // Real contiguous detector neighbor expectations around pixel i (excluding center dx=0 drawn below)
         const ix0 = px.x - 584;
@@ -3407,34 +3407,33 @@ function vectorMatrixView() {
           }
         }
 
-        // Bottom endpoint pixel N
-        const yN = streamBot - 26;
-        stream += threeDots(colCx, yN - 29, muted, true, 1.5, 5.4);
+        // Bottom endpoint pixel N (E[R_N] optically centered on yN)
+        const yN = streamBot - 25;
+        stream += threeDots(colCx, yN - 28, muted, true, 1.5, 5.4);
         stream += rect(colCx - 10.5, yN - 10.5, 21, 21, grey(0.085), "#b8c7dd", 1.05, 0.88);
-        stream += expTag(colCx + 35, yN - 2, "N", muted, 0.58);
+        stream += expTag(colCx + 35, yN + 0.3, "N", muted, 0.58);
 
         out += visible(groupId("s18PixelStream", stream), streamOpen);
       }
 
-      // Continuous center pixel i swatch: shrinks 60x60 -> 26x26 first so neighbors open with zero overlap
-      const swSize = mix(60, 26, swShrink);
+      // Compact center pixel i swatch: 30x30 -> 26x26 with thin 1.45px gold border (gold = noiseless expectation)
+      const swSize = mix(30, 26, swShrink);
       const swCy = mix(oy, streamMid, swShrink);
       out += groupId(
         "s17PixelSwatch",
-        rect(colCx - swSize / 2, swCy - swSize / 2, swSize, swSize, grey(px.value), gold, 2.3, 1, 1.2)
+        rect(colCx - swSize / 2, swCy - swSize / 2, swSize, swSize, grey(px.value), gold, 1.45, 1, 1.0)
       );
-      out += visible(cap(colCx, oy - 42, "1 PIXEL", 96, gold), old);
+      out += visible(
+        words(colCx, oy - 39.8, "NOISELESS", 110, 10.8, gold, "middle", "ui", 500, 1.45)
+        + words(colCx, oy - 26.0, "PIXEL", 96, 10.8, gold, "middle", "ui", 500, 1.45),
+        old
+      );
 
-      // Clean unified E[R_i] + 0.258639 readout right of the pixel / pixel stream
-      const rx = mix(colCx + 46, colCx + 35, swShrink);
-      const ey = mix(oy - 16, streamMid - 11, swShrink);
-      const ny = mix(oy + 11, streamMid + 13, swShrink);
-      const nSize = mix(20.5, 18.2, swShrink);
-      const eScale = mix(0.70, 0.63, swShrink);
-      const room = paneRight - rx + 4;
+      // Pure symbolic E[R_i] centered directly on pixel i (matching E[R_1] & E[R_N]; numeric value is already at bottom-left)
+      const rx = mix(colCx + 28, colCx + 35, swShrink);
+      const ey = mix(oy + 0.3, streamMid + 0.3, swShrink);
+      const eScale = mix(0.72, 0.64, swShrink);
       out += expTag(rx, ey, "i", gold, eScale);
-      out += numberText(rx, ny, six(px.value), room, nSize, gold, "start");
-      out += visible(numberText(rx, oy + 31, "MJy/sr", 92, 13.5, muted, "start"), old);
 
       body += visible(out, showPayoff);
     }
@@ -3455,8 +3454,8 @@ function vectorMatrixView() {
 
     // Zero-arrow vertical stem + "+ epsilon_i" pill linking pixel expectation to recorded pixel
     const stemX = colCx;
-    const stemTop = oy + 38;
-    const pillY = ((port ? portBottomSplitY : splitY) + stemTop) / 2 + (port ? 20 : 6);
+    const stemTop = oy + 23;
+    const pillY = ((port ? portBottomSplitY : splitY) + stemTop) / 2 + (port ? 18 : 10);
     let stem = line(stemX, stemTop, stemX, cardTop, muted, 1.35, 0.68);
     stem += dot(stemX, cardTop, 2.8, muted, 0.85);
     stem += rect(stemX - 38, pillY - 16, 76, 32, "#10182b", "#4f688a", 1.15, 0.96, 15);
@@ -3595,7 +3594,7 @@ function vectorMatrixView() {
       symbols += equation((rightNoise + leftR) / 2, mid, ["="], 0.74, 23);
       symbols += indexed(noiseCenter, mid, "ε", "i", noiseInk);
       symbols += indexed(leftR + 36, mid, "R", "i", white);
-      symbols += rect(rightR - 38, mid - 11, 22, 22, grey(px.obs), gold, 1.75, 1, 1.0);
+      symbols += rect(rightR - 38, mid - 11, 22, 22, grey(px.obs), white, 1.5, 1, 1.0);
       body += visible(symbols, system);
     }
 
