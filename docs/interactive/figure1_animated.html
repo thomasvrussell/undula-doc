@@ -458,13 +458,6 @@ function formula(tokens,amount=1,zoom=1.17){
 // Each pixel has matched crops on both planes. Plot their true origins in a fixed world frame.
 function mainView(portrait=port){return portrait?[450,474,82]:[462,394,81]}
 function meter(){return port?[450,988,1.06]:[1058,393,1]}
-const NATIVE_HALF=3.25;
-function nativeBox(body,x,y,z,edge='#7e96b8',edgeAlpha=.50,backAlpha=1){
- const half=NATIVE_HALF*z,s=2*half,l=x-half,top=y-half;
- return (backAlpha>0?rect(l,top,s,s,'#090f1b','none',0,backAlpha,1.4):'')+
-  crop(body,l,top,s,s)+
-  (edgeAlpha>0?rect(l,top,s,s,'none',edge,1.2,edgeAlpha,1.4):'')
-}
 function raster(name,origin,x,y,z,det=false,a=1,wSpan=span){
  const b=det?U0:X0;
  return use('im'+name,x+(origin[0]-b[0])*z,y-(origin[1]+wSpan-b[1])*z,wSpan*z,a)
@@ -561,7 +554,23 @@ function centerMark(x,y,z,small=false){
  return dot(u,v,small?2.4:3.6,white,1,ink,small?1.2:1.7)
 }
 function axes(x,y,z,tau,mini=0){
- return inked(scaleBar(x-2.96*z,y+2.94*z,z)+compass(x+2.46*z+mini*10,y+2.46*z-10*mini,tau,1-.12*mini))
+ // Balance the two annotations outside the soft edge of the detector field.
+ const pad=3.48*z,mid=y+3.06*z,k=(port?1.16:1)*(1-.12*mini);
+ const stroke='#c1d6eb',half=.05*z/D.pixelScale;
+ const cx=x-pad,barY=mid+11*k;
+ const bar=line(cx-half,barY,cx+half,barY,stroke,2*k)+
+  [-half,half].map(dx=>line(cx+dx,barY-5*k,cx+dx,barY+5*k,stroke,2*k)).join('')+
+  // The raised double prime has much less visual weight than the leading zero.
+  txt(cx+3*k,mid-2*k,'0.1″',23.5*k,white,'tex','middle',false,.5*k,400);
+ const a=-(1-tau)*theta,c=cos(a),s=sin(a);
+ function arm(dx,dy,letter){
+  const point=(u,v)=>num(u*dx-v*dy)+' '+num(u*dy+v*dx);
+  return line(0,0,35*dx,35*dy,stroke,1.85)+
+   '<path d="M'+point(42,0)+'L'+point(31,3.9)+'L'+point(33,0)+'L'+point(31,-3.9)+'Z" fill="'+stroke+'"/>'+
+   txt(56*dx,56*dy+6,letter,17.5,white,'ui','middle',false,0,600)
+ }
+ const rose=arm(-s,-c,'N')+arm(-c,s,'E');
+ return groupId('nativeScale',bar)+groupId('nativeCompass',move(rose,x+pad-27*k,mid-19*k,k))
 }
 const sampleMath=['ri','=','E','+','ep'];
 const factor=(symbol,arg)=>[symbol,'(',arg,')'];
@@ -668,7 +677,7 @@ function reticle(x,y,c,letter=1){
 }
 function detectorKey(x,y,z){
  return axes(x,y,z,0)+
-  label(x,y+3.52*z,'NATIVE PLANE   ·   ASINH MAP',muted,'middle',port?15:12.8,1.8)
+  label(x,y+3.15*z,'NATIVE PLANE   ·   ASINH MAP',muted,'middle',port?15:12.8,1.8)
 }
 function productValue(a,b,sample){
  const [x,y,z]=meter(),cx=x+(port?0:16);
@@ -684,7 +693,7 @@ function productValue(a,b,sample){
 }
 function flatProduct(){
  const [x,y,z]=mainView();
- return groupId('registeredProduct',nativeBox(prod(0,x,y,z),x,y,z,gold,.51))
+ return groupId('registeredProduct',vignette(prod(0,x,y,z),x,y,7.25*z))
 }
 function productMarks(sample){
  const [px,py,z,yaw,tilt]=trace.camera,cam=camera(px,py,z,yaw,tilt);
@@ -696,7 +705,7 @@ function productMarks(sample){
 }
 // The two cameras become identical before any product opacity is permitted.
 function opening(){
- const [a,b,c]=mainView(),[l,r,row,unit]=port?[234,666,500,48]:[400,1040,319,48];
+ const [a,b,c]=mainView(),[l,r,row,unit]=port?[234,666,500,48]:[400,1040,319,56];
  const split=step(.008,.805,t),join=pow(step(1.48,1.795,t),1.18);
  const x=mix(mix(a,l,split),a,join),X=mix(mix(a,r,split),a,join);
  const y=mix(mix(b,row,split),b,join),z=mix(mix(c,unit,split),c,join);
@@ -708,13 +717,13 @@ function opening(){
  readout=t<1?P.obs:point.g;
  if(!t)return nativeDetector()+recorded()+formula(sampleMath);
  if(lit<1){
-  out+=nativeBox(grid(x,y,z,0,1-lit,measured),x,y,z,'#7e96b8',.50*(1-lit),1-lit);
+  out+=vignette(grid(x,y,z,0,1-lit,measured),x,y,z*8.13);
   marks+=grp(nativeCell(x,y,z),1-lit)
  }
  if(lit>0&&ignite<1){
   const response=ker(true,x,y,z,step(.06,.48,t));
   const skyMap=drawSky(0,X,y,z,1-.41*(1-step(.15,1,gap)));
-  out+=grp(nativeBox(response,x,y,z,ks,.51)+nativeBox(skyMap,X,y,z,skyC,.51),lit*(1-ignite));
+  out+=grp(vignette(response,x,y,(7.99-.74*join)*z)+vignette(skyMap,X,y,(7.99-.74*join)*z),lit*(1-ignite));
   const [u2,v2]=landmark(X,y,z);
   marks+=groupId('skySquare',grp(cell(X,y,z)+grp(glyph(u2,v2,.51*z,white),step(3.74,4.42,gap)),lit*(1-ignite)))
  }
@@ -995,14 +1004,14 @@ function tiltedField(rise,n,land){
  const angle=mix(PI/2,pitch,rise);
  const cam=camera(mix(px,a,rise),mix(py,b,rise),mix(z,c,rise),turn*rise,angle);
  const height=rise===0?0:250*cos(angle)/cos(pitch)*step(.07,.79,rise);
- const focus=[mix((x+px)/2,a,rise),mix(y,b,rise)];
+ const focus=[mix(x,a,rise),mix(y,b,rise)];
  Object.assign(trace,{height,tilt:rise,camera:[cam.x,cam.y,cam.z,turn*rise,angle],domain:[P.x-span/2,P.x+span/2]});
  if(land===1)return '';
  const alpha=step(.06,.46,rise);
  let out='';
  if(alpha<1&&land<1){
   const tex=grp(outline('img'+idx+'_0',0,0,D.nativeSpan),1,cam.matrix);
-  out+=grp(nativeBox(tex,mix(x,a,rise),mix(y,b,rise),cam.z,gold,.51),(1-alpha)*(1-land))
+  out+=grp(vignette(tex,...focus,cam.z*7.25),(1-alpha)*(1-land))
  }
  if(alpha)drawRelief(cam,height,n,rise,alpha,focus);
  // Retire the rotating footprint before the fixed detector outline appears.
@@ -1045,7 +1054,7 @@ function nativeDetector(settle=1,reveal=0){
  const dark=brightness(mix(P.value,P.obs,settle))>.46;
  let mark=glyph(a,b,.49*z,dark?'#090909':'#f5f5f5');
  if(alpha)mark=grp(mark,1,'','paint-order="stroke fill" stroke="'+(dark?'#f6f6f6':'#090909')+'" stroke-opacity="'+alpha+'" stroke-width="3"');
- return groupId('nativeDetector',nativeBox(tiles,x,y,z,'#7e96b8',.50)+frame+mark+axes(x,y,z,0))
+ return groupId('nativeDetector',vignette(tiles,x,y,8.13*z)+frame+mark+axes(x,y,z,0))
 }
 function additionBanner(reveal){
  const [x]=mainView(),y=port?157:92,half=168+120*step(0,.8,reveal);
@@ -1057,7 +1066,7 @@ function additionBanner(reveal){
  return groupId('additionBanner',grp(backing+sky+grp(plus+noise,step(.78,1,reveal)),1-step(3.80,3.94,t)))
 }
 function noiseLeader(){
- const [x,,z]=mainView(),row=303,edge=x+NATIVE_HALF*z+4;
+ const [x,y,z]=mainView(),row=303,edge=x+Math.sqrt((4.065*z)**2-(row-y)**2)+4;
  const lead=line(886,row,edge,row,noiseInk,1.6,1,'3 4')+dot(886,row,2.7,noiseInk)+dot(edge,row,2.7,noiseInk);
  return groupId('noiseLeader',lead)
 }
