@@ -2124,6 +2124,10 @@ function modeLayer(view,row,q=1){
  const body=dot(x,y,r,'#101a2d')+modeDots(view,row);
  return cropCircle(body,x,y,r*q)
 }
+const softHalo=body=>grp(body,1,'','style="filter:drop-shadow(0 1px 2.4px #030712f0) drop-shadow(0 0 1.2px #030712e0)"');
+function modeCountLabel(x,y,s,kernel){
+ return mono(x,y+s/2-13,'M = '+count(M)+(kernel?' weights':' modes'),s<215?13.5:kernel?15:15.5,muted)
+}
 function frequencyPanel(view,kernel,clip,zoom,sample,selection=0,labels=1,merge=0){
  const [x,y,s]=view,l=x-s/2,top=y-s/2;
  const r=s*mix(.335,.38,merge),disk=[x,y,r],row=+kernel;
@@ -2146,25 +2150,22 @@ function frequencyPanel(view,kernel,clip,zoom,sample,selection=0,labels=1,merge=
  if(!kernel&&clip<1&&sample<1)image+=ring(x,y,r,'#050b18',3.3,.52*(1-clip)*(1-sample),'6 5');
  image+=ring(x,y,r,violet,1.65,.96,'6 5');
  if((sample===1||selection>.5)&&labels===1)registerDisk(disk);
- if(kernel)image+=radiusArrow(disk,false,selection>.5,discrete);
+ if(kernel)image+=radiusArrow(disk,0,selection>.5,discrete);
  if(selection)image+=grp(modeMarker(disk),selection);
  const symbol=kernel?'Kh':clip?{symbol:'Fb',accent:clip}:'F';
  const barTok=!kernel&&clip?{symbol:'bar',tall:clip}:'bar';
  const title=discrete?[kernel?'A':'fi']:[barTok,...factor(symbol,'V'),barTok];
  const slimInk=body=>grp(body,1,'','paint-order="stroke fill" stroke="#06101f" stroke-width="2.0" stroke-linejoin="round" style="filter:drop-shadow(0 1px 4px #030814f2) drop-shadow(0 0 2.2px #030814e6)"');
  let legend='';
- if(discrete)legend=kernel?mono(x,top+s-13,'M = '+count(M)+' weights',s<215?13.5:15,muted):
-  mono(x,top+s-13,'M = '+count(M)+' modes',s<215?13.5:15.5,muted);
+ if(discrete)legend=modeCountLabel(x,y,s,kernel);
  else if(kernel)legend=equation(l+13,top+s-22,[...factor('Kh','V'),'=','0',[' ',11],['for',38,muted,false],[' ',9],'bar','V','bar','>','n'],.61,s-26,'start');
- const softHalo=body=>grp(body,1,'','style="filter:drop-shadow(0 1px 2.4px #030712f0) drop-shadow(0 0 1.2px #030712e0)"');
  const name=sample===1?(kernel?'components':'coefficients'):(kernel?'kernelFourier':'skyFourier');
  const fpScale=discrete?(s<215?.76:.85):.72,fpPad=s<215?11.5:(port?14.5:13.5),fpMin=s<215?7.5:(port?12.2:11.4);
  const [fpX,fpY]=discrete?cornerXY(l,top,fpPad,fpMin,kernel?'A':'fi',fpScale):
   kernel?cornerXY(l,top,fpPad,fpMin,'|Kh(V)|',fpScale):
   (()=>{const a=cornerXY(l,top,fpPad,fpMin,'|F(V)|',fpScale),b=cornerXY(l,top,fpPad,fpMin,'|Fb(V)|',fpScale);return [mix(a[0],b[0],clip),mix(a[1],b[1],clip)]})();
  const tag=(!kernel&&clip<1&&!discrete?slimInk:softHalo)(equation(fpX,fpY,title,fpScale,124,'start'));
- const modeR=r+(s<215?21:24.5),modeX=x+modeR*.719,modeY=y-modeR*.695+4;
- const modeTag=!kernel&&selection?grp(softHalo(equation(modeX,modeY,['nu'],s<215?.62:.70)),selection):'';
+ const modeTag=!kernel&&selection?grp(softHalo(modeFrequency(disk,s)),selection):'';
  return groupId(name,rect(l,top,s,s,'#030710')+crop(image,l,top,s,s)+grp(tag+(legend?softHalo(legend):'')+modeTag,labels)+
    rect(l,top,s,s,'none',color,1.2,.51))
 }
@@ -2275,17 +2276,21 @@ function modeMarker(view,width=1.9){
  const size=view[2]*lattice.stride/(2*cut);
  return dot(x,y,size,'none',1,'#ffffff',width,'data-mode="selected"')
 }
-function radiusArrow([x,y,r],small=false,avoidMode=true,discrete=true){
+function modeFrequency([x,y,r],side,q=0){
+ const reach=r+(side<215?21:24.5);
+ return equation(x+mix(reach*.719,r+3,q),y+mix(4-reach*.695,-r-4,q),['nu'],mix(side<215?.62:.70,port?.58:.50,q))
+}
+function radiusArrow([x,y,r],q=0,avoidMode=true,discrete=true){
  // Reflect the guide only when a visible selected mode ring intersects its usual ray.
  const dx=k[2*mode],dy=-k[2*mode+1];
  const rad=avoidMode&&dx*cos(.61)+dy*sin(.61)>0&&abs(dy*cos(.61)-dx*sin(.61))<6?-.61:.61;
- const X=x+r*cos(rad),Y=y+r*sin(rad),size=small?3.7:8;
+ const X=x+r*cos(rad),Y=y+r*sin(rad),size=mix(8,3.7,q);
  const pad=avoidMode&&radius[mode]===0?r*lattice.stride/cut*.75:0;
- const x0=x+pad*cos(rad),y0=y+pad*sin(rad),dash=small?'2 2':'6 5';
- let shaft=line(x0,y0,X,Y,white,small?1.12:1.7,.97,dash);
- for(const dir of [-1,1])shaft+=line(X,Y,X-size*cos(rad+dir*.5),Y-size*sin(rad+dir*.5),white,small?1.1:1.7);
- if(!discrete&&!small)shaft=grp(shaft,1,'','style="filter:drop-shadow(0 0 2.4px #120826d9) drop-shadow(0 1px 2px #070412cc)"');
- const out=shaft+equation(X+(small?8:15),Y+Math.sign(rad)*(small?11:16),['n'],small?(port?.55:.49):.87);
+ const x0=x+pad*cos(rad),y0=y+pad*sin(rad),dash=num(mix(6,2,q))+' '+num(mix(5,2,q));
+ let shaft=line(x0,y0,X,Y,white,mix(1.7,1.12,q),.97,dash);
+ for(const dir of [-1,1])shaft+=line(X,Y,X-size*cos(rad+dir*.5),Y-size*sin(rad+dir*.5),white,mix(1.7,1.1,q));
+ if(!discrete)shaft=grp(shaft,1,'','style="filter:drop-shadow(0 0 2.4px #120826d9) drop-shadow(0 1px 2px #070412cc)"');
+ const out=shaft+equation(X+mix(15,8,q),Y+Math.sign(rad)*mix(16,11,q),['n'],mix(.87,port?.55:.49,q));
  return grp(out,1,'','data-radius="cutoff"')
 }
 const periodicEqual=[...fullIntegral('fb'),'aprox',...fullIntegral('fl')];
@@ -2568,17 +2573,16 @@ function fourierLabel(row){
  return row===0?move(sup,-30.7,0):row===1?sub:sub+move(sup,5.8,0)
 }
 function miniDisk(row,x,y,r,q=1){
- const view=[x,y,r];
- if(row===2)return productDisk(view,1,mix(1.6,1.24,q),q===1?'3 3':'6 5',mix(1.9,1.35,q));
- let panel=modeLayer(view,row)+ring(x,y,r,violet,mix(1.6,1.24,q),.94,q===1?'3 3':'6 5');
- if(row===1)panel+=radiusArrow(view,q>.5);
- if(row===0)panel+=grp(equation(x+r+3,y-r-4,['nu'],port?.58:.50),q);
- return panel+modeMarker(view,mix(1.9,1.35,q))
+ const view=[x,y,r],dash=num(mix(6,3,q))+' '+num(mix(5,3,q)),marker=mix(1.9,1.35,q);
+ if(row===2)return productDisk(view,1,mix(1.6,1.24,q),dash,marker);
+ let panel=modeLayer(view,row)+ring(x,y,r,violet,mix(1.65,1.24,q),mix(.96,.94,q),dash);
+ if(row===1)panel+=radiusArrow(view,q);
+ if(row===0)panel+=grp(modeFrequency(view,triadViews().top[2],q));
+ return panel+modeMarker(view,marker)
 }
-function diagramCell(plan,i,j,q,a,qx=q,qy=q){
+function diagramCell(plan,i,j,a,qx,qy,enter){
  const x=plan.cols[i],y=plan.rows[j],size=plan.size,half=size/2,left=x-half,top=y-half;
  const key='p'+j+'_'+i,target=diagramTargets[j][i],freq=i===4,tile=i===3&&j===0;
- const moving=(qx<1||qy<1)&&freq&&j<3;
  const box={id:key,row:j,col:i,x:left,y:top,w:size,h:size,step:target};
  const z=port?.66:.54,pad=port?9.2:7.5,minTop=port?6.4:5.2,sym=panelSymbols[j][i],symKey=sym.join('_');
  const [X,Y]=sym.length?cornerXY(left,top,pad,minTop,symKey,z):[left+pad,top+minTop];
@@ -2586,23 +2590,23 @@ function diagramCell(plan,i,j,q,a,qx=q,qy=q){
  box.caption={x:X,y:Y,scale:z,advance};
  let picture='',trim='';
  if(freq){
-  const r=size*.288,cx=x,cy=y;
+  const r=size*.288;
   const triad=triadViews(),src=[triad.top,triad.bot,triad.prod][j],srcR=src[2]*(j===2?.38:.335);
-  const u=moving?mix(src[0],x,qx):x,v=moving?mix(src[1],y,qy):y,radius=moving?mix(srcR,r,qy):r;
-  const halfSide=moving?mix(src[2]/2,half,qy):half;
-  picture=groupId(key+'back',rect(u-halfSide,v-halfSide,2*halfSide,2*halfSide,'#090d1a'))+
-    groupId(key+'disk',miniDisk(j,u,v,radius,moving?qy:1));
-  if(moving){
-   const srcScale=j===2?(port?.96:.90):.76,srcPad=j===2?(port?15.5:14.5):11.5,srcMin=j===2?10:7.5;
-   const [sx0,sy0]=cornerXY(src[0]-src[2]/2,src[1]-src[2]/2,srcPad,srcMin,symKey,srcScale);
-   const mX=mix(sx0,X,qx),mY=mix(sy0,Y,qy),mZ=mix(srcScale,z,qy);
-   picture+=inkLabel(key+'movecap',equation(mX,mY,sym,mZ,160,'start'));
-   picture+=rect(u-halfSide,v-halfSide,2*halfSide,2*halfSide,'none',[blue,violet,gold][j],1.2,.51)
-  }
-  box.disk={x:cx,y:cy,r,stroke:1.24};
-  if(qx===0&&qy===0&&j<3)registerDisk([u,v,radius]);
-  else if(j===1)diskHit={x:cx,y:cy,r,modeX:cx+r*k[2*mode]/cut,modeY:cy-r*k[2*mode+1]/cut};
-  if(!moving)trim+=inkLabel(key+'caption',equation(X,Y,sym,z,96,'start'))
+  const u=mix(src[0],x,qx),v=mix(src[1],y,qy),radius=mix(srcR,r,qy),halfSide=mix(src[2]/2,half,qy);
+  const bg=j===2?'#090d1a':pigments([0x030710,0x090d1a],qy);
+  const edge=j===2?gold:pigments(j?[0xcea6ff,0xca9aff]:[0x85d6ff,0x84d5ff],qy);
+  picture=groupId(key+'back',rect(u-halfSide,v-halfSide,2*halfSide,2*halfSide,bg))+
+    groupId(key+'disk',miniDisk(j,u,v,radius,qy));
+  if(j<2&&enter<1)picture+=grp(softHalo(modeCountLabel(u,v,2*halfSide,j)),1-enter);
+  // The frame shrinks before the horizontal glide ends. Use one live corner throughout.
+  const srcScale=j===2?(port?.96:.90):.76,srcPad=j===2?(port?15.5:14.5):11.5,srcMin=j===2?10:7.5;
+  const mZ=mix(srcScale,z,qy),mPad=mix(srcPad,pad,qy),mMin=mix(srcMin,minTop,qy);
+  const [mX,mY]=cornerXY(u-halfSide,v-halfSide,mPad,mMin,symKey,mZ);
+  trim+=inkLabel(key+'caption',equation(mX,mY,sym,mZ,160,'start'));
+  trim+=groupId(key+'border',rect(u-halfSide,v-halfSide,2*halfSide,2*halfSide,'none',edge,mix(1.2,1.12,qy),mix(.51,.47,qy),1.2*qy));
+  box.disk={x,y,r,stroke:1.24};
+  if(qx===0&&qy===0)registerDisk([u,v,radius]);
+  else if(j===1)diskHit=diskPoint([u,v,radius]);
  }else{
   picture=detail(i,j,x,y,size,key);
   if(tile){
@@ -2614,11 +2618,11 @@ function diagramCell(plan,i,j,q,a,qx=q,qy=q){
    trim+=bar(key+'bar',bx,by,plan.scaleLength)
   }
   if(sym.length)trim+=inkLabel(key+'caption',equation(X,Y,sym,z,96,'start'))
+  trim+=groupId(key+'border',rect(left,top,size,size,'none',[blue,violet,gold,'#b3c8e2'][j],1.12,.47,1.2));
  }
- trim+=groupId(key+'border',rect(left,top,size,size,'none',[blue,violet,gold,'#b3c8e2'][j],1.12,.47,1.2));
  plan.cells.push(box);
  if(!playing&&t>=14.98&&t<=15.02)hits.push([left,top,size,size,target]);
- opacity[key+'trim']=a;
+ opacity[key+'trim']=freq?1:a;
  const stamp=groupId(key,picture+groupId(key+'trim',trim));
  return stamp
 }
@@ -2742,7 +2746,7 @@ function summary(outAlpha=1,skipFourierCol=false){
   const focus=i===4&&j<3,delay=j===3? .32:.032*i+j*.106;
   if(focus&&skipFourierCol)continue;
   const alpha=focus?1:step(.35+delay,.67+delay,time);
-  const body=diagramCell(plan,i,j,qx,a,qx,qy);
+  const body=diagramCell(plan,i,j,a,qx,qy,enter);
   if(focus)front+=body;
   else{
    opacity[plan.cells.at(-1).id]=alpha;
