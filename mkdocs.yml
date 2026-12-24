@@ -65,7 +65,7 @@ extra:
       name: Email Lei Hu
 
 extra_css:
-  - stylesheets/extra.css
+  - stylesheets/extra.css?v=20261224h
 
 extra_javascript:
   - javascripts/lightbox.js

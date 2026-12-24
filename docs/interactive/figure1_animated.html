@@ -789,12 +789,13 @@ function productMarks(sample){
 }
 // The glyph inside the pixel gives its location. Keep the same R_i at the
 // elbow while the expectation brackets recede as the recorded value appears.
+const observedColor=0xa398ee;
 function pixelCallout(x,y,z,settle=1){
  const [u,v]=landmark(x,y,z),x0=u+z/2,y0=v-z/2;
  const moveIn=step(.25,1,settle),wrap=1-step(0,.25,settle);
  const d=.34*z,end=x0+d+mix(.23,.14,moveIn)*z,top=y0-d;
  const lead=poly([[x0,y0],[x0+d,top],[end,top]]);
- const hi=pigments([0xffcf84,0xd0a6ff],settle);
+ const hi=pigments([0xffcf84,observedColor],settle);
  const edge=rect(u-z/2,v-z/2,z,z,'none',hi,2.1);
  const wire=path(lead,ink,4.2)+edge+path(lead,hi,1.95);
  const tx=end+.085*z,ty=top-.05*z,k=mix(z/86,z/76,moveIn);
@@ -2660,9 +2661,9 @@ function measuredLabel(key,name,x,y,scale,atCorner=false,color=null){
    serif(start+advance,y+17*scale,'i',20.5*scale,col,'start');
  return inkLabel(key,pair)
 }
-// Option B1: seamless two-pass welded violet frame/ring + sharp-elbow R_i callout for pixel i.
+// Use the same color for the recorded pixel in both coordinate systems.
 function observedHighlight(key,det,cx,cy,z){
- const s=port?1.22:1,hi='#d0a6ff',rDot=max(1.35,.285*z),rRing=rDot+1.45*s;
+ const s=port?1.22:1,hi='#'+observedColor.toString(16).padStart(6,'0'),rDot=max(1.35,.285*z),rRing=rDot+1.45*s;
  const x0=det?cx+z/2:cx+rRing*Math.SQRT1_2,y0=det?cy-z/2:cy-rRing*Math.SQRT1_2;
  const d=det?8.2*s:8.6*s,xk=x0+d,yk=y0-d,x1=xk+4.4*s;
  const lead='M'+num(x0)+' '+num(y0)+'L'+num(xk)+' '+num(yk)+'H'+num(x1);
@@ -2807,20 +2808,23 @@ function operator(plan,symbol,x,y,upper,lower){
 // Each identity points to its result, as in the paper's Figure 1.
 function modelCallout(plan,col,scene,tokens,scale){
  const {cols,rows,size}=plan,half=size/2,frequency=col===3;
- const x=cols[col],y=rows[1]+(scene?(port?-65:-70):(port?53:45));
- const w=frequency?(port?192:236):178,h=scene?57:46;
- const color=scene?blue:violet,fill=scene?'#101c2c':'#19162a';
- const edge=x+w/2,top=y-h/2;
+ // Each column shares a centre and a width across the scene and response rows.
+ const x=cols[col],y=rows[1]+(scene?(port?-65:frequency?-73:-70):(port?53:45));
+ const w=frequency?(port?172:208):(port?146:156);
+ const h=(frequency?(scene?46:40):(scene?38:36))*(port?.95:1);
+ const color=scene?blue:violet,tint=scene?'#1b3851':'#392952';
  const tx=scene?cols[frequency?4:1]-.64*half:cols[frequency?4:2]-half;
  const ty=scene?rows[0]+half:y;
- // In portrait, route the elbow above the left edge of the weights panel.
- const bend=port?y-13:y;
+ const edge=x+w/2,top=y-h/2;
+ // The portrait elbow clears the upper left corner of the weights tile.
+ const bend=port?y-12:y;
  const leader=!scene?'M'+edge+' '+y+'H'+tx:frequency?
-  'M'+edge+' '+bend+'H'+tx+'V'+ty:'M'+tx+' '+top+'V'+ty;
- const link=path(leader,color,1,.65,'stroke-dasharray="2.5 3"')+dot(tx,ty,2.5,color,.90);
- const frame=rect(x-w/2,top,w,h,fill,color,1,.95,5,'fill-opacity=".60" stroke-opacity=".42"');
+  'M'+edge+' '+bend+'H'+(tx-6)+'Q'+tx+' '+bend+' '+tx+' '+(bend-6)+'V'+ty:'M'+tx+' '+top+'V'+ty;
+ const link=path(leader,color,1,.56,'stroke-dasharray="2.4 3"')+dot(tx,ty,2.2,color,.9);
+ const backing=rect(x-w/2,top,w,h,tint,'none',0,.36,5);
+ const limit=frequency?(port?176:220):162;
  return groupId('law'+(scene?'Scene':'Response')+(frequency?'Modes':'Map'),
-  link+frame+equation(x+(frequency?2.5:scene?2:0),y,tokens,scale,w-16))
+  link+backing+equation(x,y,tokens,scale*.88,limit*.88))
 }
 function connections(plan,skipFourierCol=false){
  const {cols:c,rows:y,size,bus,shoulder}=plan,r=size/2,py=y[1],u=y[0]+r,v=py-r,p=py+r,s=y[2]-r,base=y[2]+r;

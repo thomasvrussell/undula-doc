@@ -2,6 +2,10 @@
 template: how_it_works.html
 title: How It Works
 description: How UNDULA interprets a native detector pixel on the detector plane, on the shared plane, and in a finite Fourier representation.
+quick_summary:
+  - How to interpret a native pixel. The integral of the scene times the pixel response gives the expected signal. Adding noise gives the recorded value.
+  - The same pixel on the shared plane. The mapping conserves flux in corresponding area elements and preserves the response at corresponding points.
+  - A finite Fourier representation. An unconjugated dot product predicts one pixel. Stacking the rows gives the matrix equation for one exposure.
 hide:
   - navigation
   - toc
