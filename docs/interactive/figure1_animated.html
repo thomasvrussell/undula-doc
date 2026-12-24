@@ -321,6 +321,7 @@ const symbolTable={
  'k':['k','α','',29,white],
  'du':['d u','','',48,white], 'dx':['d x','','',47,white]
 };
+const expectationPath='M0 -12H17V-7 M0 -12H4V11H0 M8 -12V11H17V6 M4 11H8 M8 -1H15 M15 -4V2';
 function mathToken(s){
  const accent=s.accent??1,color=s.color,tall=s.tall??0;
  if(s.symbol)s=s.symbol;
@@ -357,7 +358,7 @@ function mathToken(s){
  }
  if(s==='E'||s==='expectation'){
   const indexed=s==='E',end=indexed?61:54;
-  return [path('M0 -12H17V-7 M0 -12H4V11H0 M8 -12V11H17V6 M4 11H8 M8 -1H15 M15 -4V2',gold,1.65)+serif(19,7.6,'[',32,gold,'start',false)+serif(31,11,'R',34,gold,'start')+
+  return [path(expectationPath,gold,1.65)+serif(19,7.6,'[',32,gold,'start',false)+serif(31,11,'R',34,gold,'start')+
    (indexed?serif(53,17,'i',20,gold,'start'):'')+serif(end,7.6,']',32,gold,'start',false),end+12]
  }
  if(s==='F'||s==='Fb'||s==='Fl'||s==='Kh'){
@@ -401,7 +402,7 @@ function mathToken(s){
  if(s==='matA')return [serif(0,11,'A',34,ks,'start',true),24];
  if(s==='vecR')return [serif(0,11,'R',34,white,'start',true),25];
  if(s==='vecEp')return [serif(0,7.55,'ε',34,noiseInk,'start',true),19];
- if(s==='Evec')return [path('M0 -12H17V-7 M0 -12H4V11H0 M8 -12V11H17V6 M4 11H8 M8 -1H15 M15 -4V2',gold,1.65)+serif(19,7.6,'[',32,gold,'start',false)+serif(31,11,'R',34,gold,'start',true)+serif(55,7.6,']',32,gold,'start',false),67];
+ if(s==='Evec')return [path(expectationPath,gold,1.65)+serif(19,7.6,'[',32,gold,'start',false)+serif(31,11,'R',34,gold,'start',true)+serif(55,7.6,']',32,gold,'start',false),67];
  if(s==='('||s===')')return [serif(5.5,7.3,s,31,muted,'middle',false),11];
  let val={'=':'=','+':'+','x':'×','-':'−','/':'/','2':'2','0':'0','·':'·','→':'→','≤':'≤','>':'>',',':','}[s]||s;
  let width=s===','?12:s==='2'||s==='0'?21:s==='·'?18:35;
@@ -782,6 +783,26 @@ function productMarks(sample){
  return axes(...mainView(),0)+groupId('responseSquare',frame+glyph(px,py,.51*z,ink))+
    groupId('probe0',reticle(a,b,gold))+productValue(a,b,sample)
 }
+// The glyph inside the pixel gives its location. Keep the same R_i at the
+// elbow while the expectation brackets recede as the recorded value appears.
+function pixelCallout(x,y,z,settle=1){
+ const [u,v]=landmark(x,y,z),x0=u+z/2,y0=v-z/2;
+ const moveIn=step(.25,1,settle),wrap=1-step(0,.25,settle);
+ const d=.34*z,end=x0+d+mix(.23,.14,moveIn)*z,top=y0-d;
+ const lead=poly([[x0,y0],[x0+d,top],[end,top]]);
+ const hi=pigments([0xffcf84,0xd0a6ff],settle);
+ const edge=rect(u-z/2,v-z/2,z,z,'none',hi,2.1);
+ const wire=path(lead,ink,4.2)+edge+path(lead,hi,1.95);
+ const tx=end+.085*z,ty=top-.05*z,k=mix(z/86,z/76,moveIn);
+ let tag='';
+ if(wrap){
+  const brackets=serif(19,7.6,'[',32,gold,'start',false)+serif(61,7.6,']',32,gold,'start',false);
+  const prefix=path(expectationPath,ink,4.7)+path(expectationPath,gold,1.65);
+  tag=move(groupId('expectationWrap',prefix+inkLabel('expectationBrackets',brackets)),tx,ty,k,wrap)
+ }
+ tag+=measuredLabel('pixelRi','R',tx+31*k*(1-moveIn),ty,k,true,pigments([0xffcf84,0xfbf9ff],settle));
+ return groupId('pixelCallout',wire+tag)
+}
 // The two cameras become identical before any product opacity is permitted.
 function opening(){
  const [a,b,c]=mainView(),[l,r,row,unit]=port?[234,666,505,48]:[400,1040,340,53];
@@ -798,7 +819,8 @@ function opening(){
  if(!t)return nativeDetector()+recorded()+formula(sampleMath);
  if(lit<1){
   out+=vignette(grid(x,y,z,0,1-lit,measured),x,y,z*8.13);
-  marks+=grp(nativeCell(x,y,z),1-lit)
+  marks+=grp(nativeCell(x,y,z),1-lit);
+  if(t<.18)marks+=grp(pixelCallout(x,y,z),1-step(.02,.18,t))
  }
  if(lit>0&&ignite<1){
   const response=ker(true,x,y,z,step(.06,.48,t));
@@ -1115,24 +1137,11 @@ function nativeDetector(settle=1,reveal=0){
   '<use xlink:href="#'+(settle?'tiles':'cleanTiles')+W+'"/>';
  if(alpha)tiles+='<use id="noiseLayer" xlink:href="#noiseTiles'+W+'" opacity="'+alpha+'"/>'+
   '<use id="microSigns" xlink:href="#signs'+W+'_'+idx+'" opacity="'+alpha+'"/>';
- let frame=nativeCell(x,y,z);
- if(settle<1){
-  const accent=(color,opacity)=>rect(a-z/2,b-z/2,z,z,'none',color,2.5,opacity);
-  frame+=grp(accent(gold,1-reveal)+accent(noiseInk,reveal),1-settle)
- }
+ const frame=nativeCell(x,y,z)+pixelCallout(x,y,z,settle);
  const dark=brightness(mix(P.value,P.obs,settle))>.46;
  let mark=glyph(a,b,.49*z,dark?'#090909':'#f5f5f5');
  if(alpha)mark=grp(mark,1,'','paint-order="stroke fill" stroke="'+(dark?'#f6f6f6':'#090909')+'" stroke-opacity="'+alpha+'" stroke-width="3"');
  return groupId('nativeDetector',vignette(tiles,x,y,8.13*z)+frame+mark+axes(x,y,z,0))
-}
-function additionBanner(reveal){
- const [x]=mainView(),y=port?157:92,half=168+120*step(0,.8,reveal);
- const title=(u,s,c)=>txt(u,y+5,s,15,c,'ui','start',false,1.75,600);
- const backing=rect(x-half,y-22,2*half,44,'#090f1d','none',0,.94,22);
- const sky=title(x-half+20,'NOISELESS EXPECTATION',gold)+equation(x-half+264,y,['E'],.81,80,'start');
- const plus=line(x+46,y,x+66,y,white,2.6)+line(x+56,y-10,x+56,y+10,white,2.6);
- const noise=title(x+84,'DETECTOR NOISE',noiseInk)+serif(x+254,y+7,'ε',32,noiseInk,'start');
- return groupId('additionBanner',grp(backing+sky+grp(plus+noise,step(.78,1,reveal)),1-step(3.80,3.94,t)))
 }
 function noiseLeader(){
  const [x,y,z]=mainView(),row=303,edge=x+Math.sqrt((4.065*z)**2-(row-y)**2)+4;
@@ -1149,7 +1158,7 @@ function comparison(settle=1,reveal=1){
   return groupId(key,head+expr+val)
  };
  // Keep the unit beside the lone prediction. Open room above the noise row
- // as the equation changes, then lower the scale with the expanding pill.
+ // as the equation changes, then lower the scale to fit the recorded value.
  const signal=mix(-68,port?-174:-185,step(3.02,3.09,t));
  let out=row('signal',signal,'INTEGRATED SKY SIGNAL',['E'],fmt(P.value),gold);
  out+=row('noise',-83,'DETECTOR NOISE SAMPLE',[{symbol:'+',color:noiseInk},'ep'],signed(P.eps6),noiseInk);
@@ -1204,7 +1213,6 @@ function integration(){
  if(land){
   readout=mix(P.value,P.obs,settle);
   layers.returning=nativeDetector(settle,reveal);
-  if(t<3.94)layers.returning+=additionBanner(reveal);
   if(!port&&reveal&&settle<1)layers.returning+=grp(noiseLeader(),reveal*(1-settle));
   layers.closing=comparison(settle,reveal);
   opacity.returning=opacity.closing=land;
@@ -2596,10 +2604,13 @@ function sumReadouts(n,r,alpha){
  layers.seriesLaw=formula(['E','=',...terms[1],'aprox',...terms[4],'=',total(),units],1,1.08);
  opacity.analysisCard=opacity.seriesLabels=opacity.seriesLaw=alpha
 }
+// Settle the two panels before sampling the response, then reveal the product.
+const sumStart=13.40,productReveal=time=>step(13.33,sumStart,time);
 function sumView(){
  const triad=triadViews(),f14=four14View();
- const retire=1-step(13.00,13.16,t),glide=step(13.04,13.34,t),botSample=step(13.04,13.36,t),ignite=step(13.28,13.42,t);
- const q=clamp((t-13.40)/(13.96-13.40)),r=cut*(.40*q+.60*q**3),n=q>0?upto(r):0;
+ const retire=1-step(13.00,13.13,t),glide=step(13.01,13.17,t);
+ const botSample=step(13.18,13.32,t),ignite=productReveal(t);
+ const q=clamp((t-sumStart)/(13.96-sumStart)),r=cut*(.40*q+.60*q**3),n=q>0?upto(r):0;
  let art='';
  if(retire){
   layers.matrix=fourierOnlyFrame(f14.x,f14.y,f14.v,f14.s,f14.rowX,0);opacity.matrix=retire;
@@ -2636,8 +2647,8 @@ function inkLabel(key,s,width=3.2){
  return '<g id="'+key+'" paint-order="stroke fill" stroke="#070a14" stroke-width="'+width+'" stroke-linejoin="round">'+
   groupId(glyphs,s)+'<use xlink:href="#'+glyphs+'" stroke="none"/></g>'
 }
-function measuredLabel(key,name,x,y,scale,atCorner=false){
- const isR=name==='R',col=isR?'#fbf9ff':silver,advance=(isR?21:17)*scale;
+function measuredLabel(key,name,x,y,scale,atCorner=false,color=null){
+ const isR=name==='R',col=color||(isR?'#fbf9ff':silver),advance=(isR?21:17)*scale;
  const start=atCorner?x:x-(advance+6*scale)/2;
  const pair=serif(start,y+11*scale,name,34*scale,col,'start')+
    serif(start+advance,y+17*scale,'i',20.5*scale,col,'start');
@@ -4134,7 +4145,7 @@ function footer(){
  const noteSize=port?16.6:current()===16?16.5:current()>=10?17:18;
  const lines=stepNote.split('\n'),lineHeight=current()>=6&&current()<=8?27:22;
  layers.note=!stepNote||t>=4.13&&t<=4.17?'':lines.map((line,i)=>noteLine(line,noteY+lineHeight*(i-(lines.length-1)/2)-(current()>=10&&current()<=15&&i===0?5:0),noteSize)).join('');
- opacity.note=t>4&&t<4.44?curtain():t>8&&t<8.40?chapterCut():t>9.05&&t<9.32?1-step(9.08,9.28,t):t>=13.16&&t<13.44?step(13.28,13.42,t):t>14&&t<14.38?1-step(14.00,14.14,t):t>=6&&t<=duration?fade:.055+.945*fade;
+ opacity.note=t>4&&t<4.44?curtain():t>8&&t<8.40?chapterCut():t>9.05&&t<9.32?1-step(9.08,9.28,t):t>=13.16&&t<=14?productReveal(t):t>14&&t<14.38?1-step(14.00,14.14,t):t>=6&&t<=duration?fade:.055+.945*fade;
  let progress='';
  for(const [start,end] of parts)if(t>start)progress+=line(at(start),y,at(min(t,end)),y,'#b6d4ed',2.6);
  layers.cursor=progress+dot(marker,y,9,'#a6d8ff',.18)+dot(marker,y,5.6,silver,1,ink,1.45);
