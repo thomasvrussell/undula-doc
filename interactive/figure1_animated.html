@@ -2006,8 +2006,10 @@ function pairOfPlanes(q){
  }
  if(show){layers.inset=laws(phase);opacity.inset=show}
  if(t>=5.72&&sky){
-  layers.law=formula(fluxTerms.flat(),1,1.16);
-  opacity.law=step(5.72,5.98,t)*sky
+  // Fade the ink without rebuilding the glyphs or clipping the italic f to a group opacity layer.
+  $('law').style.setProperty('--flux-ink',num(step(5.72,5.98,t)*sky));
+  layers.law=grp(formula(fluxTerms.flat(),1,1.16),1,'','style="fill-opacity:var(--flux-ink);stroke-opacity:var(--flux-ink)"');
+  opacity.law=1
  }else if(right&&retire){
   layers.law=formula([...factor('K','X'),'=','ku','L(','inverse','(','X',')','R)']);
   opacity.law=step(6.72,6.94,t)*retire
@@ -4040,7 +4042,8 @@ function noteLine(line,y,size,x=W/2){
  const body=escapeText(line).replace(/Kᵢ\(x\)|f\(x\)|Ω|Dₐ|[εR]ᵢ|\b[fi]\b/g,token=>{
   const name=token[0],sub=token[1]==='ₐ'?'a':token[1]==='ᵢ'?'i':'';
   const index=sub?'<tspan baseline-shift="-3" font-size="64%">'+sub+'</tspan>':'';
-  const arg=token.endsWith('(x)')?'<tspan font-style="normal" dy="-1.1">(</tspan><tspan font-style="italic" font-weight="600" dy="1.1">x</tspan><tspan font-style="normal" dy="-1.1">)</tspan><tspan dy="1.1"></tspan>':'';
+  const gap=name==='f'?'0.18em':'0.10em';
+  const arg=token.endsWith('(x)')?'<tspan font-style="normal" dx="'+gap+'" dy="-1.1">(</tspan><tspan font-style="italic" font-weight="600" dy="1.1">x</tspan><tspan font-style="normal" dy="-1.1">)</tspan><tspan dy="1.1"></tspan>':'';
   return '<tspan class="tex" font-style="italic" fill="'+colors[name]+'">'+name+index+arg+'</tspan>'
  });
  return txt(x,y,body,size,color)
@@ -4054,8 +4057,8 @@ function footer(){
  stepNote=t>=8.13&&t<=8.17?'':teachingNote(current());
  const fade=step(0,.055,min(...cues.map(c=>abs(t-c))));
  const noteSize=port?16.6:current()===16?16.5:current()>=10?17:18;
- const lines=stepNote.split('\n');
- layers.note=!stepNote||t>=4.13&&t<=4.17?'':lines.map((line,i)=>noteLine(line,noteY+22*(i-(lines.length-1)/2)-(current()>=10&&current()<=15&&i===0?5:0),noteSize)).join('');
+ const lines=stepNote.split('\n'),lineHeight=current()>=6&&current()<=8?27:22;
+ layers.note=!stepNote||t>=4.13&&t<=4.17?'':lines.map((line,i)=>noteLine(line,noteY+lineHeight*(i-(lines.length-1)/2)-(current()>=10&&current()<=15&&i===0?5:0),noteSize)).join('');
  opacity.note=t>4&&t<4.44?curtain():t>8&&t<8.40?chapterCut():t>9.05&&t<9.32?1-step(9.08,9.28,t):t>=13.16&&t<13.44?step(13.28,13.42,t):t>14&&t<14.38?1-step(14.00,14.14,t):t>=6&&t<=duration?fade:.055+.945*fade;
  let progress='';
  for(const [start,end] of parts)if(t>start)progress+=line(at(start),y,at(min(t,end)),y,'#b6d4ed',2.6);
