@@ -1227,7 +1227,8 @@ const radians=PI/180,O=[720,410],R=232;
 const release=5.08;
 const screen=([x,y])=>[O[0]-R*x,O[1]-R*y];
 const benchScale=()=>port?1.27:1;
-const benchCenter=()=>port?[450,648]:O;
+// The optical layout moves as a unit, independently of the world origin O.
+const benchCenter=()=>port?[450,672]:[720,434];
 const benchPoint=p=>plus(benchCenter(),plus(p,O,-1),benchScale());
 const cornersOf=(at,w,h)=>[[-w,-h],[w,-h],[w,h],[-w,h]].map(([i,j])=>at(i,j));
 function skyFrame(pole,n){
@@ -1384,7 +1385,7 @@ function benchDefs(){
   groupId('celestialLines',meridians())
 }
 function benchTitle(){
- const [x,y]=port?[533,190]:[792,90];
+ const [x,y]=port?[462,155]:[754,92];
  return label(x,y,'GROUND TRUTH',mint,'middle',port?16:13.4,2.5)+
   serif(x-63,y+40,'Celestial sphere',port?32:30,white,'middle',false)+dot(x+54,y+31,1.85,muted)+
   equation(x+119,y+31,factor('fs','S'),.91)
@@ -1522,20 +1523,20 @@ function benchLabels(optics,image,chart,box){
  let labels=benchTitle();
  if(optics){
   const target=benchPoint(screen(mul(rig.det.e,-.234)));
-  const points=port?[target,[296,978],[262,978]]:[target,[553,532],[438,532]];
-  const [x,y]=port?[163,985]:[311,541];
+  const points=port?[target,[296,1002],[262,1002]]:[target,[553,556],[438,556]];
+  const [x,y]=port?[163,1009]:[311,565];
   labels+=grp(leader(points,cool)+serif(x,y,'Telescope optics',port?25:28,white,'middle',false),optics)
  }
  if(image){
   const corner=benchPoint(screen(rig.det.corners[port?0:1]));
-  const points=port?[corner,[621,1015],[648,1015]]:[corner,[1016,544],[1060,544]];
-  const [x,y]=port?[648,1062]:[1221,551];
+  const points=port?[corner,[621,1039],[648,1039]]:[corner,[1016,568],[1060,568]];
+  const [x,y]=port?[648,1086]:[1221,575];
   labels+=grp(leader(points,cool)+title(x,y,true),image)
  }
  if(chart){
   const target=benchPoint(plus(box[0],plus(box[3],box[0],-1),port?.79:.28));
-  const points=port?[target,[112,285],[78,285]]:[target,[398,290],[370,290]];
-  const [x,y]=port?[176,220]:[203,298];
+  const points=port?[target,[112,305],[78,305]]:[target,[398,314],[370,314]];
+  const [x,y]=port?[176,241]:[203,322];
   labels+=grp(leader(points,mint)+title(x,y,false),chart)
  }
  return groupId('geometryLabels',labels)
@@ -3882,16 +3883,16 @@ function teachingNote(j){
   'Multiply the two values at each point to make the amber map.',
   'Integrating gᵢ(u) over the full domain gives 𝔼[Rᵢ].',
   'Adding detector noise εᵢ to the noiseless expectation\nrecovers the exact recorded pixel Rᵢ.',
-  'The telescope projects the spherical sky onto its rolled pixel grid Dₐ.\nOne fixed flat tangent plane Ω kisses the sphere at the field with no pixels.',
-  'Unfolding both planes shows the ~163° rotation while preserving flux:\nf(x) on Ω is one projected static scene shared across all exposures.',
-  'All exposure geometry moves into the transported response Kᵢ(x),\ncopied point-to-point onto Ω with no Jacobian area factor.',
+  'The telescope projects the sky onto its detector plane Dₐ, where the pixels form a grid.\nThe shared tangent plane Ω touches the celestial sphere and has no pixels of its own.',
+  'The mapping preserves the flux in each area element.\nOn Ω, the static scene f(x) is shared by all exposures in the same bandpass.',
+  'The mapping preserves the kernel value at each point.\nOn Ω, each pixel’s response kernel Kᵢ(x) is exposure-dependent.',
   'Both integrals give the noiseless detector pixel expectation 𝔼[Rᵢ].',
-  'Integrating Kᵢ(x) f(x) over the shared plane Ω gives the noiseless detector pixel expectation 𝔼[Rᵢ].',
   '',
   '',
   '',
   '',
-  'Summing Aᵢα f^α over the M = 10,845 retained modes gives pixel i’s noiseless sky expectation 𝔼[Rᵢ].',
+  '',
+  'We now have a finite-dimensional forward model for each native pixel.',
   '',
   '',
   ''
