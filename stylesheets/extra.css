@@ -915,8 +915,26 @@
 }
 
 .undula-series {
+  align-items: baseline;
+  display: flex;
+  gap: .65rem;
+  justify-content: space-between;
   margin-bottom: .45rem;
   padding: 0;
+}
+
+.md-typeset .undula-series__summary {
+  color: var(--undula-accent);
+  font-size: .67rem;
+  font-weight: 600;
+  line-height: 1.3;
+  padding: .2rem .18rem;
+  white-space: nowrap;
+}
+
+.md-typeset .undula-series__summary:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: .2em;
 }
 
 @media screen and (min-width: 76.25em) {
