@@ -89,6 +89,10 @@ const noiseless=unpack(D.noiseless),sigma=unpack(D.sigma),faCommon=unpack(D.faCo
 const pixels=D.pixels.map(p=>({...p})),OR=D.org;
 const target=[591.95,100.50],cutY=100.21, xs=Array.from({length:193},(_,j)=>588+j/32);
 const X0=Array.from(centers.slice(2*(8*17+7),2*(8*17+7)+2)),U0=[591,100];
+// The two circular fields stay centred on U0 and X0 while the selected pixel moves.
+// The crop at U0 covers the full shared aperture, including its feathered margin.
+const sharedFieldIndex=pixels.findIndex(p=>p.x===U0[0]&&p.y===U0[1]);
+const sharedFieldName='sky'+sharedFieldIndex+'_1';
 const radius=new Float64Array(M),order=Array.from({length:M},(_,i)=>i),cut=nu*L;
 // Use the exact integer squared radius before taking a square root. All
 // representations of the same shell must enter the curve at the same time.
@@ -298,7 +302,7 @@ function installResources(){
 // decode of one field must never hold up preparation of the other panels.
 const prepared=new Set();
 function prepareFields(i){
- const names=['native'+i,'shared'+i,'g'+i+'_0','g'+i+'_1','sky_native','sky'+i+'_1',
+ const names=['native'+i,'shared'+i,'g'+i+'_0','g'+i+'_1','sky_native',sharedFieldName,'sky'+i+'_1',
   'fhat','fhat_lp','khat'+(i||''),'sky'+i+'_2','x'+i,'isolated_lp','wide',
   'sky'+i+'_3','g'+i+'_3'];
  for(const name of names){
@@ -450,7 +454,7 @@ function mathRun(tokens){
  for(const token of tokens){
   if(prev!==null)width+=tokenGap(prev,token);
   const [body,w]=mathToken(token);
-  marks.push({body,x:width});
+  marks.push({body,x:width+(token.dx??0)});
   width+=w;prev=token
  }
  return {marks,width}
@@ -1523,8 +1527,8 @@ function benchLabels(optics,image,glass,native,chart){
  };
  let labels=benchTitle();
  if(optics){
-  const p=benchPoint([O[0]+12,O[1]+51]),q=port?[584,977]:[923,588];
-  labels+=grp(leader([p,q],cool)+serif(q[0]+11,q[1]+8,'Telescope optics',port?26:27,white,'start',false),optics)
+  const p=benchPoint([O[0]+12,O[1]+51]),q=port?[525,838]:[783,536];
+  labels+=grp(leader([p,q],cool)+inked(serif(q[0]+14,q[1]+(port?31:27),'Telescope optics',port?26:24,white,'middle',false)),optics)
  }
  if(image){
   const corner=native.box[port?0:3];
@@ -1691,8 +1695,8 @@ function planeMap(det,cam,sky,kernel,open=0,{axesAlpha=1,lower=false,lift=1}={})
   rim=cropFrame('none',black,6,.94)+cropFrame('none',edge,2.3,.92)+
    cropFrame('none','url(#steel)',4.8,.96)+cropFrame('none',silver,1.45,.94)
  }
- const view=raster((det?'native':'shared')+idx,det?P.uNat0:P.org,0,0,z,det,kernel,det?D.nativeSpan:span)+
-  drawSky(det?0:1,0,0,z,sky);
+ const scene=det?drawSky(0,0,0,z,sky):raster(sharedFieldName,pixels[sharedFieldIndex].org,0,0,z,false,sky);
+ const view=raster((det?'native':'shared')+idx,det?P.uNat0:P.org,0,0,z,det,kernel,det?D.nativeSpan:span)+scene;
  const soft=view?'<g mask="url(#softX)"><g mask="url(#softY)">'+view+'</g></g>':'';
  const texture=grp(soft,1,matrix);
  if(det){
@@ -2113,11 +2117,12 @@ const dimensions=()=>port?[276,722,324,643,282]:[270,710,286,594,256];
 const cardBox=(mode=0)=>port?[45,814,810,mode===1?354:mode===2?420:458]:
  mode===1?[881,118,515,552]:mode===2?[881,138,515,584]:[881,130,515,626];
 const four14View=()=>port?{x:486,y:324,v:643,s:282,rowX:245}:{x:472,y:286,v:594,s:264,rowX:262};
-const triadViews=()=>port?
- {top:[192,324,212],bot:[192,643,212],prod:[612,483.5,392],times:[192,483.5],eq:[357,483.5]}:
- {top:[195,252,196],bot:[195,544,196],prod:[605,398,370],times:[195,398],eq:[356,398]};
-const sumViews=()=>{const {top,prod}=triadViews();return [top,[prod[0],prod[1],prod[2]/2]]};
-const sumDisk=()=>{const [x,y,s]=triadViews().prod;return [x,y,s*.38]};
+// Use one frequency scale for both factors and their product, including the glide to Step 16.
+const modeRadius=side=>side*.335;
+function triadViews(){
+ const side=port?254:236,x=port?216:212,u=port?684:650,y=port?324:252,v=port?643:544,m=(y+v)/2;
+ return {top:[x,y,side],bot:[x,v,side],prod:[u,m,side],times:[x,m],eq:[(x+u)/2,m]}
+}
 const domainHeading=(x,y,name,sym)=>label(x,y,name+'  <tspan dy="-1.3">(</tspan><tspan class="tex" font-style="italic" font-weight="600" letter-spacing="0" dy="1.3">'+sym+'</tspan><tspan dy="-1.3">)</tspan>',white,'middle',15,1.8);
 const mixView=(a,b,q)=>a.map((x,i)=>mix(x,b[i],q));
 const glass=(x,y,w,h)=>rect(x,y,w,h,'#10192b','#354967',1.2,.95,18)+
@@ -2280,9 +2285,9 @@ const softHalo=body=>grp(body,1,'','style="filter:drop-shadow(0 1px 2.4px #03071
 function modeCountLabel(x,y,s,kernel){
  return mono(x,y+s/2-13,'M = '+count(M)+(kernel?' weights':' modes'),s<215?13.5:kernel?15:15.5,muted)
 }
-function frequencyPanel(view,kernel,clip,zoom,sample,selection=0,labels=1,merge=0){
+function frequencyPanel(view,kernel,clip,zoom,sample,selection=0,labels=1){
  const [x,y,s]=view,l=x-s/2,top=y-s/2;
- const r=s*mix(.335,.38,merge),disk=[x,y,r],row=+kernel;
+ const r=modeRadius(s),disk=[x,y,r],row=+kernel;
  const color=kernel?ks:skyC,discrete=sample>=.5;
  let image='';
  if(sample<1){
@@ -2408,8 +2413,9 @@ function tiled(x,y,size,z,showBox=1,offsetX=0,offsetY=0){
  }
  if(showBox>0){
   body+=rect(tx-len/2,ty-len/2,len,len,'none',blue,1.5,showBox,'0','stroke-dasharray="6 6"');
-  let r=span*z;
-  body+=rect(tx+P.org[0]*z,ty-(P.org[1]+span)*z,r,r,'none',white,1,showBox*.69)
+  // The inner frame is the preceding zoomed view, centred on this pixel.
+  const side=localSide*z;
+  body+=rect(tx+P.center[0]*z-side/2,ty-P.center[1]*z-side/2,side,side,'none',white,1,showBox*.80)
  }
  return crop(body,x-size/2,y-size/2,size,size)
 }
@@ -2616,11 +2622,11 @@ function sumView(){
   layers.matrix=fourierOnlyFrame(f14.x,f14.y,f14.v,f14.s,f14.rowX,0);opacity.matrix=retire;
   layers.analysisCard=inspector();opacity.analysisCard=retire
  }
- const fTop=frequencyPanel(mixView([f14.x,f14.y,f14.s],triad.top,glide),false,1,1,1,1,1,0);
- const fBot=frequencyPanel(mixView([f14.x,f14.v,f14.s],triad.bot,glide),true,1,1,botSample,1,1,0);
+ const fTop=frequencyPanel(mixView([f14.x,f14.y,f14.s],triad.top,glide),false,1,1,1,1);
+ const fBot=frequencyPanel(mixView([f14.x,f14.v,f14.s],triad.bot,glide),true,1,1,botSample,1);
  art+=fTop+fBot;
  if(ignite){
-  const [cx,cy,ps]=triad.prod,half=ps/2,view=sumDisk();
+  const [cx,cy,ps]=triad.prod,half=ps/2,view=[cx,cy,modeRadius(ps)];
   const mpScale=port?.96:.90,[mpX,mpY]=cornerXY(cx-half,cy-half,port?15.5:14.5,10,'A_fi',mpScale);
   const mpTag=inkLabel('modeProdCap',equation(mpX,mpY,['A','fi'],mpScale,160,'start'));
   const field=rect(cx-half,cy-half,ps,ps,'#090d1a','none')+productDisk(view,r/cut)+mpTag+
@@ -2702,11 +2708,11 @@ const diagramTargets=[[2,7,12,13,14],[2,0,8,0,15],[3,9,12,13,15],[1,0,9,0,0]];
 const panelSymbols=[[['fa'],['f'],['fb'],['fl'],['fi']],[['ku'],null,['K'],null,['A']],[['ku','fa'],['K','f'],['K','fb'],['K','fl'],['A','fi']],[[],null,[]]];
 function layout(){
  const cols=port?[124,297,470,643,816]:[224,472,720,968,1216];
- const size=port?136:108,first=port?208:108,gap=port?94:52;
+ const size=port?136:108,first=port?208:108,gap=port?98:57;
  const rows=[0,1,2].map(j=>first+size/2+j*(size+gap));
  const bus=rows[2]+size/2+(port?62:45);
- const formulaBox=port?[179,bus+32,702,146]:[286,bus+18,868,52];
- rows.push(formulaBox[1]+formulaBox[3]+(port?64:48)+size/2);
+ const formulaBox=port?[179,bus+32,702,158]:[286,bus+18,868,66];
+ rows.push(formulaBox[1]+formulaBox[3]+(port?64:44)+size/2);
  return {cols,rows,size,localSide,scaleLength:size*.3/(localSide*D.pixelScale),
   cells:[],operators:[],formulaBox,bus,shoulder:port?19:5}
 }
@@ -2742,7 +2748,7 @@ function diagramCell(plan,i,j,a,qx,qy,enter){
  let picture='',trim='';
  if(freq){
   const r=size*.288;
-  const triad=triadViews(),src=[triad.top,triad.bot,triad.prod][j],srcR=src[2]*(j===2?.38:.335);
+  const triad=triadViews(),src=[triad.top,triad.bot,triad.prod][j],srcR=modeRadius(src[2]);
   const u=mix(src[0],x,qx),v=mix(src[1],y,qy),radius=mix(srcR,r,qy),halfSide=mix(src[2]/2,half,qy);
   const bg=j===2?'#090d1a':pigments([0x030710,0x090d1a],qy);
   const edge=j===2?gold:pigments(j?[0xcea6ff,0xca9aff]:[0x85d6ff,0x84d5ff],qy);
@@ -2750,7 +2756,8 @@ function diagramCell(plan,i,j,a,qx,qy,enter){
     groupId(key+'disk',miniDisk(j,u,v,radius,qy));
   if(j<2&&enter<1)picture+=grp(softHalo(modeCountLabel(u,v,2*halfSide,j)),1-enter);
   // The frame shrinks before the horizontal glide ends. Use one live corner throughout.
-  const srcScale=j===2?(port?.96:.90):.76,srcPad=j===2?(port?15.5:14.5):11.5,srcMin=j===2?10:7.5;
+  const srcScale=j===2?(port?.96:.90):.85;
+  const srcPad=j===2?(port?15.5:14.5):(port?14.5:13.5),srcMin=j===2?10:(port?12.2:11.4);
   const mZ=mix(srcScale,z,qy),mPad=mix(srcPad,pad,qy),mMin=mix(srcMin,minTop,qy);
   const [mX,mY]=cornerXY(u-halfSide,v-halfSide,mPad,mMin,symKey,mZ);
   trim+=inkLabel(key+'caption',equation(mX,mY,sym,mZ,160,'start'));
@@ -2797,6 +2804,24 @@ function operator(plan,symbol,x,y,upper,lower){
  plan.operators.push({id:name,symbol,x,y,r,stroke:1,scale:z,upper,lower});
  return groupId(name,above+below+rim+mark)
 }
+// Each identity points to its result, as in the paper's Figure 1.
+function modelCallout(plan,col,scene,tokens,scale){
+ const {cols,rows,size}=plan,half=size/2,frequency=col===3;
+ const x=cols[col],y=rows[1]+(scene?(port?-65:-70):(port?53:45));
+ const w=frequency?(port?192:236):178,h=scene?57:46;
+ const color=scene?blue:violet,fill=scene?'#101c2c':'#19162a';
+ const edge=x+w/2,top=y-h/2;
+ const tx=scene?cols[frequency?4:1]-.64*half:cols[frequency?4:2]-half;
+ const ty=scene?rows[0]+half:y;
+ // In portrait, route the elbow above the left edge of the weights panel.
+ const bend=port?y-13:y;
+ const leader=!scene?'M'+edge+' '+y+'H'+tx:frequency?
+  'M'+edge+' '+bend+'H'+tx+'V'+ty:'M'+tx+' '+top+'V'+ty;
+ const link=path(leader,color,1,.65,'stroke-dasharray="2.5 3"')+dot(tx,ty,2.5,color,.90);
+ const frame=rect(x-w/2,top,w,h,fill,color,1,.95,5,'fill-opacity=".60" stroke-opacity=".42"');
+ return groupId('law'+(scene?'Scene':'Response')+(frequency?'Modes':'Map'),
+  link+frame+equation(x+(frequency?2.5:scene?2:0),y,tokens,scale,w-16))
+}
 function connections(plan,skipFourierCol=false){
  const {cols:c,rows:y,size,bus,shoulder}=plan,r=size/2,py=y[1],u=y[0]+r,v=py-r,p=py+r,s=y[2]-r,base=y[2]+r;
  const a=u+shoulder,b=s-shoulder;
@@ -2807,10 +2832,10 @@ function connections(plan,skipFourierCol=false){
   if(i<4){
    const x1=x+r+8,x2=c[i+1]-r-8;
    out+=arrow(x1,y[0],x2,y[0],muted,1.15,5.5,.85);
-   const ay=port?u+44:y[0]-15,sz=port?15:17;
+   const ay=port?u+38:y[0]-15,sz=port?15:17;
    if(!i)out+=equation(mid,ay-(port?0:3),['ga'],.75);
    else if(i===1)out+=serif(mid,ay,'Low-pass filter',sz,muted,'middle',false)+
-    equation(mid,port?ay+22:y[0]+21,bound,.60);
+    equation(mid,port?ay+18:y[0]+21,bound,.60);
    else{
     const name=i===2?'Periodic extension':'Fourier transform',[first,second]=name.split(' ');
     out+='<g role="img" aria-label="'+name+'">'+
@@ -2828,22 +2853,22 @@ function connections(plan,skipFourierCol=false){
  const left=c[0]+r+13,right=c[2]-r-13;
  out+=line(left,py,c[1]-26,py,dim,1.15)+arrow(c[1]+26,py,right,py,dim,1.15,6)+
    equation(c[1],py,['ga'],port?.79:.73);
- const sy=py+23;
+ const sy=py+(port?21:14),ty=sy-34;
  out+=arrow(c[2]+r+13,sy,c[4]-r-13,sy,dim,1.15,6)+
-  serif(c[3],py-11,'Fourier transform',port?16:18,white,'middle',false)+
-  serif(c[3],py+10,'sample at retained modes',port?15:17,muted,'middle',false);
- const d=port?69:65;
- out+=equation(c[1],py-d,['fa','du','=','f','dx'],port?.78:.81)+equation(c[1],py+d,kernelLaw,.78);
- out+=equation(c[3],py-d,['fl','=','sum','fi','phase'],.75,port?184:275);
- out+=equation(c[3],py+d,['A','=','intX','K','phase','gap','dx'],.71,port?183:278);
+  serif(c[3],ty,'Fourier transform',port?16:18,white,'middle',false)+
+  serif(c[3],ty+21,'then sample at retained modes',port?14:17,muted,'middle',false);
+ out+=modelCallout(plan,1,true,['fa','du','=','f','dx'],port?.78:.81);
+ out+=modelCallout(plan,1,false,kernelLaw,.78);
+ out+=modelCallout(plan,3,true,['fl','=','sum','fi','phase'],.75);
+ out+=modelCallout(plan,3,false,['A','=','intX','K','phase','gap','dx'],.71);
  return out
 }
 function measuredRow(plan){
  const {cols:c,rows:y,size,formulaBox:[l,top,w,h]}=plan,r=size/2;
- const x=c[0],o=y[3],mid=c[1],low=o-r,up=top+h/2,plus=top+h+(port?20:14);
+ const x=c[0],o=y[3],mid=c[1],low=o-r,up=top+h/2,plus=(top+h+low-3)/2;
  let out=groupId('formulaBox',rect(l,top,w,h,'#10182b','#627e9e',1.1,.8,7));
- const math=port?equation(l+w/2,top+41,['E','=',...terms[0],'=',...terms[1]],.99,w-24)+
-   equation(l+w/2,top+102,['aprox',...terms[2],'aprox',...terms[3],'=',...terms[4]],.97,w-24):
+ const math=port?equation(l+w/2,top+44,['E','=',...terms[0],'=',...terms[1]],.99,w-24)+
+   equation(l+w/2,top+111,['aprox',...terms[2],'aprox',...terms[3],'=',...terms[4]],.97,w-24):
    equation(l+w/2,up,chain,.73,w-30);
  out+=groupId('expectation',math);
  const tip=low-3;
@@ -3864,7 +3889,7 @@ function vectorMatrixView() {
     const a = rise(16.62, 16.90);
     if (a <= 0) return "";
 
-    const forward = ["vecF", "maps", "vecR", "=", "matA", "vecF", "+", "vecEp"];
+    const forward = [{symbol:"vecF",dx:-6}, "maps", "vecR", "=", "matA", "vecF", "+", "vecEp"];
     const invFull = [
       { text: "Noisy observed ", color: "#eef2fa" },
       { text: "R", math: true, color: white, pad: -1.5, dx: 1.0 },
