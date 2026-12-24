@@ -670,7 +670,7 @@ function factorValues(x,X,sample){
  for(const [j,cx] of [x,X].entries()){
   const c=j?blue:violet,val=j?fmt(sample.sky,3):fmt(sample.kappa,4);
   // The 10¹² multiplier restores the response in sr⁻¹ after samplePoint scales the factors.
-  const unit=j?'μJy / px²':'× 10¹² sr⁻¹';
+  const unit=j?'μJy / px²':'× 10¹² sr<tspan dx="0.10em" dy="-0.06em">⁻¹</tspan>';
   const amount=serif(cx-(j?41:48),y+11,val,35,c,'middle',false)+
    txt(cx+(j?10:13),y+7,unit,18,muted,'ui','start');
   out+=groupId('factor'+j,amount)
@@ -3824,7 +3824,7 @@ function teachingNote(j){
  const place=idx===0?'two pixels':fmt(distance,1)+' pixels';
  return [
   'The detector records a noisy sample\n'+place+' from the galaxy core.',
-  'The rings follow the same point u.\nAs it moves, both values change.',
+  '',
   'Multiply the two values at each point to make the amber map.',
   'Integrating response × sky over the fine grid gives 𝔼[Rᵢ].\nWe isolate pixel i inside the noiseless detector image.',
   'Adding detector noise εᵢ to the noiseless expectation\nrecovers the exact recorded pixel Rᵢ from Step 1.',
