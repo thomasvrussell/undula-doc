@@ -789,7 +789,7 @@ function productMarks(sample){
 }
 // The glyph inside the pixel gives its location. Keep the same R_i at the
 // elbow while the expectation brackets recede as the recorded value appears.
-const observedColor=0xa398ee;
+const observedColor=Number.parseInt(silver.slice(1),16);
 function pixelCallout(x,y,z,settle=1){
  const [u,v]=landmark(x,y,z),x0=u+z/2,y0=v-z/2;
  const moveIn=step(.25,1,settle),wrap=1-step(0,.25,settle);
@@ -2663,7 +2663,7 @@ function measuredLabel(key,name,x,y,scale,atCorner=false,color=null){
 }
 // Use the same color for the recorded pixel in both coordinate systems.
 function observedHighlight(key,det,cx,cy,z){
- const s=port?1.22:1,hi='#'+observedColor.toString(16).padStart(6,'0'),rDot=max(1.35,.285*z),rRing=rDot+1.45*s;
+ const s=port?1.22:1,hi=silver,rDot=max(1.35,.285*z),rRing=rDot+1.45*s;
  const x0=det?cx+z/2:cx+rRing*Math.SQRT1_2,y0=det?cy-z/2:cy-rRing*Math.SQRT1_2;
  const d=det?8.2*s:8.6*s,xk=x0+d,yk=y0-d,x1=xk+4.4*s;
  const lead='M'+num(x0)+' '+num(y0)+'L'+num(xk)+' '+num(yk)+'H'+num(x1);
@@ -2869,13 +2869,14 @@ function connections(plan,skipFourierCol=false){
 }
 function measuredRow(plan){
  const {cols:c,rows:y,size,formulaBox:[l,top,w,h]}=plan,r=size/2;
- const x=c[0],o=y[3],mid=c[1],low=o-r,up=top+h/2,plus=(top+h+low-3)/2;
+ const x=c[0],o=y[3],mid=c[1],low=o-r,up=top+h/2;
+ // Leave a visible shaft below the plus sign before the arrowhead.
+ const tip=low-3,plus=(top+h+tip)/2-8;
  let out=groupId('formulaBox',rect(l,top,w,h,'#10182b','#627e9e',1.1,.8,7));
  const math=port?equation(l+w/2,top+44,['E','=',...terms[0],'=',...terms[1]],.99,w-24)+
    equation(l+w/2,top+111,['aprox',...terms[2],'aprox',...terms[3],'=',...terms[4]],.97,w-24):
    equation(l+w/2,up,chain,.73,w-30);
  out+=groupId('expectation',math);
- const tip=low-3;
  out+=path('M'+l+' '+up+' H'+(x+8)+' Q'+x+' '+up+' '+x+' '+(up+8),muted,1.2);
  out+=operator(plan,'+',x,plus,up+8,tip);
  out+=path('M'+(x-2.4)+' '+(tip-4)+' L'+x+' '+tip+' L'+(x+2.4)+' '+(tip-4),muted,1.25);
