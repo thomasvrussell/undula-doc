@@ -662,7 +662,6 @@ function splitLabels(x,X,z,sample){
  out+=groupId('responseSubtitle',serif(x,descY,'How strongly pixel i responds at u',port?22:21,white,'middle',false));
  out+=groupId('skySubtitle',serif(X,descY,'Projected unblurred surface brightness',port?22:21,white,'middle',false));
  out+=profile(x,z,false,sample)+profile(X,z,true,sample);
- out+=txt(W/2,port?1088:705,'Linear profiles at y = '+fmt(sample.v,2)+' px   ·   Asinh maps',port?19:15,muted);
  return out
 }
 function factorValues(x,X,sample){
@@ -670,10 +669,10 @@ function factorValues(x,X,sample){
  let out='';
  for(const [j,cx] of [x,X].entries()){
   const c=j?blue:violet,val=j?fmt(sample.sky,3):fmt(sample.kappa,4);
-  const unit=j?'μJy / px²':'(MJy/sr) / μJy';
-  const eq=[...factor(j?'fa':'ku','U'),'=',[val,j?77:94,c]];
-  const dx=j?44:63;
-  const amount=equation(cx-dx,y,eq,1,258)+txt(cx-dx+(j?119:128),y+7,unit,18,muted,'ui','start');
+  // The 10¹² multiplier restores the response in sr⁻¹ after samplePoint scales the factors.
+  const unit=j?'μJy / px²':'× 10¹² sr⁻¹';
+  const amount=serif(cx-(j?41:48),y+11,val,35,c,'middle',false)+
+   txt(cx+(j?10:13),y+7,unit,18,muted,'ui','start');
   out+=groupId('factor'+j,amount)
  }
  return out
