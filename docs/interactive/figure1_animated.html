@@ -636,17 +636,18 @@ function productLaw(){
 }
 function integrationLaw(){
  const full=lawPlan(integrated);
- if(t<2.24){
+ if(t<2.285){
   // Retain g_i(u), kappa_i and f_a while the two integrals open up.
-  const source=lawPlan(defined,1.24),progress=step(2.045,2.185,t);
+  const source=lawPlan(defined,1.24),progress=step(2.025,2.245,t);
   const op=source.groups.relation,swap=step(2.005,2.055,t);
   // Align the bars of the definition sign (x=24) and the equals sign (x=17.5).
   op.body=grp(op.body,1-swap)+move(full.groups.relation.body,6.5*(1-progress),0,1,swap);
-  return carryLaw(source,full,progress,1-step(2,2.055,t),step(2.185,2.24,t))
+  return carryLaw(source,full,progress,1-step(2,2.045,t),step(2.235,2.285,t))
  }
- // Keep the expanded integral visible as the numeric result takes its place.
+ // Slide the intact expanded integral into place before revealing the value.
  const result=lawPlan({expectation,...expanded,result:withValue([])});
- return carryLaw(full,result,step(2.81,2.955,t),1-step(2.75,2.81,t),step(2.955,3,t))
+ const slide=step(2.67,2.945,t);
+ return carryLaw(full,result,slide,1-step(2.625,2.69,t),step(2.945,3,t))
 }
 const fluxTerms=[[...factor('fs','S'),'solid'],['=',...factor('fa','U'),'du'],['=',...factor('f','X'),'dx']];
 const kernelLaw=[...factor('ku','U'),'=',...factor('K','X')];
@@ -746,9 +747,11 @@ function reticle(x,y,c,letter=1){
   dot(x,y,3.9,c,1,ink,1.35)+grp(txt(x+21,y-21,'u',24,white,'tex','middle',true,0,600),letter,'',
     'paint-order="stroke fill" stroke="'+ink+'" stroke-width="2.5"')
 }
-function detectorKey(x,y,z){
- return axes(x,y,z,0)+
-  label(x,y+3.15*z,'NATIVE PLANE   ·   ASINH MAP',muted,'middle',port?15:12.8,1.8)
+// Keep the title fixed as the flat product tilts into the integration surface.
+function productTitle(alpha){
+ if(alpha<=0)return;
+ layers.productTitle=equation(mainView()[0],port?151:111,density,1.24);
+ opacity.productTitle=alpha
 }
 function productValue(a,b,sample){
  const [x,y,z]=meter(),cx=x+(port?0:16);
@@ -771,7 +774,7 @@ function productMarks(sample){
  const [a,b]=cam.project(sample.u-P.x,sample.v-P.y);
  const boundary=square(cam.project,0,0,.5);
  const frame=face(boundary,'none',.36,black,3.6)+face(boundary,'none',1,silver,1.72);
- return detectorKey(...mainView())+groupId('responseSquare',frame+glyph(px,py,.51*z,ink))+
+ return axes(...mainView(),0)+groupId('responseSquare',frame+glyph(px,py,.51*z,ink))+
    groupId('probe0',reticle(a,b,gold))+productValue(a,b,sample)
 }
 // The two cameras become identical before any product opacity is permitted.
@@ -783,6 +786,7 @@ function opening(){
  const lit=step(.008,.34,t),gap=(X-x)/z,labels=step(.63,.91,t)*(1-step(1.48,1.54,t));
  const ignite=step(1.805,1.95,t),show=step(1.83,1.99,t);
  const point=samplePoint();
+ productTitle(show);
  let out='',marks='';
  trace.offset=X-x;trace.product=ignite;
  readout=t<1?P.obs:point.g;
@@ -812,7 +816,7 @@ function opening(){
   out+=grp(factorValues(l,r,point),showPoint*(1-step(1.67,1.77,t)));
   if(t<=1.805)out+=grp(groupId('probe1',reticle(U,v,blue,step(30,57,U-u))),showPoint);
   out+=grp(groupId('probe0',reticle(u,v,join===1?gold:violet)),showPoint);
-  if(show)out+=grp(detectorKey(a,b,c)+productValue(u,v,point),show)
+  if(show)out+=grp(axes(a,b,c,0)+productValue(u,v,point),show)
  }
  out+=formula(sampleMath,1-step(.13,.32,t));
  return out+productLaw()
@@ -1017,10 +1021,7 @@ function pixelFootprint(at){
 }
 function meshLabels(cam,H){
  const at=cam.project,[x,y]=at(-extent/2,-extent/2);
- const lx=port?58:83,ty=port?203:116;
- let axis=label(lx,ty,'LINEAR HEIGHT   ·   CELL MEAN',gold,'start',13,1.63);
- axis+=mono(lx,ty+27,'1 = '+fmt(P.high,4)+' (MJy/sr) / px²',15,muted,'start');
- axis+=line(x,y,x,y-H,muted,1.25);
+ let axis=line(x,y,x,y-H,muted,1.25);
  for(const v of [0,.5,1]){
   const Y=y-H*v;
   axis+=line(x-5,Y,x+4,Y,muted,1.15)+mono(x-12,Y+5,v,14,muted,'end')
@@ -1036,7 +1037,6 @@ function meshLabels(cam,H){
  const lead=poly([[u,v],[tx+58,ty2-24],[tx,ty2-24]]);
  let key=path(lead,black,3.6,.78)+path(lead,silver,1.25)+dot(tx,ty2-24,2.7,silver);
  key+=label(tx-8,ty2,'1 PIXEL CELL',silver,'end',13,1.65);
- key+=txt(tx-8,ty2+25,sub*sub+' area elements',17,muted,'ui','end');
  return groupId('densityAxis',axis)+groupId('cellKey',key)
 }
 function cellVolumeKey(){
@@ -1045,9 +1045,8 @@ function cellVolumeKey(){
  let out=face(base,'#78341c',1,'#ffce78',1.25);
  for(const i of [0,1])out+=face([base[i],base[i+1],lid[i+1],lid[i]],i?'#b64e19':'url(#amber)',1,'#ffc063',1.25);
  out+=face(lid,'#ffdf81',1,'#fff2bc',1.5);
- out+=label(44,-43,'DIFFERENTIAL ELEMENT',gold,'middle',13.4,1.76);
- out+=equation(44,-2,[['d',19,gold,false],'E','=',...factor('gi','U'),'gap','du'],.90);
- out+=txt(44,43,sub+' × '+sub+' fine cells per pixel',18,muted);
+ out+=label(44,-25,'DIFFERENTIAL ELEMENT',gold,'middle',13.4,1.76);
+ out+=equation(44,16,[['d',19,gold,false],'E','=',...factor('gi','U'),'gap','du'],.90);
  return groupId('cellVolume',out)
 }
 function scalarText(x,y,amount,done){
@@ -1184,6 +1183,7 @@ function integration(){
  const rise=step(2,2.24,t)*(1-step(2.74,2.92,t)),land=step(2.86,2.96,t);
  const n=accumulation(t>=2.74?1:clamp((t-2.24)/.50));
  const out=tiltedField(rise,n,land);
+ productTitle(1-step(2.79,2.86,t));
  trace.dirty=dirty;
  if(t<3.08){
   layers.law=integrationLaw();opacity.law=1-step(3.02,3.08,t)
@@ -3876,14 +3876,12 @@ function vectorMatrixView() {
 
 
 function teachingNote(j){
- const distance=hypot(P.offset,cutY-P.y);
- const place=idx===0?'two pixels':fmt(distance,1)+' pixels';
  return [
-  'The detector records a noisy sample\n'+place+' from the galaxy core.',
+  'The detector records a noisy measurement of the sky in each pixel.',
   '',
   'Multiply the two values at each point to make the amber map.',
-  'Integrating response × sky over the fine grid gives 𝔼[Rᵢ].\nWe isolate pixel i inside the noiseless detector image.',
-  'Adding detector noise εᵢ to the noiseless expectation\nrecovers the exact recorded pixel Rᵢ from Step 1.',
+  'Integrating gᵢ(u) over the full domain gives 𝔼[Rᵢ].',
+  'Adding detector noise εᵢ to the noiseless expectation\nrecovers the exact recorded pixel Rᵢ.',
   'The telescope projects the spherical sky onto its rolled pixel grid Dₐ.\nOne fixed flat tangent plane Ω kisses the sphere at the field with no pixels.',
   'Unfolding both planes shows the ~163° rotation while preserving flux:\nf(x) on Ω is one projected static scene shared across all exposures.',
   'All exposure geometry moves into the transported response Kᵢ(x),\ncopied point-to-point onto Ω with no Jacobian area factor.',
@@ -4007,9 +4005,9 @@ function fourierNote(line,y,size,x,color){
    'K̂ᵢ*(ν)':['Kh','star','(','V',')'],'K̂ᵢ(ν)':factor('Kh','V'),'K̂ᵢ*':['Kh','star'],
    'f̆̂_L(ν)':factor('Fl','V'),'f̂(ν)':factor('F','V'),'f̆_L(x)':factor('fl','X'),'f̆(x)':factor('fb','X'),
    'ν_c':['n'],'ν_α':['nu'],'k_α':['k'],'f̆_L':['fl'],'f̆':['fb'],'f̂':['F'],'T_L':['tl'],
-   'Kᵢ(x)':factor('K','X'),'f(x)':factor('f','X'),'Kᵢ':['K'],'Aᵢα':['A'],
+   'gᵢ(u)':density,'Kᵢ(x)':factor('K','X'),'f(x)':factor('f','X'),'Kᵢ':['K'],'Aᵢα':['A'],
    'K̂ᵢ':['Kh'],'f^α':['fi'],'𝔼[Rᵢ]':['E'],'Ω':[['Ω',26,mint,false]],'f':['f']};
- const parts=line.split(/(\|ν_α\| ≤ ν_c|\|ν\| ≤ ν_c|\|ν\| = ν_c|K̂ᵢ\*\(ν\)|K̂ᵢ\(ν\)|K̂ᵢ\*|f̆̂_L\(ν\)|f̂\(ν\)|f̆_L\(x\)|f̆\(x\)|Kᵢ\(x\)|f\(x\)|ν_c|ν_α|k_α|f̆_L|f̆|f̂|T_L|Kᵢ|Aᵢα|K̂ᵢ|f\^α|𝔼\[Rᵢ\]|Ω|\bf\b)/);
+ const parts=line.split(/(\|ν_α\| ≤ ν_c|\|ν\| ≤ ν_c|\|ν\| = ν_c|K̂ᵢ\*\(ν\)|K̂ᵢ\(ν\)|K̂ᵢ\*|f̆̂_L\(ν\)|f̂\(ν\)|f̆_L\(x\)|f̆\(x\)|gᵢ\(u\)|Kᵢ\(x\)|f\(x\)|ν_c|ν_α|k_α|f̆_L|f̆|f̂|T_L|Kᵢ|Aᵢα|K̂ᵢ|f\^α|𝔼\[Rᵢ\]|Ω|\bf\b)/);
  const z=size/32;
  let cursor=0,out='';
  for(let pIdx=0;pIdx<parts.length;pIdx++){
@@ -4036,7 +4034,7 @@ function fourierNote(line,y,size,x,color){
 }
 function noteLine(line,y,size,x=W/2){
  const color='#c4cee1';
- if(/[ν]|f̆|f̂|K̂ᵢ|Aᵢα|T_L|M = 10,845|𝔼\[Rᵢ\]/.test(line))return fourierNote(line,y,size,x,color);
+ if(/[ν]|f̆|f̂|K̂ᵢ|Aᵢα|T_L|gᵢ\(u\)|M = 10,845|𝔼\[Rᵢ\]/.test(line))return fourierNote(line,y,size,x,color);
  const colors={K:ks,f:skyC,Ω:mint,D:cool,ε:noiseInk,R:white,i:white};
  const body=escapeText(line).replace(/Kᵢ\(x\)|f\(x\)|Ω|Dₐ|[εR]ᵢ|\b[fi]\b/g,token=>{
   const name=token[0],sub=token[1]==='ₐ'?'a':token[1]==='ᵢ'?'i':'';
@@ -4095,7 +4093,7 @@ function footer(){
 }
 // Keep stable math, captions and controls in place while their neighbours
 // animate. Slots have a fixed painter's order in both orientations.
-const sceneSlots=['matrix','field','seriesLabels','seriesLaw','analysisCard','departing','elementKey','tally','returning','closing','arrival','inset','law',
+const sceneSlots=['matrix','field','productTitle','seriesLabels','seriesLaw','analysisCard','departing','elementKey','tally','returning','closing','arrival','inset','law',
                   'diagramBase','diagramPanels','diagramMotion','diagramEnd','s17Disk0','s17Disk1','s17Disk2','s17SharedObs','s17Overlay'];
 const navSlots=['note','chapters','cursor'];
 const slots=[...sceneSlots,'header',...navSlots],last={};
