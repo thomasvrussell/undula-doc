@@ -57,7 +57,7 @@
     
 
     
-      <link rel="stylesheet" href="../stylesheets/extra.css?v=20261224h">
+      <link rel="stylesheet" href="../stylesheets/extra.css?v=20261224j">
     
     <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
@@ -1078,11 +1078,11 @@
           <strong id="summary-title">Quick Summary</strong>
           <div class="undula-summary__pages">
             <button type="button" id="summary-prev" aria-label="Previous page">
-              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12.5 4-6 6 6 6"/></svg>
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 12.5 10 6.5 16 12.5"/></svg>
             </button>
             <span id="summary-page" aria-live="polite" aria-atomic="true"></span>
             <button type="button" id="summary-next" aria-label="Next page">
-              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7.5 4 6 6-6 6"/></svg>
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7.5 10 13.5 16 7.5"/></svg>
             </button>
           </div>
           <div class="undula-summary__tools">
@@ -1098,17 +1098,25 @@
             </button>
           </div>
         </div>
-        <div class="undula-summary__view" id="summary-view">
-          
-            <img data-src="../assets/images/quick-summary/page-1.png"
-                 alt="How to interpret a native pixel. The integral of the scene times the pixel response gives the expected signal. Adding noise gives the recorded value." hidden>
-          
-            <img data-src="../assets/images/quick-summary/page-2.png"
-                 alt="The same pixel on the shared plane. The mapping conserves flux in corresponding area elements and preserves the response at corresponding points." hidden>
-          
-            <img data-src="../assets/images/quick-summary/page-3.png"
-                 alt="A finite Fourier representation. An unconjugated dot product predicts one pixel. Stacking the rows gives the matrix equation for one exposure." hidden>
-          
+        <div class="undula-summary__reader">
+          <div class="undula-summary__view" id="summary-view" role="region" aria-label="Summary pages" tabindex="0">
+            <div class="undula-summary__sheets">
+              
+                <img data-src="../assets/images/quick-summary/page-1.png?v=20261224j"
+                     width="3200" height="2000" loading="lazy" alt="How to interpret a native pixel. The integral of the scene times the pixel response gives the expected signal. Adding noise gives the recorded value.">
+              
+                <img data-src="../assets/images/quick-summary/page-2.png?v=20261224j"
+                     width="3200" height="2000" loading="lazy" alt="The same pixel on the shared plane. The mapping conserves flux in corresponding area elements and preserves the response at corresponding points.">
+              
+                <img data-src="../assets/images/quick-summary/page-3.png?v=20261224j"
+                     width="3200" height="2000" loading="lazy" alt="A finite Fourier representation. An unconjugated dot product predicts one pixel. Stacking the rows gives the matrix equation for one exposure.">
+              
+            </div>
+          </div>
+          <div id="summary-rail" role="scrollbar" tabindex="0" aria-label="Reading position"
+               aria-controls="summary-view" aria-orientation="vertical" aria-valuenow="0" hidden>
+            <span></span>
+          </div>
         </div>
       </dialog>
     </section>
@@ -1159,36 +1167,75 @@
       const previous = document.getElementById("summary-prev");
       const next = document.getElementById("summary-next");
       const zoom = document.getElementById("summary-zoom");
+      const sheets = view.querySelector(".undula-summary__sheets");
+      const controls = summary.querySelector(".undula-summary__pages");
+      const rail = document.getElementById("summary-rail");
+      const thumb = rail.firstElementChild;
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
       let pageIndex = 0;
+      let stops = [];
+      let scrollRange = 0;
+      let travel = 0;
 
-      function setZoom(active, x = .5, y = .5) {
-        view.classList.toggle("is-zoomed", active);
-        zoom.title = active ? "Fit page" : "Zoom in";
-        zoom.setAttribute("aria-label", zoom.title);
-        view.scrollTo(active ? x * view.scrollWidth - view.clientWidth / 2 : 0,
-                      active ? y * view.scrollHeight - view.clientHeight / 2 : 0);
+      function updatePosition() {
+        if (!summary.open || !scrollRange) return;
+        const top = Math.max(0, Math.min(view.scrollTop, scrollRange));
+        const fraction = top / scrollRange;
+        thumb.style.transform = "translateY(" + fraction * travel + "px)";
+        rail.setAttribute("aria-valuenow", Math.round(fraction * 100));
+        const index = stops.reduce((best, y, i) =>
+          Math.abs(y - top) < Math.abs(stops[best] - top) ? i : best, 0);
+        if (index === pageIndex && pageLabel.textContent) return;
+        pageIndex = index;
+        pageLabel.textContent = (index + 1) + " / " + pages.length;
+        previous.setAttribute("aria-disabled", String(index === 0));
+        next.setAttribute("aria-disabled", String(index === pages.length - 1));
+      }
+
+      function measureReader() {
+        if (!summary.open) return;
+        const height = view.clientHeight;
+        scrollRange = view.scrollHeight - height;
+        controls.hidden = rail.hidden = scrollRange <= 0;
+        if (rail.hidden) return;
+        // Center each sheet where space permits, keeping both ends reachable.
+        stops = pages.map(page => Math.min(scrollRange, Math.max(0,
+          page.offsetTop - Math.max(0, (height - page.offsetHeight) / 2))));
+        const length = rail.clientHeight;
+        const size = Math.max(10, length * height / view.scrollHeight);
+        thumb.style.height = size + "px";
+        travel = length - size;
+        updatePosition();
       }
 
       function showPage(index) {
-        if (index < 0 || index >= pages.length) return;
-        pages[pageIndex].hidden = true;
-        pageIndex = index;
-        const image = pages[index];
-        if (!image.hasAttribute("src")) image.src = image.dataset.src;
-        image.hidden = false;
-        pageLabel.textContent = (index + 1) + " / " + pages.length;
-        // Keep keyboard focus inside the reader when a button reaches the last page.
-        previous.setAttribute("aria-disabled", String(index === 0));
-        next.setAttribute("aria-disabled", String(index === pages.length - 1));
-        setZoom(false);
+        if (!scrollRange || index < 0 || index >= pages.length) return;
+        view.scrollTo({ top: stops[index], behavior: reduceMotion.matches ? "instant" : "smooth" });
       }
 
+      function toggleZoom(image, x, y) {
+        const active = view.classList.toggle("is-zoomed");
+        zoom.title = active ? "Fit width" : "Zoom in";
+        zoom.setAttribute("aria-label", zoom.title);
+        // Keep the same point on the chosen page in view across the scale change.
+        view.scrollTo(image.offsetLeft + x * image.offsetWidth - view.clientWidth / 2,
+                      image.offsetTop + y * image.offsetHeight - view.clientHeight / 2);
+        measureReader();
+      }
+
+      const resize = new ResizeObserver(measureReader);
+      resize.observe(view);
+      resize.observe(sheets);
+      view.addEventListener("scroll", updatePosition, { passive: true });
       openSummary.hidden = false;
       openSummary.addEventListener("click", () => {
         liveFigure?.pause();
+        for (const page of pages) {
+          if (!page.hasAttribute("src")) page.src = page.dataset.src;
+        }
         summary.showModal();
         document.documentElement.classList.add("undula-reading");
-        showPage(pageIndex);
+        measureReader();
       });
       summary.addEventListener("close", () => {
         document.documentElement.classList.remove("undula-reading");
@@ -1197,35 +1244,57 @@
       document.getElementById("summary-close").onclick = () => summary.close();
       previous.onclick = () => showPage(pageIndex - 1);
       next.onclick = () => showPage(pageIndex + 1);
-      zoom.onclick = () => setZoom(!view.classList.contains("is-zoomed"));
+      zoom.onclick = () => {
+        const page = pages[pageIndex];
+        const y = scrollRange ? (view.scrollTop + view.clientHeight / 2 - page.offsetTop) / page.offsetHeight : .5;
+        toggleZoom(page, .5, Math.max(0, Math.min(1, y)));
+      };
       view.addEventListener("click", event => {
-        const image = pages[pageIndex];
-        if (event.target !== image) return;
+        const image = event.target;
+        if (!pages.includes(image)) return;
         const box = image.getBoundingClientRect();
-        setZoom(!view.classList.contains("is-zoomed"),
-                (event.clientX - box.left) / box.width, (event.clientY - box.top) / box.height);
-      });
-      summary.addEventListener("keydown", event => {
-        if (event.altKey || event.ctrlKey || event.metaKey || view.classList.contains("is-zoomed")) return;
-        if (event.key === "ArrowLeft") showPage(pageIndex - 1);
-        else if (event.key === "ArrowRight") showPage(pageIndex + 1);
-        else return;
-        event.preventDefault();
+        toggleZoom(image, (event.clientX - box.left) / box.width, (event.clientY - box.top) / box.height);
       });
 
-      let touchStart = null;
-      view.addEventListener("touchstart", event => {
-        touchStart = event.touches.length === 1 ? event.touches[0] : null;
-      }, { passive: true });
-      view.addEventListener("touchend", event => {
-        if (!touchStart || view.classList.contains("is-zoomed")) return;
-        const dx = event.changedTouches[0].clientX - touchStart.clientX;
-        const dy = event.changedTouches[0].clientY - touchStart.clientY;
-        if (Math.abs(dx) > 44 && Math.abs(dx) > 1.5 * Math.abs(dy)) {
-          showPage(pageIndex + (dx < 0 ? 1 : -1));
+      // Drag from the exact point grabbed on the thumb, or jump to a track click.
+      let grab = 0;
+      function seek(event) {
+        const offset = event.clientY - rail.getBoundingClientRect().top - grab;
+        if (travel > 0) view.scrollTop = scrollRange * offset / travel;
+      }
+      rail.addEventListener("pointerdown", event => {
+        if (!event.isPrimary || event.button !== 0) return;
+        const box = thumb.getBoundingClientRect();
+        grab = event.clientY >= box.top && event.clientY <= box.bottom
+          ? event.clientY - box.top : box.height / 2;
+        rail.setPointerCapture(event.pointerId);
+        seek(event);
+      });
+      rail.addEventListener("pointermove", event => {
+        if (rail.hasPointerCapture(event.pointerId)) seek(event);
+      });
+      rail.addEventListener("wheel", event => {
+        if (event.ctrlKey) return;
+        event.preventDefault();
+        view.scrollBy(0, event.deltaY);
+      }, { passive: false });
+
+      summary.addEventListener("keydown", event => {
+        if (event.altKey || event.ctrlKey || event.metaKey) return;
+        const zoomed = view.classList.contains("is-zoomed");
+        switch (event.key) {
+          case "ArrowUp": view.scrollBy(0, -64); break;
+          case "ArrowDown": view.scrollBy(0, 64); break;
+          case "ArrowLeft": zoomed ? view.scrollBy(-64, 0) : showPage(pageIndex - 1); break;
+          case "ArrowRight": zoomed ? view.scrollBy(64, 0) : showPage(pageIndex + 1); break;
+          case "PageUp": zoomed ? view.scrollBy(0, -view.clientHeight * .9) : showPage(pageIndex - 1); break;
+          case "PageDown": zoomed ? view.scrollBy(0, view.clientHeight * .9) : showPage(pageIndex + 1); break;
+          case "Home": view.scrollTop = 0; break;
+          case "End": view.scrollTop = scrollRange; break;
+          default: return;
         }
-        touchStart = null;
-      }, { passive: true });
+        event.preventDefault();
+      });
 
       const inFocus = () => stage.classList.contains("is-focused");
       const focusFigure = () => {
