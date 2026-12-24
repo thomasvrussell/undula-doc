@@ -251,13 +251,18 @@ function arrow(x,y,X,Y,c,lw=1.8,size=7,opacity=1){
  let a=atan2(Y-y,X-x),s=min(size,hypot(X-x,Y-y)*.5);
  return grp(line(x,y,X,Y,c,lw)+path(`M${X-s*cos(a-.5)} ${Y-s*sin(a-.5)}L${X} ${Y}L${X-s*cos(a+.5)} ${Y-s*sin(a+.5)}`,c,lw),opacity)
 }
+// Use one smooth falloff for the fixed SVG fields and the tilted canvas.
+const fieldEdge=Array.from({length:17},(_,j)=>{
+ const q=j/16;
+ return [mix(.76,1,q),1-smooth(q)]
+});
 function vignette(body,x,y,size,solid=0){
  if(solid===1)return cropCircle(body,x,y,size/2);
  const n=id(),mask=(solid?dot(x,y,size/2,white,solid):'')+rect(x-size/2,y-size/2,size,size,'url(#edge)');
  return `<defs><mask id="${n}" maskUnits="userSpaceOnUse" x="${x-size/2}" y="${y-size/2}" width="${size}" height="${size}">${mask}</mask></defs><g mask="url(#${n})">${body}</g>`
 }
 function resources(){
- let out=surfaceInk()+benchDefs()+`<radialGradient id="edge"><stop offset="0" stop-color="white"/><stop offset=".57" stop-color="white"/><stop offset=".84" stop-color="white" stop-opacity=".49"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+ let out=surfaceInk()+benchDefs()+`<radialGradient id="edge">${fieldEdge.map(([r,a])=>'<stop offset="'+r+'" stop-color="white" stop-opacity="'+a+'"/>').join('')}</radialGradient>
  <radialGradient id="disk"><stop stop-color="#231a3c"/><stop offset="1" stop-color="#0c1222"/></radialGradient>
 
  <radialGradient id="pinGlow"><stop stop-color="${white}" stop-opacity=".8"/><stop offset="1" stop-color="#d5e6ff" stop-opacity="0"/></radialGradient>
@@ -672,7 +677,7 @@ function samplePoint(){
 }
 function profile(x,z,sky,sample){
  const {u,v}=sample,at=a=>x+(a-U0[0])*z,px=at(P.x),cx=at(u);
- const base=port?968:650,height=port?139:75,top=base-height;
+ const base=port?978:688,height=port?139:75,top=base-height;
  const color=sky?blue:violet,name=sky?'sky':'response';
  const sampleAt=a=>sky?skyAt(a,v):valueAt(P.kap,P.u0,a,v);
  const coords=[...xs,u].sort((a,b)=>a-b),values=coords.map(sampleAt),peak=max(...values);
@@ -720,7 +725,7 @@ function surfaceInk(){
   gradient('amber',[[0,'#fff8cf'],[.2,'#ffd077'],[1,'#cb581f']])
 }
 function splitLabels(x,X,z,sample){
- const titleY=port?213:103,descY=titleY+(port?55:38);
+ const titleY=port?213:96,descY=titleY+(port?55:38);
  let out=label(x-19,titleY,'PIXEL RESPONSE',violet,'middle',15,2.2)+equation(x+99,titleY-6,['ku'],1.02);
  out+=label(X-18,titleY,'PROJECTED SKY',blue,'middle',15,2.2)+equation(X+89,titleY-6,['fa'],1.02);
  out+=groupId('responseSubtitle',serif(x,descY,'How strongly pixel i responds at u',port?22:21,white,'middle',false));
@@ -729,7 +734,7 @@ function splitLabels(x,X,z,sample){
  return out
 }
 function factorValues(x,X,sample){
- const y=mix(port?728:513,port?909:631,step(1.54,1.69,t));
+ const y=mix(port?738:554,port?909:631,step(1.54,1.69,t));
  let out='';
  for(const [j,cx] of [x,X].entries()){
   const c=j?blue:violet,val=j?fmt(sample.sky,3):fmt(sample.kappa,4);
@@ -779,7 +784,7 @@ function productMarks(sample){
 }
 // The two cameras become identical before any product opacity is permitted.
 function opening(){
- const [a,b,c]=mainView(),[l,r,row,unit]=port?[234,666,500,48]:[400,1040,319,56];
+ const [a,b,c]=mainView(),[l,r,row,unit]=port?[234,666,505,48]:[400,1040,340,53];
  const split=step(.008,.805,t),join=pow(step(1.48,1.795,t),1.18);
  const x=mix(mix(a,l,split),a,join),X=mix(mix(a,r,split),a,join);
  const y=mix(mix(b,row,split),b,join),z=mix(mix(c,unit,split),c,join);
@@ -991,12 +996,8 @@ function drawRelief(cam,height,n,rise,alpha,focus,surface=P.surface,wave=singleW
  // One destination-in pass feathers both the aperture and the dissolve.
  ctx.save();ctx.translate(fx,fy);ctx.scale(R,ry);
  const mask=ctx.createRadialGradient(0,0,0,0,0,1);
- mask.addColorStop(0,'rgba(0,0,0,'+alpha+')');
- // The high peaks can reach the outer tenth of the projected aperture.
- // Keep the falloff there gentle until the plane returns to a flat map.
- mask.addColorStop(.55+.2*rise,'rgba(0,0,0,'+alpha+')');
- mask.addColorStop(.80+.1*rise,'rgba(0,0,0,'+(alpha*(.45+.43*rise))+')');
- mask.addColorStop(1,'rgba(0,0,0,0)');
+ // A raised peak can approach the rim as the field tilts.
+ for(const [r,a] of fieldEdge)mask.addColorStop(mix(r,1,.25*rise),'rgba(0,0,0,'+alpha*a+')');
  ctx.globalCompositeOperation='destination-in';ctx.fillStyle=mask;
  ctx.fillRect(-1.1,-1.1,2.2,2.2);ctx.restore();ctx.restore();dirty=true;
  const start=(side-sub)*stride+side-sub;
@@ -1223,27 +1224,18 @@ const unit=a=>mul(a,1/hypot(...a));
 const inner=(a,b)=>a.reduce((v,x,i)=>v+x*b[i],0);
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 const radians=PI/180,O=[720,410],R=232;
-// Retire the fixed chief ray, tangent and leaders before either plate moves.
-const release=5.08;
 const screen=([x,y])=>[O[0]-R*x,O[1]-R*y];
-const benchScale=()=>port?1.27:1;
+const benchScale=()=>port?1.27:1.137;
 // The optical layout moves as a unit, independently of the world origin O.
-const benchCenter=()=>port?[450,672]:[720,434];
+const benchCenter=()=>port?[450,672]:[720,404];
 const benchPoint=p=>plus(benchCenter(),plus(p,O,-1),benchScale());
 const cornersOf=(at,w,h)=>[[-w,-h],[w,-h],[w,h],[-w,h]].map(([i,j])=>at(i,j));
 function skyFrame(pole,n){
  const east=unit(cross(pole,n));
  return {north:cross(n,east),east}
 }
-// Resolve each frame about its own line of nodes. Reducing all three
-// angles to zero gives west/right and north/up, with SVG area -cos(b).
-function planeAxes(angles,turn=0){
- const [a,b,c]=angles.map(x=>x*(1-turn));
- const e=[-cos(a),sin(a),0],f=[sin(a)*cos(b),cos(a)*cos(b),-sin(b)];
- return [plus(mul(e,cos(c)),f,sin(c)),plus(mul(f,cos(c)),e,-sin(c))]
-}
 function bench(){
- const depth=.54,az=58*radians,r=Math.sqrt(1-depth*depth);
+ const depth=.535,az=-44*radians,r=Math.sqrt(1-depth*depth);
  const s=[r*sin(az),r*cos(az),depth],pole=unit([-.17,.96,.14]);
  const sky=skyFrame(pole,s),{north,east}=sky;
  const tilt=(angle,dir)=>plus(mul(s,cos(angle)),dir,sin(angle));
@@ -1257,22 +1249,22 @@ function bench(){
  const ref=pixels[0],peak=ref.skyPeak;
  const u=plus(ref.u0,[peak%N+.5,floor(peak/N)+.5],h),x=gamma(...u);
  function plane(center,n,H,V,pitch,w,h,hit,field){
-  const angles=[atan2(n[0],n[1]),Math.acos(n[2]),0];
-  const [e,f]=planeAxes(angles);
-  angles[2]=atan2(inner(H,f),inner(H,e));
+  // The lens rim and tangent marker use the unrolled frame.
+  const azimuth=atan2(n[0],n[1]);
+  const e=[-cos(azimuth),sin(azimuth),0],f=cross(e,n);
   const pos=(i,j)=>plus(plus(center,H,i*pitch),V,j*pitch);
   const delta=plus(hit,center,-1);
   const offset=plus(field,[inner(delta,H),inner(delta,V)],-1/pitch);
-  return {center,n,angles,pitch,w,h,offset,H,V,e,f,pos,corners:cornersOf(pos,w,h)}
+  return {center,n,pitch,w,h,offset,H,V,e,f,pos,corners:cornersOf(pos,w,h)}
  }
  const chart=skyFrame(pole,n0),axis=skyFrame(pole,na);
- const half=3.5;
- const shared=plane(n0,n0,mul(chart.east,-1),chart.north,.158,half,half,X,plus(x,X0,-1));
+ const half=6.35;
+ const shared=plane(n0,n0,mul(chart.east,-1),chart.north,.088,half,half,X,plus(x,X0,-1));
  // Solve for the pixel basis in the locked compass convention. Both
  // directions invert through O, so N × E remains -na after the roll.
  const H=plus(mul(axis.east,cos(theta)),axis.north,-sin(theta));
  const V=plus(mul(axis.east,-sin(theta)),axis.north,-cos(theta));
- const det=plane(C,na,H,V,.1,4.5,3.5,U,plus(u,U0,-1));
+ const det=plane(C,na,H,V,.068,5.7,6.4,U,plus(u,U0,-1));
  return {s,pole,sky,n0,na,u,x,X,U,shared,det,focus}
 }
 const rig=bench();
@@ -1288,32 +1280,35 @@ function benchWorld(lift){
 // The offline sky is per solid angle. Invert the view of the hemisphere,
 // then intersect each direction with the common tangent plane.
 const globeRadius=R+16;
-let globe=null,benchInk=false;
+let globe=null,sphereBase=null,benchInk=false;
 function preloadBench(){
  const im=document.createElement('img');
  im.onload=()=>{
   const c=document.createElement('canvas'),w=c.width=c.height=im.naturalWidth,g=c.getContext('2d');
   g.drawImage(im,0,0);
-  globe=makeGlobe(w,g.getImageData(0,0,w,w).data);
-  if(t>4.17&&t<5.32)render()
+  [globe,sphereBase]=makeGlobe(w,g.getImageData(0,0,w,w).data);
+  if(t>4.17&&t<5.38)render()
  };
  im.src='data:image/png;base64,'+D.images.celestial
 }
 function clearBench(){
  // Leave the fully visible sphere on its canvas during the two optical beats.
- if(!benchInk||(benchInk===1&&t>=4.37&&t<=5))return;
+ if(!benchInk||(benchInk===1&&t>=4.33&&t<=5))return;
  ctx.clearRect(0,0,W,H);benchInk=false
 }
+// Cache both states in one pass so the sky can fade off the limb continuously.
 function makeGlobe(w,rgba){
  const {n0,X,x,shared:{H,V,pitch}}=rig,side=4*globeRadius;
  const dx=inner(X,H)/pitch,dy=inner(X,V)/pitch;
  const ox=x[0]-OR[0],oy=x[1]-OR[1],pixel=w/span;
  const c=document.createElement('canvas');c.width=c.height=side;
  const g=c.getContext('2d'),im=g.createImageData(side,side),out=im.data;
+ const bare=c.cloneNode(),base=bare.getContext('2d'),bg=base.createImageData(side,side),data=bg.data;
  for(let j=0,k=0;j<side;j++)for(let i=0;i<side;i++,k+=4){
   const a=(globeRadius-(i+.5)*.5)/R,b=(globeRadius-(j+.5)*.5)/R,r2=a*a+b*b;
   if(r2>=1){
-   out[k]=65;out[k+1]=173;out[k+2]=255;out[k+3]=57*Math.exp(-43*(r2-1));continue
+   out[k]=data[k]=65;out[k+1]=data[k+1]=173;out[k+2]=data[k+2]=255;
+   out[k+3]=data[k+3]=57*Math.exp(-43*(r2-1));continue
   }
   const z=Math.sqrt(1-r2),light=clamp(.6*a+.76*b+.17*z),rim=pow(1-z,2.9),edge=pow(1-z,12);
   let red=13+10*light+rim*(43+54*light)+113*edge;
@@ -1321,6 +1316,7 @@ function makeGlobe(w,rgba){
   let blue=60+43*light+rim*(127+41*light)+116*edge;
   let alpha=.36+.20*r2+.44*rim;
   const den=a*n0[0]+b*n0[1]+z*n0[2];
+  data[k]=red;data[k+1]=green;data[k+2]=blue;data[k+3]=255*alpha;
   if(den>.3){
    const du=(a*H[0]+b*H[1]+z*H[2])/(pitch*den)-dx;
    const dv=(a*V[0]+b*V[1]+z*V[2])/(pitch*den)-dy;
@@ -1334,8 +1330,8 @@ function makeGlobe(w,rgba){
   }
   out[k]=red;out[k+1]=green;out[k+2]=blue;out[k+3]=255*alpha
  }
- g.putImageData(im,0,0);
- return c
+ g.putImageData(im,0,0);base.putImageData(bg,0,0);
+ return [c,bare]
 }
 let globeLoading=false;
 function ensureGlobe(){if(!globe&&!globeLoading){globeLoading=true;preloadBench()}}
@@ -1343,7 +1339,20 @@ function celestial(alpha){
  if(alpha&&!globe)ensureGlobe();
  if(!alpha||!globe||benchInk===alpha)return;
  const [x,y]=benchCenter(),r=globeRadius*benchScale();
- ctx.save();ctx.globalAlpha=alpha;ctx.drawImage(globe,x-r,y-r,2*r,2*r);ctx.restore();benchInk=alpha
+ // Blend premultiplied colours on the cleared canvas. The sphere itself
+ // keeps its luminance as the galaxy transfers into the chart aperture.
+ const blend=easeField(.071,.155,t-5);
+ ctx.save();
+ if(blend<1){
+  ctx.globalAlpha=alpha*(1-blend);
+  ctx.drawImage(globe,x-r,y-r,2*r,2*r)
+ }
+ if(blend){
+  if(blend<1)ctx.globalCompositeOperation='lighter';
+  ctx.globalAlpha=alpha*blend;
+  ctx.drawImage(sphereBase,x-r,y-r,2*r,2*r)
+ }
+ ctx.restore();benchInk=alpha
 }
 function meridians(){
  // Longitude zero and one parallel pass through the field. Their positive
@@ -1375,8 +1384,11 @@ function benchDefs(){
  const fade=[[0,white,0],[.08,white],[.92,white],[1,white,0]];
  const edgeMask=(id,axis)=>gradient(id+'Ramp',fade,axis)+
   '<mask id="'+id+'" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#'+id+'Ramp)"/></mask>';
+ const [[ax,ay],[bx,by]]=pupil;
+ const tint='gradientUnits="userSpaceOnUse" x1="'+ax+'" y1="'+ay+'" x2="'+bx+'" y2="'+by+'"';
  const across='x1="25%" y1="98%" x2="80%" y2="6%"';
  return edgeMask('softX','x2="100%" y2="0%"')+edgeMask('softY','x2="0%" y2="100%"')+
+  gradient('bundleTint',[[0,blue,.10],[.5,blue,.29],[1,blue,.10]],tint)+
   gradient('glass',[[0,'#ade9ff',.8],[.24,'#459ad3',.37],[.61,'#0f4884',.51],[1,'#76eaff',.84]],across)+
   gradient('barrel',[[0,'#203955'],[.12,'#527390'],[.25,'#1a334d'],[.62,'#0e2138'],[.88,'#83b9cb'],[1,'#324e6d']],across)+
   gradient('steel',[[0,'#557594'],[.12,'#bad8ea'],[.32,'#4b617f'],[.64,'#374b65'],[.91,'#d5e8f3'],[1,'#587590']],across)+
@@ -1385,10 +1397,11 @@ function benchDefs(){
   groupId('celestialLines',meridians())
 }
 function benchTitle(){
- const [x,y]=port?[462,155]:[754,92];
- return label(x,y,'GROUND TRUTH',mint,'middle',port?16:13.4,2.5)+
-  serif(x-63,y+40,'Celestial sphere',port?32:30,white,'middle',false)+dot(x+54,y+31,1.85,muted)+
-  equation(x+119,y+31,factor('fs','S'),.91)
+ const [x,y]=benchPoint([O[0]-66,O[1]-152]);
+ const labelText=label(x,y,'GROUND TRUTH',mint,'middle',port?15.5:13.4,2.5)+
+  serif(x,y+(port?40:36),'Celestial sphere',port?31:28,white,'middle',false)+
+  equation(x,y+(port?83:75),factor('fs','S'),port?1.03:.94);
+ return groupId('surfaceLabel',grp(labelText,1,'','paint-order="stroke fill" stroke="#0d192f" stroke-width="2.5" stroke-linejoin="round"'))
 }
 function globeGrid(optics){
  let grid='<use xlink:href="#celestialLines"/>';
@@ -1400,8 +1413,8 @@ function globeGrid(optics){
  }
  return grid+ring(...O,R,'#b2ebff',1.48,.87)
 }
-function compassArrows(name,p,north,east,color,scale,flat=0,reach=[41,41]){
- const labels=['N','E'],ink=pigments(color===mint?[0x97e7db,0xb2bfd4]:[0xc9e6ff,0xb2bfd4],flat);
+function compassArrows(name,p,north,east,color,scale,reach=[41,41]){
+ const labels=['N','E'],ink=color===mint?'#97e7db':'#c9e6ff';
  const dirs=[north,east].map(unit),tips=dirs.map((d,i)=>mul(d,reach[i]-13-i));
  // Each layer has one round join. Finish the entire backing before painting the ink.
  const shaft=poly([tips[0],[0,0],tips[1]]);
@@ -1410,35 +1423,25 @@ function compassArrows(name,p,north,east,color,scale,flat=0,reach=[41,41]){
   return poly([wing(a-.5),[x,y],wing(a+.5)])
  });
  const stroke=(c,w)=>path(shaft,c,w)+heads.map(d=>path(d,c,w)).join('');
- const arrows=grp(stroke(black,4.4),.74*(1-flat))+stroke(ink,mix(1.9,1.4,flat));
+ const arrows=grp(stroke(black,4.4),.74)+stroke(ink,1.9);
  const text=dirs.map((d,i)=>{
   const [x,y]=mul(d,reach[i]);
   return mono(x,y+4,labels[i],13,ink)
  }).join('');
- const letters=grp(text,1,'','paint-order="stroke fill" stroke="#09111f" stroke-width="'+3.4*(1-flat)+'"');
- // Match the flat annotation before switching from the projected camera.
- const flatRose=flat?move(compassFace(...dirs,muted,muted),0,0,41/56):'';
- return groupId(name,move(grp(arrows+letters,1-flat)+grp(flatRose,flat),...p,scale))
+ const letters=grp(text,1,'','paint-order="stroke fill" stroke="#09111f" stroke-width="3.4"');
+ return groupId(name,move(arrows+letters,...p,scale))
 }
 function sphereCompass(){
  const {s,sky:{north,east}}=rig;
  const direction=v=>mul(v.slice(0,2),-1);
- return compassArrows('sphereCompass',plus(screen(s),[75,-4]),direction(north),direction(east),cool,1.12)
+ return compassArrows('sphereCompass',plus(screen(s),[67,45]),direction(north),direction(east),cool,1.12)
 }
-function planeCompass(cam,det,q){
- const {a,b,center}=cam,angle=det?-theta:0,flat=step(.72,1,q),scale=benchScale();
- // Carry the actual plane directions all the way into compass(..., 0/1).
- // Only the annotation's origin and size move independently of the field.
+function planeCompass(cam,det){
+ const {a,b,center}=cam,angle=det?-theta:0;
  const north=plus(mul(b,cos(angle)),a,-sin(angle)),east=plus(mul(a,-cos(angle)),b,-sin(angle));
- // Anchor in each plate's own basis. Swing the detector compass around the
- // field and keep the chart compass clear of the galaxy ray.
- const corner=det?plus(mul(a,.95),b,2.62):plus(mul(a,2.1),b,-2.59);
- const travel=det?step(.1,1,q):flat,arc=det?sin(PI*travel):0;
- const offset=plus(mul(corner,1-travel),[109,det?194:227],travel);
- const p=plus(plus(center,offset),[116,32],arc);
- // Centre the detector letters between grid lines, then extend both arms.
- const reach=(det?[30,35]:[31,31]).map(r=>mix(r,41,step(.12,.68,q)));
- return compassArrows(det?'detectorCompass':'chartCompass',p,north,east,det?cool:mint,mix(.96*scale,1.24,flat),flat,reach)
+ const corner=det?plus(mul(a,-4.50),b,4.42):plus(mul(a,2.9),b,-4.77);
+ return compassArrows(det?'detectorCompass':'chartCompass',plus(center,corner),north,east,
+  det?cool:mint,.96*benchScale(),det?[30,35]:[31,31])
 }
 function contact(){
  const {s,n0,X,shared:{e}}=rig,T=screen(n0),tangent=u=>screen(plus(n0,e,u));
@@ -1447,7 +1450,8 @@ function contact(){
  const angle=poly([leg,plus(leg,plus(base,T,-1)),base]);
  const normal=line(...O,...T,ink,3,.59)+line(...O,...T,'#ecfffc',1.7,1,'5 4');
  const S=screen(s),hit=screen(X);
- const ray=line(...O,...S,mint,1.65,.94)+line(...S,...hit,white,1.25);
+ // The centre line already joins O to S. Extend it to the chart only.
+ const ray=line(...S,...hit,mint,1.65,.94);
  return groupId('normal',normal)+groupId('gnomonicRay',ray)+
   groupId('tangent',line(...tangent(-.11),...tangent(.11),mint,1.35,.93))+
   groupId('rightAngle',path(angle,ink,2.4,.9)+path(angle,'#e2faf6',1.25))+
@@ -1456,8 +1460,8 @@ function contact(){
 
 // The rims are circles normal to the sightline. Their projected half-arcs
 // form the ends of the tube, retaining bands and lens cell.
-function telescope(beam,attached,guides){
- const {s,na,U,det:{e,f}}=rig,[x,y]=O,T=screen(s),focus=screen(U);
+function telescope(){
+ const {na,det:{e,f}}=rig,[x,y]=O;
  const rim=(depth,r,from=0,to=TAU,n=64)=>Array.from({length:n+1},(_,j)=>{
   const a=mix(from,to,j/n);
   return screen(plus(plus(mul(na,-depth),e,r*cos(a)),f,r*sin(a)))
@@ -1473,43 +1477,32 @@ function telescope(beam,attached,guides){
  const lens=halo(x,y,80,blue,.26)+face(rim(0,.237),'#1e324e',1,'#d8edfa',2.1)+
   face(rim(0,.214),'#060e23',1,'#89b2c9',1.15)+face(rim(0,.19),'url(#glass)',1,'#72dff9',1.9)+
   path(poly(rim(0,.174,.12,2.4,32)),'#cefdff',2.65,.91)+path(poly(rim(0,.154,3.3,5.2,32)),mint,1.5,.63);
- let incoming='',through='';
- // A bundle from the field fills the objective, then converges at the chip.
- // Off-axis chief rays pass through O and exchange sides at the aperture.
- const enter=step(0,.49,beam),exit=step(.49,1,beam);
- const beamFace=(p,q,amount,opacity)=>{
-  const ends=q.map(b=>plus(p,plus(b,p,-1),amount));
-  return face([p,...ends],blue,opacity)+path(poly([ends[0],p,ends[1]]),'#8cdcff',1.3,.85)
- };
- if(enter){
-  const ends=[1,-1].map(k=>screen(plus([0,0,0],e,k*.167)));
-  incoming+=beamFace(T,ends,enter,.15)+beamFace(T,ends.map(v=>plus(O,plus(v,O,-1),.53)),enter,.19);
-  const edge=plus(T,plus(O,T,-1),enter);
-  incoming+=groupId('chiefIn',line(...T,...edge,white,1.75,.86));
-  if(enter<1)incoming+=halo(...edge,17,blue,.89)+dot(...edge,3,white);
-  if(exit){
-   const stop=plus(O,plus(focus,O,-1),exit);
-   through+=face([...ends,...ends.map(v=>plus(v,plus(focus,v,-1),exit)).reverse()],blue,.27);
-   for(const p of ends)through+=line(...p,...plus(p,plus(focus,p,-1),exit),'#b6eaff',1.36,.88);
-   through+=groupId('chiefOut',line(...O,...stop,'#dcfeff',1.7));
-   if(exit<1)through+=grp(halo(...stop,16,blue,.55)+dot(...stop,2.5,white),1-step(.8,1,exit))
-  }
-  if(attached<1)for(const k of [-1,1]){
-   const q=unit(plus(s,e,k*.092)),start=screen(q),end=screen(mul(q,-rig.focus/inner(q,na)));
-   incoming+=line(...start,...plus(start,plus(O,start,-1),enter),cool,1.1,.56);
-   if(exit)through+=line(...O,...plus(O,plus(end,O,-1),exit),cool,1.1,.51*(1-attached))
-  }
-  const flow=clamp((t-4.468)/.237);
-  const dots=[0,1,2].map(j=>{
-   const q=clamp(1.74*flow-.26*j),p=plus(T,plus(focus,T,-1),q);
-   return grp(halo(...p,12,blue,.85)+dot(...p,2.45,white),step(0,.04,q)*(1-step(.9,1,q)))
-  }).join('');
-  through+=dots
- }
- return groupId('housing',casing)+groupId('aperture',lens)+
-  grp(groupId('chiefRay',grp(incoming,1-attached)+through),guides)
+ return groupId('housing',casing)+groupId('aperture',lens)
 }
-function benchLabels(optics,image,chart,box){
+// One schematic bundle connects the sky, entrance pupil and focal plane.
+// Share the two vertices at the pupil so the fill and both rims stay joined.
+const pupil=[1,-1].map(k=>screen(mul(rig.det.e,k*.164)));
+function skyBeam(beam){
+ if(!beam)return '';
+ const {s,U}=rig,T=screen(s),focus=screen(U);
+ const split=1/(1+hypot(...U)),enter=min(1,beam/split),exit=max(0,(beam-split)/(1-split));
+ const at=(p,q,u)=>plus(p,plus(q,p,-1),u);
+ const route=p=>exit?[T,p,at(p,focus,exit)]:[T,at(T,p,enter)];
+ const rims=pupil.map(route),chief=route(O);
+ const envelope=rims[0].concat(rims[1].slice(1).reverse());
+ const fill=face(envelope,'url(#bundleTint)',1);
+ const edges=path(rims.map(poly).join(''),'#ade5ff',1.12,.76);
+ const axis=groupId('chiefAxis',path(poly(chief),'#e0f8ff',1.56,.98));
+ return groupId('chiefRay',fill+edges+axis)
+}
+function opticalCenter(optics=1){
+ return dot(...O,4.25,white,1,ink,1.6)+inked(serif(O[0]+mix(18,53,optics),O[1]+mix(23,59,optics),'O',19,white))
+}
+function tangentPlate(chart){
+ const plate=face(chart.box,'url(#chartGlass)',.66)+face(chart.box,'none',.82,'#06111f',5.2)+face(chart.box,'none',1,mint,2.12);
+ return groupId('tangentGuide',plate)
+}
+function benchLabels(optics,image,glass,native,chart){
  const leader=(pts,c)=>path(poly(pts),ink,3.6,.78)+path(poly(pts),c,1.24,.93)+dot(...pts[0],3,c,1,ink,1.1);
  const title=(x,y,det)=>{
   const text=det?'Native detector plane':'Shared tangent plane',color=det?cool:mint;
@@ -1522,22 +1515,20 @@ function benchLabels(optics,image,chart,box){
  };
  let labels=benchTitle();
  if(optics){
-  const target=benchPoint(screen(mul(rig.det.e,-.234)));
-  const points=port?[target,[296,1002],[262,1002]]:[target,[553,556],[438,556]];
-  const [x,y]=port?[163,1009]:[311,565];
-  labels+=grp(leader(points,cool)+serif(x,y,'Telescope optics',port?25:28,white,'middle',false),optics)
+  const p=benchPoint([O[0]+12,O[1]+51]),q=port?[584,977]:[923,588];
+  labels+=grp(leader([p,q],cool)+serif(q[0]+11,q[1]+8,'Telescope optics',port?26:27,white,'start',false),optics)
  }
  if(image){
-  const corner=benchPoint(screen(rig.det.corners[port?0:1]));
-  const points=port?[corner,[621,1039],[648,1039]]:[corner,[1016,568],[1060,568]];
-  const [x,y]=port?[648,1086]:[1221,575];
-  labels+=grp(leader(points,cool)+title(x,y,true),image)
+  const corner=native.box[port?0:3];
+  const path=port?[corner,[245,987],[245,1022]]:[corner,[395,430],[364,430]];
+  const [x,y]=port?[245,1064]:[198,438];
+  labels+=grp(leader(path,cool)+title(x,y,true),image)
  }
- if(chart){
-  const target=benchPoint(plus(box[0],plus(box[3],box[0],-1),port?.79:.28));
-  const points=port?[target,[112,305],[78,305]]:[target,[398,314],[370,314]];
-  const [x,y]=port?[176,241]:[203,322];
-  labels+=grp(leader(points,mint)+title(x,y,false),chart)
+ if(glass){
+  const corner=chart.box[port?2:1];
+  const path=port?[corner,[663,298],[663,271]]:[corner,[1074,280],[1090,280]];
+  const [x,y]=port?[663,214]:[1246,284];
+  labels+=grp(leader(path,mint)+title(x,y,false),glass)
  }
  return groupId('geometryLabels',labels)
 }
@@ -1640,27 +1631,29 @@ function laws(phase){
 function curtain(){
  return t<4.15?1-step(4,4.13,t):step(4.17,4.35,t)
 }
+const fieldRadius=4.065,fieldArrival=5.78;
 // Keep both apertures fixed through the end of the kernel transport.
 function flatView(det){
- return [port?(det?232:668):(det?255:695),port?425:385,(port?163:168)/4.065]
+ return [port?(det?232:668):(det?255:695),port?425:385,(port?163:168)/fieldRadius]
 }
-function planeView(det,q=0,lift=0,view=flatView(det)){
- const m=det?rig.det:rig.shared,[x,y,scale]=view;
- const start=benchPoint(screen(plus(m.center,m.n,lift)));
- // Separate lanes let the detector pass below the chart before zooming.
- const travel=step(0,1,q),lane=sin(PI*travel);
- const center=[mix(start[0],x,travel)+(det?-1:1)*lane*(port?114:96),
-  mix(start[1],y,travel)+(det?1:-1)*lane*(port?143:100)];
- const turn=step(.08,1,q),zoom=step(.29,1,q),rounding=step(.55,1,q);
- const [H,V]=planeAxes(m.angles,turn),z=mix(m.pitch*R*benchScale(),scale,zoom);
- const a=[-H[0]*z,-H[1]*z],b=[-V[0]*z,-V[1]*z];
- const offset=mul(m.offset,1-zoom);
+// A plane carries the actual projected basis on the sphere. In the
+// face-on view its origin, scale and marker use the same field coordinates.
+function planeView(det,view=null,lift=0){
+ const m=det?rig.det:rig.shared,flat=!!view;
+ const center=flat?view.slice(0,2):benchPoint(screen(plus(m.center,m.n,lift)));
+ const z=flat?view[2]:m.pitch*R*benchScale();
+ const a=flat?[z,0]:mul(m.H.slice(0,2),-z),b=flat?[0,-z]:mul(m.V.slice(0,2),-z);
+ const offset=flat?[0,0]:m.offset;
  const p=plus(plus(center,a,-offset[0]),b,-offset[1]);
- const w=mix(m.w,4.065,zoom),h=mix(m.h,4.065,zoom);
+ const w=flat?fieldRadius:m.w,h=flat?fieldRadius:m.h;
  const at=(u,v)=>plus(plus(p,a,u),b,v);
  const box=cornersOf((i,j)=>at(i+offset[0],j+offset[1]),w,h);
  const marker=at(...(det?plus(P.u,U0,-1):plus(P.center,X0,-1)));
- return {center,p,a,b,z,w,h,at,box,marker,rounding,zoom,offset}
+ return {center,p,a,b,z,w,h,at,box,marker,flat,offset}
+}
+function tracePlanes(views){
+ const [native,shared]=views.map(({p,a,b,center,box,marker,z})=>({p,a,b,center,box,marker,z}));
+ Object.assign(trace,{views:[native,shared],receiverU:native.marker,receiverX:shared.marker,plane:shared,marker:shared.marker})
 }
 function fieldAxes(cam,det,barOpacity){
  const {center:[x,y],z}=cam,bar=scaleBar(x-138,y+218,.1*z/D.pixelScale,.72);
@@ -1673,27 +1666,23 @@ function detectorCell(at){
 }
 const patchPoint=[591.86,98.96];
 const onPlane=(cam,det,u)=>cam.at(...plus(det?u:gamma(...u),det?U0:X0,-1));
-function planeMap(det,cam,sky,kernel,open=0,{axesAlpha=1,lower=false}={}){
- const {center,p,a,b,z,w,h,at,marker,box,zoom,rounding}=cam;
+function planeMap(det,cam,sky,kernel,open=0,{axesAlpha=1,lower=false,lift=1}={}){
+ const {center,p,a,b,z,w,h,at,marker,box,flat}=cam;
  const matrix='matrix('+[a[0]/z,a[1]/z,-b[0]/z,-b[1]/z,...p].join(' ')+')';
  const departing=t>7&&t<7.32;
  const tone=det?cool:mint,frame=lower?(det?'skyU':'skyX'):departing?(det?'kernelU':'kernelX'):(det?'detectorPlane':'sharedPlane');
- const edge=det?'#c4e0fc':'#9cf5e7';
- const radius=4.065*z;
- let base='',rim='',grid='',marks='';
- const cropFrame=(fill,stroke,lw,alpha=1)=>{
-  if(!rounding)return face(box,fill,alpha,stroke,lw);
-  if(rounding===1)return dot(...center,radius,fill,alpha,stroke,lw);
-  const local='matrix('+[a[0]/z,a[1]/z,-b[0]/z,-b[1]/z,...center].join(' ')+')';
-  return rect(-w*z,-h*z,2*w*z,2*h*z,fill,stroke,lw,alpha,rounding*min(w,h)*z,'transform="'+local+'"')
- };
- if(rounding<1)base=cropFrame(det?'#080f1d':'url(#chartGlass)','none',0,1-rounding);
- if(rounding)base+=cropFrame('#0a1428','none',0,.62*rounding);
- rim=cropFrame('none',det?black:edge,6,(det?.94:.12)*(1-rounding))+
-  cropFrame('none',edge,mix(det?2.3:1.7,1.26,rounding),mix(.92,.68,rounding));
- if(det&&rounding<1)rim+=cropFrame('none','url(#steel)',4.8,.96*(1-rounding))+
-  cropFrame('none',silver,1.45,.94*(1-rounding));
- if(rounding)rim+=cropFrame('none',tone,6,.06*rounding);
+ const edge=det?'#c4e0fc':'#9cf5e7',radius=fieldRadius*z;
+ const cropFrame=(fill,stroke,lw,alpha=1)=>flat?dot(...center,radius,fill,alpha,stroke,lw):face(box,fill,alpha,stroke,lw);
+ let base,rim,grid='',marks='';
+ if(flat){
+  // An opaque backing keeps the departing sky from showing through itself.
+  base=cropFrame('#0a1428','none',0,mix(1,.62,step(5.355,5.545,t)));
+  rim=cropFrame('none',edge,1.26,.68)+cropFrame('none',tone,6,.06)
+ }else{
+  base=cropFrame('#080f1d','none',0);
+  rim=cropFrame('none',black,6,.94)+cropFrame('none',edge,2.3,.92)+
+   cropFrame('none','url(#steel)',4.8,.96)+cropFrame('none',silver,1.45,.94)
+ }
  const view=raster((det?'native':'shared')+idx,det?P.uNat0:P.org,0,0,z,det,kernel,det?D.nativeSpan:span)+
   drawSky(det?0:1,0,0,z,sky);
  const soft=view?'<g mask="url(#softX)"><g mask="url(#softY)">'+view+'</g></g>':'';
@@ -1706,53 +1695,136 @@ function planeMap(det,cam,sky,kernel,open=0,{axesAlpha=1,lower=false}={}){
   for(let i=.5-reach;i<reach;i++){
    lines+=poly([at(i,-reach),at(i,reach)])+poly([at(-reach,i),at(reach,i)])
   }
-  grid=groupId(lower?'skyGrid':'nativeGrid',path(lines,'#bbdef9',mix(1.12,.94,zoom),mix(.62,.39,zoom)));
-  if(t>=5.78)marks=detectorCell(at)+grp(groupId('nativeLabel',inked(glyph(...marker,.59*z,silver))),open)
- }else if(zoom){
+  grid=groupId(lower?'skyGrid':'nativeGrid',path(lines,'#bbdef9',mix(1.12,.94,flat?lift:0),mix(.62,.39,flat?lift:0)));
+  if(t>=fieldArrival)marks=detectorCell(at)+grp(groupId('nativeLabel',inked(glyph(...marker,.59*z,silver))),open)
+ }else if(flat){
   const [x,y]=marker;
-  // Wait for the travelling compass to clear all five mapped centres.
-  marks=grp(groupId(lower?'skyDot':departing?'kernelDot':'mappedDot',dot(x,y,3.8,white,1,ink,1.8)),step(.8,1,zoom));
+  marks=groupId(lower?'skyDot':departing?'kernelDot':'mappedDot',dot(x,y,3.8,white,1,ink,1.8));
   marks+=grp(groupId('mappedLabel',inked(equation(x,y+23,['xi'],.76))),open)
  }
- // The same texture and frame pass from a projected rectangle to a
- // circular aperture. Only the crop changes. There is no WCS warp here.
+ // The field texture and its grid follow the same camera and clip.
  const name=id();
- const map=rounding?vignette(texture,...center,2*radius*(2-rounding),.54):texture;
+ const map=flat?vignette(texture,...center,2*radius,.54):texture;
  const field='<defs><clipPath id="'+name+'">'+cropFrame(white,'none',0)+'</clipPath></defs>'+
   '<g clip-path="url(#'+name+')">'+map+grid+'</g>';
- const axes=t>=5.78&&axesAlpha?grp(fieldAxes(cam,det,step(5.78,5.9,t)),axesAlpha):'';
- return groupId(frame,base+field+rim+marks)+axes
+ const axes=t>=fieldArrival&&axesAlpha?grp(fieldAxes(cam,det,step(fieldArrival,5.9,t)),axesAlpha):'';
+ return groupId(frame,base+field+(lift===1?rim+marks:grp(rim,lift)+grp(marks,step(.45,.96,lift))))+axes
 }
-function geometry(q=0,native=planeView(true),shared=null){
- const sky=step(4.17,4.37,t),optics=step(4.44,4.52,t),beam=step(4.454,4.628,t);
- const image=step(4.58,4.66,t),glass=step(4.72,4.785,t),glide=step(4.766,4.935,t);
- const attach=step(4.935,4.973,t),paint=step(4.94,4.99,t);
- const drop=1-step(5,5.32,t),labels=1-step(5,release,t),lift=.24*(1-glide);
- shared??=planeView(false,q,lift);
- const box=rig.shared.corners.map(v=>screen(plus(v,rig.n0,lift)));
- const model=body=>move(body,...benchPoint([0,0]),benchScale());
- Object.assign(trace,{skyAlpha:sky*drop,beam,glide,paint,world:benchWorld(lift),lift});
- celestial(sky*drop);
- let out=drop?grp(model(globeGrid(optics)),sky*drop):'';
- if(optics)out+=grp(planeMap(true,native,image,0),optics);
- if(glass)out+=grp(planeMap(false,shared,paint*mix(.55,1,step(0,.36,q)),0),glass);
- if(drop){
-  const center=dot(...O,4.25,white,1,ink,1.6)+inked(serif(O[0]-mix(18,56,optics),O[1]+mix(19,40,optics),'O',22,white));
-  const tube=optics?grp(telescope(beam,attach,labels),optics):'';
-  const source=glass<1?grp(sphereCompass(),1-glass):'';
-  out+=grp(model(grp(tube+grp(contact(),attach*labels)+center,1-step(5,5.2,t))+source),sky*drop);
-  out+=grp(benchLabels(optics,image,glass,box),sky*labels)
+// Turn a field by the shortest rotation from its sky frame to the
+// screen. Both the texture and the selected native cell use this basis.
+function unfoldBasis(m,amount){
+ const {H:h,V:v}=m;
+ const a=[-h[0],-h[1],h[2]],b=[v[0],v[1],-v[2]],n=cross(a,b);
+ if(amount===1)return [1,0,0,1];
+ // Axis and angle of the 3D rotation in the field basis.
+ const [x,y,z]=unit([b[2]-n[1],n[0]-a[2],a[1]-b[0]]);
+ const phi=(1-amount)*Math.acos(clamp((a[0]+b[1]+n[2]-1)*.5,-1,1));
+ const c=cos(phi),s=sin(phi),d=1-c;
+ return [c+x*x*d,x*y*d+z*s,x*y*d-z*s,c+y*y*d]
+}
+function easeField(a,b,k){
+ const f=clamp((k-a)/(b-a));
+ return f*f*f*(10+f*(6*f-15))
+}
+function liftFields(native,chart,k){
+ const ease=(a,b)=>easeField(a,b,k);
+ const settle=(a,b)=>{
+  const f=clamp((k-a)/(b-a)),r=1-f;
+  return 1-r*r*r*r*(1+4*f)
+ };
+ const dock=ease(.335,.778),views=[];
+ let out='',cell='';
+ for(const det of [true,false]){
+  const origin=det?native:chart,m=det?rig.det:rig.shared;
+  const lag=det?0:.033;
+  const lit=ease(det?.01:.03,det?.102:.11);
+  const turn=settle(.122+lag,.593+lag);
+  const travel=settle(.118+lag,.633+lag);
+  const zoom=settle(.104+lag,.625+lag);
+  const [x,y,scale]=flatView(det),z=origin.z*pow(scale/origin.z,zoom);
+  const [a,b,c,d]=unfoldBasis(m,turn);
+  const [sx,sy]=origin.p;
+  // The two fields first face the viewer as a pair. They then move
+  // together to make room for the conservation diagram.
+  const tx=port?x:x+245,ty=port?618:y+13;
+  const bend=travel*(1-travel);
+  const px=mix(sx,tx,travel)+(det?-1:1)*(port?(det?50:27):(det?81:90))*bend+(x-tx)*dock;
+  const py=mix(sy,ty,travel)+(det?1:-1)*(port?65:93)*bend+(y-ty)*dock;
+  const M='matrix('+[a,b,c,d,px,py].join(' ')+')';
+  const at=(u,v)=>[px+z*(a*u-c*v),py+z*(b*u-d*v)];
+  const center=[px,py],view=[px,py,z];
+  if(lit){
+   const map=planeMap(det,planeView(det,[0,0,z]),1,0,0,{axesAlpha:0,lift:turn});
+   out+=grp(map,lit,M)
+  }
+  // One restrained edge follows the cut. It closes into the aperture rim.
+  const mark=ease(.002+lag,.145+lag);
+  if(mark&&k<.338+lag){
+   const start=det?.78:-2.36,r=fieldRadius;
+   const arc=Array.from({length:100},(_,i)=>{
+    const u=start+PI*(2*i/99-1)*mark;
+    return at(r*cos(u),r*sin(u))
+   });
+   out+=path(poly(arc),det?'#b9ddff':'#9ef4e2',1.48,.92*(1-ease(.115+lag,.338+lag)))
+  }
+  if(det)cell=detectorCell(at);
+  const inkIn=ease(.395+lag,.605+lag);
+  if(inkIn)out+=grp(fieldTitle(det,1,0,0,0,view),inkIn,'translate(0 '+num((1-inkIn)*11)+')');
+  const axes=ease(.473+lag,.701+lag);
+  if(axes)out+=grp(fieldAxes({center,z},det,0),axes);
+  const marker=at(...(det?plus(P.u,U0,-1):plus(P.center,X0,-1)));
+  views.push({p:center,center,z,det,a:[a*z,b*z],b:[-c*z,-d*z],box:cornersOf(at,fieldRadius,fieldRadius),marker})
  }
- // Keep the selected cell legible even when its projection crosses the cone.
- if(optics)out+=grp(groupId('receiverCell',detectorCell(native.at)),optics);
- if(image)out+=grp(planeCompass(native,true,q),image);
- if(paint)out+=grp(planeCompass(shared,false,q),paint);
- if(attach){
-  layers.law=routeLabel();opacity.law=attach*labels
+ tracePlanes(views);
+ trace.apertures=views;
+ return {body:out,cell}
+}
+// The sphere and both planes stay registered as the two local fields lift off.
+// Use the same camera and light path on either side of the Step 6 pause.
+function geometry(){
+ const sky=step(4.17,4.33,t),optics=step(4.44,4.52,t),beam=step(4.454,4.628,t);
+ const image=step(4.58,4.66,t),glass=step(4.72,4.785,t),glide=step(4.766,4.922,t);
+ const attach=step(4.925,4.993,t),lift=.105*(1-glide);
+ const k=t-5,labels=1-easeField(.001,.153,k),drop=sky*(1-easeField(.071,.38,k));
+ const tube=optics*(1-easeField(.042,.235,k)),plates=1-easeField(.065,.282,k);
+ const light=1-easeField(.002,.146,k);
+ const native=planeView(true),chart=planeView(false,null,lift);
+ const model=body=>move(body,...benchPoint([0,0]),benchScale());
+ Object.assign(trace,{skyAlpha:drop,beam:beam*light,glide,paint:easeField(.03,.11,k),world:benchWorld(lift),lift});
+ celestial(drop);
+ let out=drop?grp(model(globeGrid(optics)),drop):'';
+ if(plates&&optics){
+  let chip=planeMap(true,native,image,0,0,{axesAlpha:0,lower:true});
+  // Retire the registered patch of the chip under the departing field.
+  // The two grids coincide until the patch is entirely covered.
+  const cut=easeField(.078,.104,k);
+  if(cut){
+   const name=id(),{a,b,p}=native;
+   const matrix='matrix('+[...a,...b,...p].join(' ')+')';
+   const hole=grp(dot(0,0,fieldRadius,'#000'),cut,matrix);
+   chip='<defs><mask id="'+name+'" maskUnits="userSpaceOnUse" x="0" y="0" width="'+W+'" height="'+H+'">'+
+    rect(0,0,W,H,'#fff')+hole+'</mask></defs><g mask="url(#'+name+')">'+chip+'</g>'
+  }
+  out+=grp(grp(chip,optics)+(glass?grp(tangentPlate(chart),glass):''),plates)
+ }
+ if(tube)out+=grp(model(telescope()),tube);
+ const fields=k>0?liftFields(native,chart,k):null;
+ if(fields)out+=fields.body;
+ // Keep the entire bundle in front of both apertures until it fades.
+ if(light){
+  const bundle=beam?grp(skyBeam(beam),optics):'';
+  const compass=glass<1?grp(sphereCompass(),1-glass):'';
+  out+=grp(model(bundle+grp(contact(),attach)+opticalCenter(optics)+compass),sky*light)
+ }
+ if(optics)out+=grp(groupId('receiverCell',fields?fields.cell:detectorCell(native.at)),optics);
+ if(labels){
+  if(image)out+=grp(planeCompass(native,true),image*labels);
+  if(attach)out+=grp(planeCompass(chart,false),attach*labels);
+  out+=grp(benchLabels(optics,image,glass,native,chart),sky*labels);
+  if(attach){layers.law=routeLabel();opacity.law=attach*labels}
  }
  return out
 }
-
 function transport(){
  if(t<4.13){
   const alpha=curtain();
@@ -1767,7 +1839,7 @@ function transport(){
 }
 function fieldTitle(det,sky,kernel,amber,multiply,view=flatView(det)){
  const [x,y,z]=view,shift=step(7,7.14,t);
- const base=mix(y-z*4.065-(port?107:103),port?152:133,shift);
+ const base=mix(y-z*fieldRadius-(port?107:103),port?152:133,shift);
  const title=det?'Native detector plane':'Shared tangent plane',color=det?cool:mint;
  let out=serif(x-22,base,title,port?28:27,white,'middle',false)+
   equation(x+(det?125:117),base-8,det?['Da']:[['Ω',26,mint]],.88);
@@ -1791,9 +1863,9 @@ function factorStack(det,cam,retire,amber){
  const split=step(7.01,7.11,t),join=step(7.23,7.30,t),spread=split*(1-join);
  const enter=step(.42,1,split);
  const peakR=port?100:106,sep=port?126:132;
- const midY=mix(y,port?520:484,spread),r=mix(cam.z*4.065,peakR,spread);
+ const midY=mix(y,port?520:484,spread),r=mix(cam.z*fieldRadius,peakR,spread);
  const cyTop=midY-sep*spread,cyBot=midY+sep*spread;
- const slot=(cy,radius)=>planeView(det,1,0,[x,cy,radius/4.065]);
+ const slot=(cy,radius)=>planeView(det,[x,cy,radius/fieldRadius]);
  const upper=slot(cyTop,mix(52,r,enter)),lower=slot(cyBot,r);
  let out=planeMap(det,lower,0,1,retire,{axesAlpha:retire});
  if(enter)out+=grp(planeMap(det,upper,1,0,0,{axesAlpha:0,lower:true}),enter*(1-.44*join));
@@ -1862,7 +1934,7 @@ function linkFields(left,right,phase){
 // Keep the detector and tangent-plane products in their own positive-up
 // coordinates. Only their cameras and their accumulated fractions are shared.
 function twinField(det,view,rise,n){
- const j=det?0:1,[x,y]=view.center,r=4.065*view.z;
+ const j=det?0:1,[x,y]=view.center,r=fieldRadius*view.z;
  const offset=det?[0,0]:P.org.map((v,i)=>v+span/2-P.center[i]);
  const [u,v]=view.marker,angle=mix(PI/2,pitch,rise);
  const cam=camera(mix(u+offset[0]*view.z,x,rise),mix(v-offset[1]*view.z,y+44,rise),
@@ -1975,9 +2047,9 @@ function pairOfPlanes(q){
  const shift=step(7,7.14,t),retire=1-step(7,7.04,t);
  const views=[true,false].map(det=>{
   const end=port?232:265;
-  return mixView(flatView(det),[det?end:W-end,port?425:392,(port?152:156)/4.065],shift)
+  return mixView(flatView(det),[det?end:W-end,port?425:392,(port?152:156)/fieldRadius],shift)
  });
- const [native,shared]=views.map((view,j)=>planeView(!j,q,0,view));
+ const [native,shared]=views.map((view,j)=>planeView(!j,view));
  const amber=step(7.275,7.30,t);
  const phase={
   sky:1-step(6,6.13,t),left:step(6.19,6.40,t)*(1-amber),right:step(6.60,6.84,t)*(1-amber),
@@ -1985,26 +2057,29 @@ function pairOfPlanes(q){
   pulse:step(6.42,6.68,t),level:step(6.42,6.68,t),equality:step(6.80,6.94,t),retire
  };
  const {sky,left,right}=phase,multiply=step(7.04,7.09,t)*(1-step(7.24,7.275,t));
- const open=step(5.78,5.9,t),show=step(5.58,5.82,t)*retire;
- const snapshot=({p,a,b,center,box,marker,z})=>({p,a,b,center,box,marker,z});
- Object.assign(trace,{views:[snapshot(native),snapshot(shared)],receiverU:native.marker,receiverX:shared.marker,
-  plane:snapshot(shared),marker:shared.marker,weight:phase.header*retire,sky,left,right,amber,turn:q});
+ const open=step(fieldArrival,5.9,t),show=step(5.58,5.82,t)*retire;
+ Object.assign(trace,{weight:phase.header*retire,sky,left,right,amber,turn:q});
  let out='';
- if(q<1)out=geometry(q,native,shared);
- else if(t>7){
-  if(amber<1)out=factorStack(true,native,retire,amber)+factorStack(false,shared,retire,amber);
-  if(amber)out+=twinIntegration([native,shared],amber);
-  const spread=step(7.01,7.11,t)*(1-step(7.23,7.30,t));
-  const proof=step(7.10,7.15,t)*(1-step(7.62,7.70,t)),y=port?879:mix(392,484,spread);
-  if(proof)out+=grp(groupId('patchEquality',label(W/2,y-45,'INVARIANT RESPONSE ELEMENT',gold)+
-   equation(W/2,y,[...patchU,'=',...patchX],port?1.19:1.02,port?660:434)),proof)
- }else out=planeMap(true,native,sky,left,open)+planeMap(false,shared,sky,right,open);
- if(open){
-  const guide=retire?grp(linkFields(native,shared,phase),retire):'';
-  out+=grp(fieldTitle(true,sky,left*retire,amber,multiply,views[0])+
-   fieldTitle(false,sky,right*retire,amber,multiply,views[1])+guide,open)
+ if(q<1)out=geometry();
+ else{
+  tracePlanes([native,shared]);
+  if(t>7){
+   if(amber<1)out=factorStack(true,native,retire,amber)+factorStack(false,shared,retire,amber);
+   if(amber)out+=twinIntegration([native,shared],amber);
+   const spread=step(7.01,7.11,t)*(1-step(7.23,7.30,t));
+   const proof=step(7.10,7.15,t)*(1-step(7.62,7.70,t)),y=port?879:mix(392,484,spread);
+   if(proof)out+=grp(groupId('patchEquality',label(W/2,y-45,'INVARIANT RESPONSE ELEMENT',gold)+
+    equation(W/2,y,[...patchU,'=',...patchX],port?1.19:1.02,port?660:434)),proof)
+  }else out=planeMap(true,native,sky,left,open)+planeMap(false,shared,sky,right,open);
+  const guide=retire?grp(linkFields(native,shared,phase),retire*open):'';
+  out+=fieldTitle(true,sky,left*retire,amber,multiply,views[0])+
+   fieldTitle(false,sky,right*retire,amber,multiply,views[1])+guide
  }
- if(show){layers.inset=laws(phase);opacity.inset=show}
+ if(show){
+  const entry=1-step(5.58,5.825,t);
+  layers.inset=entry?move(laws(phase),port?0:24*entry,port?24*entry:0):laws(phase);
+  opacity.inset=show
+ }
  if(t>=5.72&&sky){
   // Fade the ink without rebuilding the glyphs or clipping the italic f to a group opacity layer.
   $('law').style.setProperty('--flux-ink',num(step(5.72,5.98,t)*sky));
@@ -2016,7 +2091,7 @@ function pairOfPlanes(q){
  }
  return out
 }
-function unfold(){return pairOfPlanes(clamp((t-release)/(5.78-release)))}
+function unfold(){return pairOfPlanes(clamp((t-5)/(fieldArrival-5)))}
 // Continuous and discrete Fourier views use the same positive-up ordinate.
 const fullIntegral=s=>['intX',...factor('K','X'),...factor(s,'X'),'gap','dx'];
 const parsevalLaw=[...fullIntegral('f'),'=','intV','Kh','star','(','V',')',...factor('F','V'),'gap','dnu'];
