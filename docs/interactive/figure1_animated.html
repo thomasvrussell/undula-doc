@@ -666,7 +666,7 @@ const patchX=[...factor('K','X'),...factor('f','X'),'gap','dx'];
 const integralLaw=['E','=','intU',...patchU,'=','intX',...patchX];
 function recorded(){
  const [x,y,z]=meter();
- return move(stat(0,-13,P.obs,'RECORDED PIXEL',white)+readLine(0,75,P.obs)+equation(0,-145,['ri'],1.25),x,y,z)
+ return move(stat(0,-13,P.obs,'RECORDED REFERENCE PIXEL',white)+readLine(0,75,P.obs)+equation(0,-145,['ri'],1.25),x,y,z)
 }
 
 // Both fields and both live profiles use the same point in detector coordinates.
